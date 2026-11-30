@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="SweepSage Travel — Bespoke travel itineraries, domestic getaways, luxury international journeys, and verified local travel guides.">
+  <meta name="description"
+    content="SweepSage Travel — Bespoke travel itineraries, domestic getaways, luxury international journeys, and verified local travel guides.">
   <title>SweepSage — Curated Travel</title>
 
   <!-- Browser Tab Favicon / Logo -->
@@ -18,12 +20,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
 
   <link rel="stylesheet" href="STYLE.CSS?v=4.0">
   <script>
-    (function(){
-      try { localStorage.removeItem('sweepsage_theme'); } catch(e){}
+    (function () {
+      try { localStorage.removeItem('sweepsage_theme'); } catch (e) { }
       document.documentElement.setAttribute('data-theme', 'light');
       document.documentElement.classList.remove('dark-theme');
     })();
@@ -45,9 +49,14 @@
 
       <!-- Enter your delivery location -->
       <div class="nav-location">
-        <button class="nav-location-btn" id="openLocationModalBtn" type="button" aria-label="Choose delivery location" onclick="openLocationModal()">
+        <button class="nav-location-btn" id="openLocationModalBtn" type="button" aria-label="Choose delivery location"
+          onclick="openLocationModal()">
           <span class="location-pin-icon">
-            <svg class="nav-svg-icon pin-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <svg class="nav-svg-icon pin-svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
           </span>
           <div class="location-text-wrap">
             <span class="location-title">Deliver to</span>
@@ -60,24 +69,37 @@
 
     <!-- Get the App | Login with subparts -->
     <div class="nav-right">
-      <button class="nav-icon-btn nav-search-btn" id="openSearchBtn" type="button" aria-label="Search experiences" title="Search experiences (Ctrl+K)" onclick="openSearchModal()">
+      <button class="nav-icon-btn nav-search-btn" id="openSearchBtn" type="button" aria-label="Search experiences"
+        title="Search experiences (Ctrl+K)" onclick="openSearchModal()">
         <span class="action-icon">
-          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
         </span>
       </button>
 
-      <button class="nav-action-btn nav-icon-btn" id="openGetAppBtn" type="button" onclick="openGetAppModal()" title="Get the App" aria-label="Get the App">
+      <button class="nav-action-btn nav-icon-btn" id="openGetAppBtn" type="button" onclick="openGetAppModal()"
+        title="Get the App" aria-label="Get the App">
         <span class="action-icon">
-          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+          <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
         </span>
         <span class="btn-text">Get the App</span>
       </button>
 
       <!-- 3-Dots More Options Menu (About & Partner) -->
       <div class="nav-more-dropdown" id="navMoreDropdown">
-        <button class="nav-more-btn nav-icon-btn" id="navMoreTrigger" type="button" aria-label="More options" title="More options" aria-haspopup="true" aria-expanded="false" onclick="this.closest('.nav-more-dropdown')?.classList.toggle('open'); event.stopPropagation();">
+        <button class="nav-more-btn nav-icon-btn" id="navMoreTrigger" type="button" aria-label="More options"
+          title="More options" aria-haspopup="true" aria-expanded="false"
+          onclick="this.closest('.nav-more-dropdown')?.classList.toggle('open'); event.stopPropagation();">
           <span class="action-icon">
-            <svg class="nav-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
+            <svg class="nav-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none"
+              aria-hidden="true">
               <circle cx="12" cy="5" r="2.2"></circle>
               <circle cx="12" cy="12" r="2.2"></circle>
               <circle cx="12" cy="19" r="2.2"></circle>
@@ -89,7 +111,12 @@
           <!-- About Sweepsage & Founder -->
           <a class="nav-more-item" href="about.html" role="menuitem">
             <div class="nav-more-item-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
             </div>
             <div class="nav-more-item-body">
               <span class="nav-more-title">About</span>
@@ -113,9 +140,15 @@
       </div>
       <!-- Login with subparts: [Profile][Orders][Favourites]Logout -->
       <div class="nav-user-dropdown" id="userMenuDropdown">
-        <a class="nav-login-btn nav-icon-btn" id="userMenuTrigger" href="my-account.html" title="My Account &amp; Orders" aria-label="My Account &amp; Orders" aria-haspopup="true" aria-expanded="false">
+        <a class="nav-login-btn nav-icon-btn" id="userMenuTrigger" href="my-account.html"
+          title="My Account &amp; Orders" aria-label="My Account &amp; Orders" aria-haspopup="true"
+          aria-expanded="false">
           <span class="user-avatar-circle">
-            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <svg class="nav-svg-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
           </span>
           <span id="navLoginBtnText" class="btn-text">Account</span>
         </a>
@@ -128,30 +161,52 @@
           <div class="user-dropdown-divider"></div>
           <a class="user-dropdown-item" href="my-account.html?tab=orders" role="menuitem">
             <span class="item-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
             </span>
             <span class="item-text">Profile &amp; Account</span>
             <span class="item-arrow">→</span>
           </a>
           <a class="user-dropdown-item" href="my-account.html?tab=orders" role="menuitem">
             <span class="item-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                </path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
             </span>
             <span class="item-text">Orders &amp; Tracking</span>
             <span class="item-badge" id="dropdownOrderCount">3</span>
           </a>
           <a class="user-dropdown-item" href="my-account.html?tab=favourites" role="menuitem">
             <span class="item-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                </path>
+              </svg>
             </span>
             <span class="item-text">Favourites</span>
             <span class="item-arrow">→</span>
           </a>
 
           <div class="user-dropdown-divider"></div>
-          <a class="user-dropdown-item logout-item" href="javascript:void(0)" onclick="handleUserLogout()" role="menuitem">
+          <a class="user-dropdown-item logout-item" href="javascript:void(0)" onclick="handleUserLogout()"
+            role="menuitem">
             <span class="item-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
             </span>
             <span class="item-text">Logout</span>
           </a>
@@ -170,7 +225,8 @@
     </div>
 
     <!-- TRAVEL SHOWCASE -->
-    <section class="service-section travel-section" id="travel" style="border-radius: 28px; width: min(100% - 36px, var(--max)); margin: 0 auto 40px; box-shadow: 0 16px 50px rgba(0,0,0,0.12);">
+    <section class="service-section travel-section" id="travel"
+      style="border-radius: 28px; width: min(100% - 36px, var(--max)); margin: 0 auto 40px; box-shadow: 0 16px 50px rgba(0,0,0,0.12);">
       <div class="section-image reveal-left">
         <div class="image-card travel-card">
           <div class="floating-label">03 / TRAVEL</div>
@@ -190,12 +246,18 @@
         </p>
 
         <div class="travel-list">
-          <a href="TRAVEL-BOOKING.HTML?trip=domestic" style="text-decoration:none; color:inherit;"><span>Domestic holidays</span></a>
-          <a href="TRAVEL-BOOKING.HTML?trip=international" style="text-decoration:none; color:inherit;"><span>International trips</span></a>
-          <a href="TRAVEL-BOOKING.HTML?trip=honeymoon" style="text-decoration:none; color:inherit;"><span>Honeymoons</span></a>
-          <a href="TRAVEL-BOOKING.HTML?trip=wedding" style="text-decoration:none; color:inherit;"><span>Destination weddings</span></a>
-          <a href="TRAVEL-BOOKING.HTML?trip=corporate" style="text-decoration:none; color:inherit;"><span>Corporate travel</span></a>
-          <a href="TRAVEL-BOOKING.HTML?trip=group" style="text-decoration:none; color:inherit;"><span>Group tours</span></a>
+          <a href="TRAVEL-BOOKING.HTML?trip=domestic" style="text-decoration:none; color:inherit;"><span>Domestic
+              holidays</span></a>
+          <a href="TRAVEL-BOOKING.HTML?trip=international"
+            style="text-decoration:none; color:inherit;"><span>International trips</span></a>
+          <a href="TRAVEL-BOOKING.HTML?trip=honeymoon"
+            style="text-decoration:none; color:inherit;"><span>Honeymoons</span></a>
+          <a href="TRAVEL-BOOKING.HTML?trip=wedding" style="text-decoration:none; color:inherit;"><span>Destination
+              weddings</span></a>
+          <a href="TRAVEL-BOOKING.HTML?trip=corporate" style="text-decoration:none; color:inherit;"><span>Corporate
+              travel</span></a>
+          <a href="TRAVEL-BOOKING.HTML?trip=group" style="text-decoration:none; color:inherit;"><span>Group
+              tours</span></a>
         </div>
 
         <div class="service-buttons">
@@ -213,22 +275,26 @@
       </div>
 
       <div class="destination-row">
-        <article class="destination-card d1 reveal" onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=kashmir'" role="button" tabindex="0">
+        <article class="destination-card d1 reveal"
+          onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=kashmir'" role="button" tabindex="0">
           <span>HIMALAYAS</span>
           <h3>Kashmir</h3>
           <p>Mountains • Lakes • Slow days • Houseboat stays</p>
         </article>
-        <article class="destination-card d2 reveal" onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=maldives'" role="button" tabindex="0">
+        <article class="destination-card d2 reveal"
+          onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=maldives'" role="button" tabindex="0">
           <span>ISLAND ESCAPE</span>
           <h3>Maldives</h3>
           <p>Luxury • Ocean • Overwater Villas • Honeymoon</p>
         </article>
-        <article class="destination-card d3 reveal" onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=singapore'" role="button" tabindex="0">
+        <article class="destination-card d3 reveal"
+          onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=singapore'" role="button" tabindex="0">
           <span>ASIA</span>
           <h3>Singapore</h3>
           <p>Futuristic City • Culinary trails • World-class attractions</p>
         </article>
-        <article class="destination-card d4 reveal" onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=paris'" role="button" tabindex="0">
+        <article class="destination-card d4 reveal"
+          onclick="window.location.href='TRAVEL-BOOKING.HTML?destination=paris'" role="button" tabindex="0">
           <span>EUROPE</span>
           <h3>Paris</h3>
           <p>Art • Culture • Architecture • Gastronomy</p>
@@ -240,7 +306,7 @@
   <!-- FOOTER (EXACT SWIGGY 4-COLUMN ARCHITECTURE IN LUXURY DARK THEME) -->
   <footer class="footer" id="contact">
     <div class="footer-wrap">
-      
+
       <!-- TOP UNIFIED BAR: sweepsage.com brand lockup + "What are you planning next?" -->
       <div class="footer-top-header">
         <div class="footer-brand-lockup">
@@ -305,9 +371,12 @@
             <li><span>Gorakhpur</span></li>
             <li><span>Lucknow</span></li>
           </ul>
-          <div class="footer-cities-select" onclick="if(typeof openLocationModal==='function')openLocationModal()" role="button" tabindex="0" aria-label="Select cities">
+          <div class="footer-cities-select" onclick="if(typeof openLocationModal==='function')openLocationModal()"
+            role="button" tabindex="0" aria-label="Select cities">
             <span>5 cities</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
           </div>
         </div>
 
@@ -324,19 +393,35 @@
             <h4 class="footer-col-title">Social Links</h4>
             <div class="footer-social-icons">
               <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                </svg>
               </a>
               <a href="https://www.instagram.com/sweepsage_/" target="_blank" rel="noopener" aria-label="Instagram">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
               </a>
               <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
               </a>
               <a href="https://pinterest.com" target="_blank" rel="noopener" aria-label="Pinterest">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.08 3.16 9.42 7.63 11.16-.1-.95-.2-2.4.04-3.44.22-.94 1.4-5.95 1.4-5.95s-.36-.72-.36-1.78c0-1.66.96-2.9 2.16-2.9 1.02 0 1.51.77 1.51 1.68 0 1.03-.65 2.56-1 3.99-.28 1.2.6 2.18 1.78 2.18 2.14 0 3.78-2.26 3.78-5.5 0-2.88-2.07-4.89-5.02-4.89-3.42 0-5.43 2.57-5.43 5.22 0 1.03.4 2.14.9 2.75.1.12.11.22.08.34-.1.38-.3 1.23-.34 1.4-.06.24-.2.29-.46.17-1.73-.8-2.81-3.32-2.81-5.35 0-4.35 3.16-8.35 9.12-8.35 4.79 0 8.51 3.41 8.51 7.97 0 4.76-3 8.59-7.16 8.59-1.4 0-2.72-.73-3.17-1.59l-.86 3.29c-.31 1.2-1.15 2.7-1.72 3.61 1.27.39 2.62.61 4.02.61 6.63 0 12-5.37 12-12S18.63 0 12 0z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 0C5.37 0 0 5.37 0 12c0 5.08 3.16 9.42 7.63 11.16-.1-.95-.2-2.4.04-3.44.22-.94 1.4-5.95 1.4-5.95s-.36-.72-.36-1.78c0-1.66.96-2.9 2.16-2.9 1.02 0 1.51.77 1.51 1.68 0 1.03-.65 2.56-1 3.99-.28 1.2.6 2.18 1.78 2.18 2.14 0 3.78-2.26 3.78-5.5 0-2.88-2.07-4.89-5.02-4.89-3.42 0-5.43 2.57-5.43 5.22 0 1.03.4 2.14.9 2.75.1.12.11.22.08.34-.1.38-.3 1.23-.34 1.4-.06.24-.2.29-.46.17-1.73-.8-2.81-3.32-2.81-5.35 0-4.35 3.16-8.35 9.12-8.35 4.79 0 8.51 3.41 8.51 7.97 0 4.76-3 8.59-7.16 8.59-1.4 0-2.72-.73-3.17-1.59l-.86 3.29c-.31 1.2-1.15 2.7-1.72 3.61 1.27.39 2.62.61 4.02.61 6.63 0 12-5.37 12-12S18.63 0 12 0z" />
+                </svg>
               </a>
               <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
+                </svg>
               </a>
             </div>
           </div>
@@ -351,7 +436,8 @@
         <div class="footer-app-badges">
           <a href="#" class="app-badge-btn" aria-label="Download on the App Store">
             <svg class="app-badge-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 7.08c.64-.78 1.08-1.86.96-2.95-1 .04-2.16.67-2.83 1.45-.58.67-1.1 1.77-.96 2.83 1.12.09 2.19-.55 2.83-1.33z"/>
+              <path
+                d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 7.08c.64-.78 1.08-1.86.96-2.95-1 .04-2.16.67-2.83 1.45-.58.67-1.1 1.77-.96 2.83 1.12.09 2.19-.55 2.83-1.33z" />
             </svg>
             <div class="app-badge-content">
               <span class="app-badge-sub">Download on the</span>
@@ -361,7 +447,8 @@
 
           <a href="#" class="app-badge-btn" aria-label="Get it on Google Play">
             <svg class="app-badge-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3.609 1.814L13.792 12 3.61 22.186a1.472 1.472 0 0 1-.22-.777V2.59c0-.285.08-.553.219-.776zm11.233 11.234l2.062 2.062-11.83 6.83 9.768-8.892zm0-2.096L5.074 2.06l11.83 6.83-2.062 2.062zm1.488 1.488l2.96 1.71c.84.484.84 1.272 0 1.756l-2.96 1.71-1.848-1.848 1.848-1.848z"/>
+              <path
+                d="M3.609 1.814L13.792 12 3.61 22.186a1.472 1.472 0 0 1-.22-.777V2.59c0-.285.08-.553.219-.776zm11.233 11.234l2.062 2.062-11.83 6.83 9.768-8.892zm0-2.096L5.074 2.06l11.83 6.83-2.062 2.062zm1.488 1.488l2.96 1.71c.84.484.84 1.272 0 1.756l-2.96 1.71-1.848-1.848 1.848-1.848z" />
             </svg>
             <div class="app-badge-content">
               <span class="app-badge-sub">GET IT ON</span>
@@ -408,13 +495,17 @@
   <!-- LOCATION MODAL -->
   <div class="custom-modal-backdrop" id="locationModal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="custom-modal-box">
-      <button type="button" class="modal-close-cross" onclick="closeLocationModal()" aria-label="Close location picker">&times;</button>
+      <button type="button" class="modal-close-cross" onclick="closeLocationModal()"
+        aria-label="Close location picker">&times;</button>
       <div class="modal-head-title">Enter your delivery location</div>
-      <p class="modal-head-desc">Choose your location to check available doorstep photographers, salon artists, and travel curators.</p>
-      
+      <p class="modal-head-desc">Choose your location to check available doorstep photographers, salon artists, and
+        travel curators.</p>
+
       <div class="location-search-box">
         <span>🔍</span>
-        <input type="text" id="locationSearchInput" placeholder="Search city (Delhi, Noida, Ghaziabad, Lucknow, Gorakhpur)..." oninput="filterCities(this.value)" onkeydown="if(event.key==='Enter')handleCitySearchSubmit(this.value)">
+        <input type="text" id="locationSearchInput"
+          placeholder="Search city (Delhi, Noida, Ghaziabad, Lucknow, Gorakhpur)..." oninput="filterCities(this.value)"
+          onkeydown="if(event.key==='Enter')handleCitySearchSubmit(this.value)">
       </div>
 
       <!-- Unavailable City Notice Banner (Shown when non-operational location is searched/entered) -->
@@ -422,7 +513,9 @@
         <div class="unavail-icon">⚠️</div>
         <div class="unavail-content">
           <strong class="unavail-title">Currently Not Available Here!</strong>
-          <p class="unavail-desc" id="locationUnavailText">SweepSage is currently not available in this location. We are operational only in <strong>Delhi NCR, Noida, Ghaziabad, Lucknow</strong>, and <strong>Gorakhpur</strong>. We are launching in your area soon!</p>
+          <p class="unavail-desc" id="locationUnavailText">SweepSage is currently not available in this location. We are
+            operational only in <strong>Delhi NCR, Noida, Ghaziabad, Lucknow</strong>, and <strong>Gorakhpur</strong>.
+            We are launching in your area soon!</p>
           <div class="unavail-quick-switch">
             <span>Choose from available cities:</span>
             <div class="unavail-pills">
@@ -448,19 +541,26 @@
       <div class="popular-cities-grid" id="availableCitiesGrid">
         <button type="button" class="city-pill-btn available" onclick="selectCity('Delhi NCR')">📍 Delhi NCR</button>
         <button type="button" class="city-pill-btn available" onclick="selectCity('Noida, UP')">📍 Noida</button>
-        <button type="button" class="city-pill-btn available" onclick="selectCity('Ghaziabad, UP')">📍 Ghaziabad</button>
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Ghaziabad, UP')">📍
+          Ghaziabad</button>
         <button type="button" class="city-pill-btn available" onclick="selectCity('Lucknow, UP')">📍 Lucknow</button>
-        <button type="button" class="city-pill-btn available" onclick="selectCity('Gorakhpur, UP')">📍 Gorakhpur</button>
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Gorakhpur, UP')">📍
+          Gorakhpur</button>
       </div>
 
-      <div class="other-cities-label" style="margin-top: 18px; margin-bottom: 10px; font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase;">
+      <div class="other-cities-label"
+        style="margin-top: 18px; margin-bottom: 10px; font-size: 11px; font-weight: 800; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase;">
         OTHER CITIES (LAUNCHING SOON)
       </div>
       <div class="popular-cities-grid other-cities-grid">
-        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Mumbai')">Mumbai <small>Soon</small></button>
-        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Bengaluru')">Bengaluru <small>Soon</small></button>
-        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Pune')">Pune <small>Soon</small></button>
-        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Jaipur')">Jaipur <small>Soon</small></button>
+        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Mumbai')">Mumbai
+          <small>Soon</small></button>
+        <button type="button" class="city-pill-btn disabled-city"
+          onclick="handleUnavailableCityClick('Bengaluru')">Bengaluru <small>Soon</small></button>
+        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Pune')">Pune
+          <small>Soon</small></button>
+        <button type="button" class="city-pill-btn disabled-city" onclick="handleUnavailableCityClick('Jaipur')">Jaipur
+          <small>Soon</small></button>
       </div>
     </div>
   </div>
@@ -470,7 +570,8 @@
     <div class="custom-modal-box">
       <button type="button" class="modal-close-cross" onclick="closeGetAppModal()" aria-label="Close">&times;</button>
       <div class="modal-head-title">Experience SweepSage on Mobile</div>
-      <p class="modal-head-desc">Book instant photographers on demand, get doorstep beauty services, and track your travel itineraries in real time.</p>
+      <p class="modal-head-desc">Book instant photographers on demand, get doorstep beauty services, and track your
+        travel itineraries in real time.</p>
 
       <div class="app-modal-grid">
         <div class="app-qr-box">
@@ -478,7 +579,8 @@
         </div>
         <div>
           <h4 style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">Scan to download</h4>
-          <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.4;">Point your camera at the QR code to install the SweepSage iOS or Android application instantly.</p>
+          <p style="font-size: 12.5px; color: #94a3b8; line-height: 1.4;">Point your camera at the QR code to install
+            the SweepSage iOS or Android application instantly.</p>
           <div class="app-store-badges">
             <a href="javascript:void(0)" class="store-badge-btn" onclick="selectCity('Delhi NCR'); closeGetAppModal();">
               <span>🍏</span> App Store
@@ -495,27 +597,35 @@
   <!-- PROFILE MODAL -->
   <div class="custom-modal-backdrop" id="profileModal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="custom-modal-box">
-      <button type="button" class="modal-close-cross" onclick="closeUserProfileModal()" aria-label="Close profile">&times;</button>
+      <button type="button" class="modal-close-cross" onclick="closeUserProfileModal()"
+        aria-label="Close profile">&times;</button>
       <div class="modal-head-title">My Profile</div>
       <p class="modal-head-desc">Manage your personal details, default delivery address, and active preferences.</p>
 
-      <div style="background: #181925; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; margin-bottom: 16px;">
+      <div
+        style="background: #181925; border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 20px; margin-bottom: 16px;">
         <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 16px;">
-          <div style="width: 50px; height: 50px; border-radius: 50%; background: #ffffff; color: #09090b; display: grid; place-items: center; font-size: 22px; font-weight: 800;">U</div>
+          <div
+            style="width: 50px; height: 50px; border-radius: 50%; background: #ffffff; color: #09090b; display: grid; place-items: center; font-size: 22px; font-weight: 800;">
+            U</div>
           <div>
             <strong style="font-size: 16px; display: block;">Utkarsh Dubey</strong>
             <small style="color: #94a3b8; font-size: 12.5px;">+91 95558 26615 • sweepsage25@gmail.com</small>
           </div>
         </div>
         <div style="font-size: 13px; color: #cbd5e1; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);">
-          <span style="color: #94a3b8; display: block; font-size: 11px; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Primary Delivery Address</span>
+          <span
+            style="color: #94a3b8; display: block; font-size: 11px; text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Primary
+            Delivery Address</span>
           <span>N-52, Delta-3, Greater Noida, Uttar Pradesh, 201308</span>
         </div>
       </div>
 
       <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn btn-gold" style="flex: 1;" onclick="closeUserProfileModal()">Save Changes</button>
-        <button type="button" class="btn btn-outline-light" onclick="handleUserLogout(); closeUserProfileModal();">Logout</button>
+        <button type="button" class="btn btn-gold" style="flex: 1;" onclick="closeUserProfileModal()">Save
+          Changes</button>
+        <button type="button" class="btn btn-outline-light"
+          onclick="handleUserLogout(); closeUserProfileModal();">Logout</button>
       </div>
     </div>
   </div>
@@ -523,7 +633,8 @@
   <!-- ORDERS MODAL -->
   <div class="custom-modal-backdrop" id="ordersModal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="custom-modal-box">
-      <button type="button" class="modal-close-cross" onclick="closeUserOrdersModal()" aria-label="Close orders">&times;</button>
+      <button type="button" class="modal-close-cross" onclick="closeUserOrdersModal()"
+        aria-label="Close orders">&times;</button>
       <div class="modal-head-title">My Orders</div>
       <p class="modal-head-desc">Track ongoing requests and review past photography, salon, and travel bookings.</p>
 
@@ -555,51 +666,69 @@
   <!-- FAVOURITES MODAL -->
   <div class="custom-modal-backdrop" id="favouritesModal" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="custom-modal-box">
-      <button type="button" class="modal-close-cross" onclick="closeUserFavouritesModal()" aria-label="Close favourites">&times;</button>
+      <button type="button" class="modal-close-cross" onclick="closeUserFavouritesModal()"
+        aria-label="Close favourites">&times;</button>
       <div class="modal-head-title">My Favourites</div>
       <p class="modal-head-desc">Your saved photographers, verified makeup artists, and dream destinations.</p>
 
       <div id="favouritesListContainer" style="text-align: center; padding: 28px 16px;">
         <div style="font-size: 32px; margin-bottom: 8px;">❤️</div>
         <strong style="display: block; font-size: 15px; margin-bottom: 4px;">No favourites saved yet</strong>
-        <p style="font-size: 13px; color: #888; margin: 0;">Save your favourite creators and services to access them quickly here.</p>
+        <p style="font-size: 13px; color: #888; margin: 0;">Save your favourite creators and services to access them
+          quickly here.</p>
       </div>
     </div>
   </div>
 
   <!-- TRAVEL DAY-BY-DAY ITINERARY MODAL -->
-  <div class="custom-modal-backdrop" id="travelItineraryModal" aria-hidden="true" role="dialog" aria-modal="true" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
-    <div class="custom-modal-box" style="background: #ffffff; color: #111827; border-radius: 24px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 32px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); position: relative;">
-      <button type="button" class="modal-close-cross" onclick="closeTravelItineraryModal()" aria-label="Close itinerary" style="position: absolute; top: 20px; right: 24px; background: none; border: none; font-size: 26px; color: #9ca3af; cursor: pointer;">&times;</button>
-      
+  <div class="custom-modal-backdrop" id="travelItineraryModal" aria-hidden="true" role="dialog" aria-modal="true"
+    style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 99999; align-items: center; justify-content: center; padding: 16px;">
+    <div class="custom-modal-box"
+      style="background: #ffffff; color: #111827; border-radius: 24px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 32px; box-shadow: 0 25px 60px rgba(0,0,0,0.4); position: relative;">
+      <button type="button" class="modal-close-cross" onclick="closeTravelItineraryModal()" aria-label="Close itinerary"
+        style="position: absolute; top: 20px; right: 24px; background: none; border: none; font-size: 26px; color: #9ca3af; cursor: pointer;">&times;</button>
+
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-        <span id="itinerary-modal-tag" style="background: rgba(252,94,104,0.12); color: #fc5e68; border: 1px solid rgba(252,94,104,0.3); font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 9999px; letter-spacing: 0.05em; text-transform: uppercase;">HIMALAYAS</span>
-        <span id="itinerary-modal-duration" style="font-size: 13px; font-weight: 700; color: #4b5563;">5 Days • 4 Nights</span>
+        <span id="itinerary-modal-tag"
+          style="background: rgba(252,94,104,0.12); color: #fc5e68; border: 1px solid rgba(252,94,104,0.3); font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 9999px; letter-spacing: 0.05em; text-transform: uppercase;">HIMALAYAS</span>
+        <span id="itinerary-modal-duration" style="font-size: 13px; font-weight: 700; color: #4b5563;">5 Days • 4
+          Nights</span>
       </div>
 
-      <h2 id="itinerary-modal-title" style="font-size: 26px; font-weight: 800; color: #111827; margin: 0 0 4px; letter-spacing: -0.02em;">Kashmir Paradise</h2>
-      <div id="itinerary-modal-price" style="font-size: 18px; font-weight: 800; color: #fc5e68; margin-bottom: 12px;">₹18,999/- per person</div>
-      <p id="itinerary-modal-overview" style="font-size: 14px; color: #4b5563; line-height: 1.6; margin-bottom: 24px;">Mountains, lakes, slow days, and shikara rides on Dal Lake.</p>
+      <h2 id="itinerary-modal-title"
+        style="font-size: 26px; font-weight: 800; color: #111827; margin: 0 0 4px; letter-spacing: -0.02em;">Kashmir
+        Paradise</h2>
+      <div id="itinerary-modal-price" style="font-size: 18px; font-weight: 800; color: #fc5e68; margin-bottom: 12px;">
+        ₹18,999/- per person</div>
+      <p id="itinerary-modal-overview" style="font-size: 14px; color: #4b5563; line-height: 1.6; margin-bottom: 24px;">
+        Mountains, lakes, slow days, and shikara rides on Dal Lake.</p>
 
       <div style="margin-bottom: 24px;">
-        <h4 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #9ca3af; margin: 0 0 12px;">Day-by-Day Journey</h4>
+        <h4
+          style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #9ca3af; margin: 0 0 12px;">
+          Day-by-Day Journey</h4>
         <div id="itinerary-modal-days-list" style="display: flex; flex-direction: column; gap: 12px;">
           <!-- Injected via JavaScript -->
         </div>
       </div>
 
-      <div style="margin-bottom: 24px; background: #f9fafb; padding: 16px; border-radius: 14px; border: 1px solid #e5e7eb;">
-        <h4 style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin: 0 0 8px;">Package Inclusions</h4>
+      <div
+        style="margin-bottom: 24px; background: #f9fafb; padding: 16px; border-radius: 14px; border: 1px solid #e5e7eb;">
+        <h4
+          style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin: 0 0 8px;">
+          Package Inclusions</h4>
         <div id="itinerary-modal-inclusions" style="display: flex; flex-wrap: wrap; gap: 6px;">
           <!-- Injected via JavaScript -->
         </div>
       </div>
 
       <div style="display: flex; gap: 10px; align-items: center;">
-        <a id="itinerary-modal-book-btn" href="TRAVEL-BOOKING.HTML?destination=kashmir" class="btn btn-gold" style="flex: 1; text-align: center; text-decoration: none; padding: 14px 20px; font-weight: 700; font-size: 14px; border-radius: 9999px;">
+        <a id="itinerary-modal-book-btn" href="TRAVEL-BOOKING.HTML?destination=kashmir" class="btn btn-gold"
+          style="flex: 1; text-align: center; text-decoration: none; padding: 14px 20px; font-weight: 700; font-size: 14px; border-radius: 9999px;">
           Plan &amp; Book This Trip ↗
         </a>
-        <button type="button" onclick="closeTravelItineraryModal()" style="padding: 14px 20px; border: 1px solid #e5e7eb; background: #fff; border-radius: 9999px; font-weight: 600; font-size: 14px; cursor: pointer; color: #4b5563;">
+        <button type="button" onclick="closeTravelItineraryModal()"
+          style="padding: 14px 20px; border: 1px solid #e5e7eb; background: #fff; border-radius: 9999px; font-weight: 600; font-size: 14px; cursor: pointer; color: #4b5563;">
           Close
         </button>
       </div>
@@ -627,7 +756,7 @@
       defaultIds.forEach((id, idx) => {
         const d = destinations.find(x => x.id === id);
         if (d && cards[idx]) {
-          cards[idx].onclick = function() { openTravelItineraryModal(d.id); };
+          cards[idx].onclick = function () { openTravelItineraryModal(d.id); };
           const p = cards[idx].querySelector('p');
           if (p && d.overview) {
             p.innerHTML = `<span style="color:#fc5e68; font-weight:700;">${d.price} • ${d.duration}</span><br>${d.overview}`;
@@ -649,7 +778,7 @@
         }
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
-        card.onclick = function() { openTravelItineraryModal(d.id); };
+        card.onclick = function () { openTravelItineraryModal(d.id); };
         card.innerHTML = `
           <span>${d.tag || 'EXCLUSIVE'}</span>
           <h3>${d.name}</h3>
@@ -713,4 +842,5 @@
     renderTravelCollection();
   </script>
 </body>
+
 </html>
