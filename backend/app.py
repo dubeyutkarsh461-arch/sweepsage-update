@@ -89,6 +89,8 @@ def run_migrations(conn):
         "event_name": "TEXT",
         "details_json": "TEXT",
         "creator": "TEXT",
+        "email_sent": "INTEGER DEFAULT 0",
+        "email_sent_at": "TEXT",
         "updated_at": "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
     }
 
@@ -99,6 +101,25 @@ def run_migrations(conn):
                 print(f"Migration: Added column '{col_name}' to bookings table.")
             except Exception as e:
                 print(f"Notice during migration of bookings.{col_name}: {e}")
+
+    # Check email_notifications table columns
+    try:
+        cur.execute("PRAGMA table_info(email_notifications);")
+        existing_notif_cols = {row["name"] for row in cur.fetchall()}
+        needed_notif_cols = {
+            "provider": "TEXT DEFAULT 'SMTP'",
+            "retry_count": "INTEGER DEFAULT 0",
+            "html_body": "TEXT"
+        }
+        for col_name, col_type in needed_notif_cols.items():
+            if col_name not in existing_notif_cols:
+                try:
+                    cur.execute(f"ALTER TABLE email_notifications ADD COLUMN {col_name} {col_type};")
+                    print(f"Migration: Added column '{col_name}' to email_notifications table.")
+                except Exception as e:
+                    print(f"Notice during migration of email_notifications.{col_name}: {e}")
+    except Exception:
+        pass
 
     conn.commit()
 
@@ -220,6 +241,9 @@ def init_db():
             subject TEXT,
             status TEXT,
             error TEXT,
+            provider TEXT DEFAULT 'SMTP',
+            retry_count INTEGER DEFAULT 0,
+            html_body TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         """)
@@ -244,141 +268,277 @@ init_db()
 # EMAIL NOTIFICATION ENGINE (SMTP & AUDIT LOG)
 # -------------------------------------------------------------
 
-def send_booking_email_notification(booking: Dict[str, Any]) -> Dict[str, Any]:
+def send_booking_email_notification(booking: Dict[str, Any], force_retry: bool = False) -> Dict[str, Any]:
     """
-    Dispatches rich luxury HTML & Plain text email notifications to admin emails:
-    sweepsage27@gmail.com, dubeyutkarsh461@gmail.com
-    and to the customer (if customer_email provided).
-    Uses standard smtplib + email.mime.
+    Dispatches professional HTML & plain text email notifications to sweepsage27@gmail.com
+    (and dubeyutkarsh461@gmail.com / customer) whenever an order is successfully placed.
+    Supports SMTP (Gmail), Resend API, and SendGrid API with full idempotency and error logging.
     """
-    ref = booking.get("reference", "SS-BOOKING")
-    service = str(booking.get("service", "Experience")).capitalize()
-    pkg = booking.get("package_name") or booking.get("event_name") or "Specialist Service"
-    cust_name = booking.get("customer_name", "Valued Client")
-    cust_phone = booking.get("customer_phone", "Not provided")
-    cust_email = str(booking.get("customer_email", "")).strip()
-    loc = booking.get("location", "To be confirmed")
-    price = booking.get("price", "Pay on Arrival")
-    date_val = booking.get("booking_date", "Today (Instant Dispatch)")
-    time_val = booking.get("booking_time", "Within 10-30 Mins")
-    status_val = booking.get("status", "CONFIRMED")
-    notes = booking.get("notes", "Doorstep specialist requested")
+    ref = booking.get("reference") or "SS-BOOKING"
+    service = str(booking.get("service") or "Experience").capitalize()
+    pkg_name = booking.get("package_name") or booking.get("event_name") or "Signature Specialist Service"
+    cust_name = str(booking.get("customer_name") or booking.get("name") or "Valued Client").strip()
+    cust_phone = str(booking.get("customer_phone") or booking.get("phone") or "Not provided").strip()
+    cust_email = str(booking.get("customer_email") or booking.get("email") or "").strip()
+    loc = str(booking.get("location") or booking.get("address") or "To be confirmed").strip()
+    price = str(booking.get("price") or "Pay on Arrival").strip()
+    booking_date = str(booking.get("booking_date") or booking.get("date") or datetime.utcnow().strftime("%Y-%m-%d")).strip()
+    event_date = str(booking.get("event_date") or (booking.get("details") or {}).get("event_date") or booking_date).strip()
+    payment_status = str(booking.get("payment_status") or "Confirmed (Pay on Arrival)").strip()
+    payment_method = str(booking.get("payment_method") or "Pay on Arrival (UPI / Cash)").strip()
+    notes = str(booking.get("notes") or booking.get("message") or "Doorstep specialist requested via luxury instant booking concierge").strip()
+    order_timestamp = str(booking.get("created_at") or datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")).strip()
 
-    recipients = ["sweepsage27@gmail.com", "dubeyutkarsh461@gmail.com"]
+    # Admin recipients
+    admin_emails_env = os.environ.get("ADMIN_NOTIFY_EMAILS", "sweepsage27@gmail.com,dubeyutkarsh461@gmail.com")
+    recipients = [e.strip() for e in admin_emails_env.split(",") if e.strip()]
+    if "sweepsage27@gmail.com" not in recipients:
+        recipients.insert(0, "sweepsage27@gmail.com")
     if cust_email and cust_email not in recipients and "@" in cust_email:
         recipients.append(cust_email)
 
-    subject = f"⚡ New SweepSage Booking Confirmed: #{ref} — {pkg} ({price})"
+    # -------------------------------------------------------------
+    # IDEMPOTENCY CHECK: Send only once per order unless forced retry
+    # -------------------------------------------------------------
+    if not force_retry:
+        try:
+            conn = get_db_connection()
+            cur = conn.cursor()
+            cur.execute("SELECT id FROM email_notifications WHERE reference = ? AND status = 'SENT' LIMIT 1;", (ref,))
+            sent_already = cur.fetchone()
+            conn.close()
+            if sent_already:
+                print(f"[Email Engine] Order #{ref} email was already sent. Skipping duplicate delivery.")
+                return {
+                    "success": True,
+                    "status": "ALREADY_SENT",
+                    "reference": ref,
+                    "recipients": recipients,
+                    "message": "Email already sent for this order (idempotency guard)."
+                }
+        except Exception as check_err:
+            print(f"[Email Engine] Notice during idempotency check: {check_err}")
+
+    # Dashboard Direct URL
+    base_site = os.environ.get("SITE_URL", "https://sweepsage.com").rstrip("/")
+    dashboard_url = f"{base_site}/dashboard.html?order={ref}"
+
+    subject = f"⚡ New Order Received: #{ref} — {pkg_name} ({price})"
 
     html_content = f"""<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Order Received — #{ref}</title>
   <style>
-    body {{ font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #08090d; margin: 0; padding: 24px; color: #ffffff; }}
-    .card {{ max-width: 540px; margin: 0 auto; background: #0f1118; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }}
-    .header {{ background: linear-gradient(135deg, #181924, #0f1118); padding: 28px 24px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); }}
-    .badge {{ display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(252,94,104,0.15); border: 1px solid rgba(252,94,104,0.3); color: #fc5e68; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }}
-    .title {{ font-size: 22px; font-weight: 800; margin: 0 0 6px; color: #ffffff; }}
-    .subtitle {{ font-size: 13px; color: #94a3b8; margin: 0; }}
-    .content {{ padding: 24px; }}
-    .info-box {{ background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px; margin-bottom: 20px; }}
-    .info-row {{ display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }}
-    .info-row:last-child {{ border-bottom: none; }}
-    .label {{ color: #64748b; text-transform: uppercase; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; }}
-    .value {{ color: #ffffff; font-weight: 600; text-align: right; }}
-    .highlight {{ color: #fc5e68; font-weight: 800; font-size: 15px; }}
-    .btn {{ display: block; text-align: center; background: linear-gradient(135deg, #fc5e68, #ff7478); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 14px 24px; border-radius: 12px; margin-top: 20px; box-shadow: 0 8px 24px rgba(252,94,104,0.35); }}
-    .footer {{ text-align: center; padding: 18px; font-size: 11px; color: #64748b; border-top: 1px solid rgba(255,255,255,0.05); }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #08090d; margin: 0; padding: 24px; color: #ffffff; }}
+    .container {{ max-width: 580px; margin: 0 auto; background: #0f1118; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }}
+    .header {{ background: linear-gradient(135deg, #181924, #0f1118); padding: 32px 28px 24px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); }}
+    .badge {{ display: inline-block; padding: 5px 14px; border-radius: 999px; background: rgba(252,94,104,0.15); border: 1px solid rgba(252,94,104,0.35); color: #fc5e68; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; }}
+    .heading {{ font-size: 26px; font-weight: 800; margin: 0 0 6px; color: #ffffff; letter-spacing: -0.02em; }}
+    .subheading {{ font-size: 13.5px; color: #94a3b8; margin: 0; }}
+    .banner {{ background: linear-gradient(135deg, rgba(252,94,104,0.12), rgba(255,116,120,0.06)); border: 1px solid rgba(252,94,104,0.25); border-radius: 14px; margin: 24px 24px 16px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }}
+    .banner-pkg {{ font-size: 16px; font-weight: 800; color: #ffffff; }}
+    .banner-svc {{ font-size: 12px; color: #94a3b8; margin-top: 2px; }}
+    .banner-price {{ text-align: right; }}
+    .banner-amt {{ font-size: 22px; font-weight: 800; color: #fc5e68; display: block; }}
+    .banner-due {{ font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }}
+    .content {{ padding: 0 24px 24px; }}
+    .table-box {{ width: 100%; border-collapse: collapse; margin-top: 8px; }}
+    .table-row {{ border-bottom: 1px solid rgba(255,255,255,0.06); }}
+    .table-cell-label {{ padding: 10px 0; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; width: 38%; vertical-align: top; }}
+    .table-cell-val {{ padding: 10px 0; font-size: 13.5px; font-weight: 600; color: #ffffff; text-align: right; vertical-align: top; }}
+    .table-cell-val strong {{ color: #fc5e68; }}
+    .btn {{ display: block; text-align: center; background: linear-gradient(135deg, #fc5e68 0%, #ff7478 100%); color: #ffffff !important; text-decoration: none; font-weight: 700; font-size: 15px; padding: 14px 28px; border-radius: 12px; margin-top: 24px; box-shadow: 0 8px 24px rgba(252,94,104,0.38); }}
+    .footer {{ text-align: center; padding: 20px; font-size: 11.5px; color: #64748b; border-top: 1px solid rgba(255,255,255,0.06); }}
   </style>
 </head>
 <body>
-  <div class="card">
+  <div class="container">
     <div class="header">
-      <span class="badge">SWEEPSAGE LUXURY DISPATCH</span>
-      <h1 class="title">New Booking Confirmed!</h1>
-      <p class="subtitle">Reference: <strong style="color: #fc5e68;">#{ref}</strong></p>
+      <span class="badge">SWEEPSAGE SIGNATURE CONCIERGE</span>
+      <h1 class="heading">New Order Received!</h1>
+      <p class="subheading">Booking ID: <strong style="color: #fc5e68; font-family: monospace; font-size: 15px;">#{ref}</strong></p>
     </div>
-    <div class="content">
-      <div class="info-box">
-        <div class="info-row">
-          <span class="label">Package &amp; Service</span>
-          <span class="value">{pkg} ({service})</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Amount Due</span>
-          <span class="value highlight">{price}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Payment Mode</span>
-          <span class="value">Pay on Arrival (UPI / Cash)</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Customer Name</span>
-          <span class="value">{cust_name}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Phone Number</span>
-          <span class="value">{cust_phone}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Customer Email</span>
-          <span class="value">{cust_email or "Not specified"}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Destination Address</span>
-          <span class="value" style="max-width: 260px;">{loc}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Schedule</span>
-          <span class="value">{date_val} • {time_val}</span>
-        </div>
-        <div class="info-row">
-          <span class="label">Dispatch Status</span>
-          <span class="value" style="color: #22c55e;">● {status_val}</span>
-        </div>
-      </div>
 
-      <a href="https://sweepsage.com/dashboard.html" class="btn">Open Operations Dashboard ↗</a>
+    <!-- Highlighted Amount & Package Banner -->
+    <div class="banner">
+      <div>
+        <div class="banner-pkg">{pkg_name}</div>
+        <div class="banner-svc">{service} Specialist Dispatch</div>
+      </div>
+      <div class="banner-price">
+        <span class="banner-amt">{price}</span>
+        <span class="banner-due">All Inclusive</span>
+      </div>
     </div>
+
+    <div class="content">
+      <table class="table-box">
+        <tr class="table-row">
+          <td class="table-cell-label">Order / Booking ID</td>
+          <td class="table-cell-val"><strong>#{ref}</strong></td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Customer Name</td>
+          <td class="table-cell-val">{cust_name}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Customer Phone</td>
+          <td class="table-cell-val"><a href="tel:{cust_phone}" style="color: #38bdf8; text-decoration: none;">{cust_phone}</a></td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Customer Email</td>
+          <td class="table-cell-val">{cust_email or "Not specified"}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Service &amp; Package</td>
+          <td class="table-cell-val">{pkg_name} ({service})</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Order Amount</td>
+          <td class="table-cell-val"><strong style="color: #fc5e68; font-size: 15px;">{price}</strong></td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Payment Status</td>
+          <td class="table-cell-val"><span style="color: #4ade80;">● {payment_status}</span></td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Payment Method</td>
+          <td class="table-cell-val">{payment_method}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Booking Date</td>
+          <td class="table-cell-val">{booking_date}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Event Date</td>
+          <td class="table-cell-val">{event_date}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Event Location</td>
+          <td class="table-cell-val" style="max-width: 280px;">{loc}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Customer Notes</td>
+          <td class="table-cell-val">{notes}</td>
+        </tr>
+        <tr class="table-row">
+          <td class="table-cell-label">Order Timestamp</td>
+          <td class="table-cell-val" style="font-size: 12px; color: #94a3b8;">{order_timestamp}</td>
+        </tr>
+      </table>
+
+      <a href="{dashboard_url}" class="btn">Open Order in Admin Dashboard ↗</a>
+    </div>
+
     <div class="footer">
-      &copy; {datetime.utcnow().year} SweepSage Signature Concierge. Instant Doorstep Luxury Services.
+      &copy; {datetime.utcnow().year} SweepSage Technologies Pvt. Ltd. Instant Doorstep Specialist Dispatch.
+      <br>Recipient: {", ".join(recipients)}
     </div>
   </div>
 </body>
 </html>"""
 
     plain_content = f"""==================================================
-SWEEPSAGE LUXURY CONCIERGE — NEW BOOKING ALERT
+SWEEPSAGE LUXURY CONCIERGE — NEW ORDER RECEIVED!
 ==================================================
-Booking Reference: #{ref}
-Status: {status_val}
+Order / Booking ID : #{ref}
+Order Timestamp    : {order_timestamp}
 
-PACKAGE & SERVICE:
-{pkg} ({service})
-Amount Due: {price} (Pay on Arrival / UPI)
+ORDER & PACKAGE DETAILS:
+Service & Package  : {pkg_name} ({service})
+Order Amount       : {price}
+Payment Status     : {payment_status}
+Payment Method     : {payment_method}
 
 CUSTOMER DETAILS:
-Name: {cust_name}
-Phone: {cust_phone}
-Email: {cust_email or 'Not specified'}
-Address: {loc}
-Schedule: {date_val} • {time_val}
+Customer Name      : {cust_name}
+Customer Phone     : {cust_phone}
+Customer Email     : {cust_email or 'Not specified'}
+Event Location     : {loc}
+Booking Date       : {booking_date}
+Event Date         : {event_date}
 
-Notes: {notes}
+Additional Notes   : {notes}
 ==================================================
-View in Dashboard: https://sweepsage.com/dashboard.html
+Open in Admin Dashboard: {dashboard_url}
 =================================================="""
-
-    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ.get("SMTP_USER", "sweepsage27@gmail.com").strip()
-    smtp_pass = os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip()
 
     status_str = "LOGGED"
     err_str = None
+    provider_str = "AUDIT_LOG"
 
-    if smtp_user and smtp_pass:
+    # 1. Option A: Resend API (if configured in .env)
+    resend_api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    if resend_api_key:
+        provider_str = "RESEND"
+        try:
+            import urllib.request
+            req_data = json.dumps({
+                "from": os.environ.get("EMAIL_FROM", "SweepSage Concierge <onboarding@resend.dev>"),
+                "to": recipients,
+                "subject": subject,
+                "html": html_content,
+                "text": plain_content
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=req_data,
+                headers={
+                    "Authorization": f"Bearer {resend_api_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "SweepSage-Backend/3.0"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                status_str = "SENT"
+                print(f"[Email Engine / Resend] Successfully dispatched #{ref} to {recipients}")
+        except Exception as e:
+            status_str = "FAILED"
+            err_str = f"Resend API error: {str(e)}"
+            print(f"[Email Engine / Resend] Warning: {err_str}")
+
+    # 2. Option B: SendGrid API (if configured and not yet sent)
+    sendgrid_api_key = os.environ.get("SENDGRID_API_KEY", "").strip()
+    if status_str != "SENT" and sendgrid_api_key:
+        provider_str = "SENDGRID"
+        try:
+            import urllib.request
+            sg_data = json.dumps({
+                "personalizations": [{"to": [{"email": r} for r in recipients]}],
+                "from": {"email": os.environ.get("EMAIL_FROM", "no-reply@sweepsage.com"), "name": "SweepSage Concierge"},
+                "subject": subject,
+                "content": [
+                    {"type": "text/plain", "value": plain_content},
+                    {"type": "text/html", "value": html_content}
+                ]
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.sendgrid.com/v3/mail/send",
+                data=sg_data,
+                headers={
+                    "Authorization": f"Bearer {sendgrid_api_key}",
+                    "Content-Type": "application/json",
+                    "User-Agent": "SweepSage-Backend/3.0"
+                }
+            )
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                status_str = "SENT"
+                print(f"[Email Engine / SendGrid] Successfully dispatched #{ref} to {recipients}")
+        except Exception as e:
+            status_str = "FAILED"
+            err_str = f"SendGrid API error: {str(e)}"
+            print(f"[Email Engine / SendGrid] Warning: {err_str}")
+
+    # 3. Option C: SMTP / Gmail SMTP (if configured and not yet sent)
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip()
+    if status_str != "SENT" and smtp_user and smtp_pass:
+        provider_str = "SMTP"
+        smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.environ.get("SMTP_PORT", "587"))
         try:
             import smtplib
             from email.mime.text import MIMEText
@@ -386,7 +546,7 @@ View in Dashboard: https://sweepsage.com/dashboard.html
 
             msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
-            msg["From"] = f"SweepSage Concierge <{smtp_user}>"
+            msg["From"] = f"SweepSage Luxury Dispatch <{smtp_user}>"
             msg["To"] = ", ".join(recipients)
 
             msg.attach(MIMEText(plain_content, "plain", "utf-8"))
@@ -399,32 +559,42 @@ View in Dashboard: https://sweepsage.com/dashboard.html
                 server.sendmail(smtp_user, recipients, msg.as_string())
 
             status_str = "SENT"
-            print(f"[Email Notification] Successfully sent booking notification for #{ref} to {recipients}")
+            err_str = None
+            print(f"[Email Engine / SMTP] Successfully sent order #{ref} notification to {recipients} via {smtp_host}")
         except Exception as e:
-            status_str = "SMTP_FAILED"
-            err_str = str(e)
-            print(f"[Email Notification] Warning: SMTP delivery failed ({e}). Logged to database.")
-    else:
-        status_str = "QUEUED_LOCAL"
-        err_str = "SMTP_USER or SMTP_PASSWORD not set in environment. Saved in database log."
-        print(f"[Email Notification] Booking #{ref} notification logged for: {recipients}")
+            status_str = "FAILED"
+            err_str = f"SMTP error ({smtp_host}): {str(e)}"
+            print(f"[Email Engine / SMTP] Warning: {err_str}")
 
-    # Record in SQLite email_notifications table
+    # 4. Fallback / Pending Configuration
+    if status_str not in ("SENT", "FAILED"):
+        status_str = "LOGGED_PENDING_CREDENTIALS"
+        err_str = "No SMTP_PASSWORD, RESEND_API_KEY, or SENDGRID_API_KEY configured in .env."
+        provider_str = "AUDIT_LOG"
+        print(f"[Email Engine] Order #{ref} notification logged for: {recipients} (Awaiting credentials in .env)")
+
+    # Record in SQLite email_notifications audit table
     try:
         conn = get_db_connection()
         cur = conn.cursor()
         cur.execute("""
-        INSERT INTO email_notifications (reference, recipient, subject, status, error, created_at)
-        VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP);
-        """, (ref, ", ".join(recipients), subject, status_str, err_str))
+        INSERT INTO email_notifications (reference, recipient, subject, status, error, provider, html_body, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP);
+        """, (ref, ", ".join(recipients), subject, status_str, err_str, provider_str, html_content))
+
+        if status_str == "SENT":
+            cur.execute("UPDATE bookings SET email_sent = 1, email_sent_at = CURRENT_TIMESTAMP WHERE reference = ?;", (ref,))
+
         conn.commit()
         conn.close()
     except Exception as e:
         print(f"Notice logging email notification: {e}")
 
     return {
-        "success": status_str in ("SENT", "QUEUED_LOCAL"),
+        "success": status_str in ("SENT", "LOGGED_PENDING_CREDENTIALS"),
         "status": status_str,
+        "provider": provider_str,
+        "reference": ref,
         "recipients": recipients,
         "error": err_str
     }
@@ -774,6 +944,111 @@ def get_email_notifications(limit: int = 50):
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
     return JSONResponse({"success": True, "total": len(rows), "notifications": rows})
+
+
+@app.get("/api/email-status")
+def get_email_engine_status():
+    """Returns email provider configuration status (without exposing secrets)."""
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = bool(os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip())
+    resend_key = bool(os.environ.get("RESEND_API_KEY", "").strip())
+    sendgrid_key = bool(os.environ.get("SENDGRID_API_KEY", "").strip())
+    admin_emails = os.environ.get("ADMIN_NOTIFY_EMAILS", "sweepsage27@gmail.com,dubeyutkarsh461@gmail.com")
+
+    providers = []
+    if resend_key:
+        providers.append("Resend API")
+    if sendgrid_key:
+        providers.append("SendGrid API")
+    if smtp_user and smtp_pass:
+        providers.append(f"SMTP ({os.environ.get('SMTP_HOST', 'smtp.gmail.com')})")
+
+    active_provider = providers[0] if providers else "Audit Log (Awaiting credentials in .env)"
+
+    return JSONResponse({
+        "success": True,
+        "configured": bool(providers),
+        "active_provider": active_provider,
+        "supported_providers": ["SMTP (Gmail)", "Resend API", "SendGrid API"],
+        "target_email": "sweepsage27@gmail.com",
+        "admin_recipients": [e.strip() for e in admin_emails.split(",") if e.strip()],
+        "smtp_configured": bool(smtp_user and smtp_pass),
+        "smtp_user": smtp_user or "sweepsage27@gmail.com",
+        "resend_configured": resend_key,
+        "sendgrid_configured": sendgrid_key,
+        "timestamp": datetime.utcnow().isoformat() + "Z"
+    })
+
+
+@app.post("/api/notifications/{notification_id}/retry")
+def retry_email_notification(notification_id: int):
+    """Retry sending a specific failed or logged notification by ID."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM email_notifications WHERE id = ?;", (notification_id,))
+    notif = cur.fetchone()
+    if notif is None:
+        conn.close()
+        raise HTTPException(status_code=404, detail=f"Notification #{notification_id} not found")
+
+    notif_dict = dict(notif)
+    ref = notif_dict.get("reference")
+
+    # Fetch corresponding booking
+    cur.execute("SELECT * FROM bookings WHERE reference = ?;", (ref,))
+    booking_row = cur.fetchone()
+    conn.close()
+
+    if booking_row:
+        b_dict = dict(booking_row)
+        b_dict["details"] = json.loads(b_dict.get("details_json") or "{}")
+        res = send_booking_email_notification(b_dict, force_retry=True)
+    else:
+        res = send_booking_email_notification({
+            "reference": ref,
+            "package_name": notif_dict.get("subject", "SweepSage Booking"),
+            "customer_email": notif_dict.get("recipient", "")
+        }, force_retry=True)
+
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("UPDATE email_notifications SET retry_count = COALESCE(retry_count, 0) + 1 WHERE id = ?;", (notification_id,))
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+    return JSONResponse({
+        "success": res.get("success", False),
+        "notification_id": notification_id,
+        "reference": ref,
+        "result": res
+    })
+
+
+@app.post("/api/bookings/{reference}/send-email")
+def force_send_booking_email(reference: str):
+    """Force (re)send email notification for a specific booking reference."""
+    clean_ref = reference.strip().replace("#", "")
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM bookings WHERE reference = ? OR id = ?;", (clean_ref, clean_ref))
+    row = cur.fetchone()
+    conn.close()
+
+    if not row:
+        raise HTTPException(status_code=404, detail=f"Booking '{reference}' not found")
+
+    b_dict = dict(row)
+    b_dict["details"] = json.loads(b_dict.get("details_json") or "{}")
+
+    res = send_booking_email_notification(b_dict, force_retry=True)
+    return JSONResponse({
+        "success": res.get("success", False),
+        "reference": clean_ref,
+        "result": res
+    })
 
 
 @app.post("/api/send-email")
