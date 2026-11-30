@@ -5468,225 +5468,199 @@ html[data-theme="dark"] .curated-price-val {
    FOOTER CONTACT STRIP
 ========================================================= */
 /* =========================================================
-   UNIFIED MIXED LUXURY FOOTER (No partitions, balanced height)
+   SWIGGY-INSPIRED CLEAN MULTI-COLUMN LUXURY FOOTER
 ========================================================= */
 .footer {
   background: #08080a;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   color: #94a3b8;
-  padding: 44px max(24px, calc((100vw - var(--max, 1280px)) / 2)) 38px;
+  padding: 60px max(24px, calc((100vw - var(--max, 1280px)) / 2)) 28px;
   position: relative;
-  overflow: hidden;
   width: 100%;
 }
 
-.footer-unified-wrap {
+.footer-wrap {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  width: 100%;
-  max-width: var(--max, 1280px);
-  margin: 0 auto;
-  position: relative;
-  z-index: 2;
-}
-
-/* Integrated CTA inside Footer */
-.footer-cta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding-bottom: 20px;
-  border-bottom: none;
-}
-
-.footer-cta-row .cta-text .eyebrow {
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  color: #fc5e68;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.footer-cta-row .cta-text h2 {
-  font: 800 clamp(22px, 2.4vw, 32px)/1.2 "Manrope", sans-serif;
-  letter-spacing: -0.03em;
-  margin: 4px 0 3px;
-  color: #ffffff;
-}
-
-.footer-cta-row .cta-text h2 em {
-  background: var(--logo-gradient, linear-gradient(135deg, #ff7478, #fc5e68));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-style: normal;
-}
-
-.footer-cta-row .cta-text p {
-  color: #94a3b8;
-  font-size: 13.5px;
-  margin: 0;
-}
-
-.footer-cta-row .cta-buttons {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.footer-mixed {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 40px;
   width: 100%;
   max-width: var(--max, 1280px);
   margin: 0 auto;
 }
 
-.footer-mixed-brand {
+/* 4 Clean Columns Grid matching reference layout */
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 40px;
+  width: 100%;
+}
+
+.footer-col {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-width: 480px;
 }
 
-.footer-brand-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: #ffffff;
-}
-
-.footer-brand-title img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-}
-
-.footer-brand-title span {
+.footer-col-title {
   font-family: "Manrope", sans-serif;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: 16px;
+  font-weight: 700;
   color: #ffffff;
+  margin: 0 0 18px;
+  letter-spacing: -0.01em;
 }
 
-.footer-brand-title span strong {
-  color: #fc5e68;
-  font-weight: 800;
-}
-
-.footer-mixed-tagline {
-  font-size: 13px;
-  line-height: 1.6;
-  font-weight: 500;
-  color: #8091a5;
+.footer-col-links {
+  list-style: none;
+  padding: 0;
   margin: 0;
-}
-
-.footer-mixed-meta {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 11.5px;
-  color: #556578;
-  margin-top: 2px;
-}
-
-.footer-mixed-meta a {
-  color: #718296;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-mixed-meta a:hover {
-  color: #cbd5e1;
-}
-
-.footer-mixed-meta .dot-sep {
-  color: #334155;
-  font-size: 10px;
-}
-
-.footer-mixed-links {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
+  gap: 13px;
 }
 
-.footer-nav-mixed {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 20px;
+.footer-col-links li {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #94a3b8;
 }
 
-.footer-nav-mixed a {
-  font-size: 13px;
-  font-weight: 600;
-  color: #cbd5e1;
+.footer-col-links li a {
+  color: #94a3b8;
   text-decoration: none;
   transition: color 0.2s ease;
-  letter-spacing: 0.01em;
+  font-weight: 500;
 }
 
-.footer-nav-mixed a:hover {
+.footer-col-links li a:hover {
   color: #fc5e68;
 }
 
-.footer-contacts-mixed {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+.footer-col-links li span {
+  color: #94a3b8;
+  font-weight: 500;
 }
 
-.footer-contact-chip {
+.footer-sub-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* City Pill Button (like Swiggy's "685 cities v") */
+.footer-city-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 15px;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 600;
+  width: fit-content;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.footer-city-pill:hover {
+  border-color: rgba(252, 94, 104, 0.45);
+  color: #ffffff;
+  background: rgba(252, 94, 104, 0.08);
+}
+
+.footer-city-pill svg {
+  color: #fc5e68;
+}
+
+/* Social Row (Icons row like Swiggy) */
+.footer-social-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footer-social-row a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #e2e8f0;
+  color: #94a3b8;
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
-.footer-contact-chip svg {
-  color: #fc5e68;
-  flex-shrink: 0;
-}
-
-.footer-contact-chip:hover {
-  background: rgba(252, 94, 104, 0.12);
-  border-color: rgba(252, 94, 104, 0.4);
+.footer-social-row a:hover {
   color: #ffffff;
+  background: rgba(252, 94, 104, 0.15);
+  border-color: rgba(252, 94, 104, 0.4);
+  transform: translateY(-2px);
 }
 
-.footer-contact-static {
-  cursor: default;
-  color: #94a3b8;
+/* Bottom Action Strip (Download app / Action bar in Swiggy) */
+.footer-action-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.footer-contact-static:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+.footer-brand-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-/* Fallback & Legacy compatibility: remove any old partitioned boxes or lines */
+.footer-brand-action img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.footer-brand-action strong {
+  display: block;
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.footer-brand-action p {
+  font-size: 13px;
+  color: #8091a5;
+  margin: 0;
+}
+
+.footer-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Copyright line at bottom */
+.footer-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  color: #556578;
+}
+
+/* Fallback & Legacy compatibility */
 .footer-contact-strip {
   display: none !important;
 }
@@ -5700,24 +5674,27 @@ html[data-theme="dark"] .curated-price-val {
 }
 
 @media (max-width: 960px) {
-  .footer {
-    padding: 38px 20px 34px;
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 36px 24px;
   }
-  .footer-mixed {
+  .footer-action-strip {
     flex-direction: column;
     align-items: flex-start;
-    gap: 24px;
   }
-  .footer-mixed-links {
+}
+
+@media (max-width: 580px) {
+  .footer {
+    padding: 44px 18px 24px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .footer-bottom-bar {
+    flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
-    width: 100%;
-  }
-  .footer-nav-mixed {
-    gap: 12px 18px;
-  }
-  .footer-contacts-mixed {
-    gap: 8px;
   }
 }
 
