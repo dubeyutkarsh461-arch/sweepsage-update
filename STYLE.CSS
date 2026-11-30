@@ -2921,67 +2921,19 @@ html[data-theme="dark"] .quick-slider-btn:hover {
   max-width: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.18)) drop-shadow(0 2px 6px rgba(15, 23, 42, 0.08));
-  transition: filter 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Compact scale for wide commercial food bowl */
 .quick-3d-char-img.quick-3d-bowl-img {
   height: 195px;
-  filter: drop-shadow(0 14px 22px rgba(15, 23, 42, 0.22)) drop-shadow(0 2px 6px rgba(15, 23, 42, 0.1));
+  filter: none;
 }
 
-/* Realistic Dual-Layer 3D Contact & Ground Shadow */
+/* Remove all artificial ground shadows under images */
 .quick-3d-ground-shadow {
-  position: relative;
-  width: 160px;
-  height: 22px;
-  margin-top: -8px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse 65% 50% at center,
-      rgba(15, 23, 42, 0.48) 0%,
-      rgba(15, 23, 42, 0.22) 40%,
-      rgba(15, 23, 42, 0.05) 68%,
-      transparent 82%);
-  filter: blur(5px);
-  animation: floatShadow 3.8s ease-in-out infinite;
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, filter 0.4s ease;
-  pointer-events: none;
-}
-
-/* Deep, realistic ambient contact occlusion core directly under base */
-.quick-3d-ground-shadow::after {
-  content: "";
-  position: absolute;
-  inset: 4px 18% 4px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center,
-      rgba(0, 0, 0, 0.8) 0%,
-      rgba(15, 23, 42, 0.45) 45%,
-      transparent 75%);
-  filter: blur(2px);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-}
-
-.quick-3d-ground-shadow.wide {
-  width: 220px;
-  height: 24px;
-}
-
-/* Specific contact shadow for the ceramic bowl base */
-.quick-3d-ground-shadow.bowl-shadow {
-  width: 180px;
-  height: 20px;
-  margin-top: -6px;
-}
-
-.quick-3d-ground-shadow.bowl-shadow::after {
-  inset: 3px 14% 3px;
-  background: radial-gradient(ellipse at center,
-      rgba(0, 0, 0, 0.88) 0%,
-      rgba(15, 23, 42, 0.55) 45%,
-      transparent 72%);
-  filter: blur(1.8px);
+  display: none !important;
 }
 
 /* Stagger floating animations naturally across buttons */

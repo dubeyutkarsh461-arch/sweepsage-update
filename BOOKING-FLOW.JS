@@ -396,7 +396,7 @@ const packages = {
                 name: "Essential",
                 price: "₹140,999/-",
                 tag: "STARTER",
-                image: "pkg_couples_portraits.jpg",
+                image: "pkg_prewed_sunset.jpg",
                 description: " Cinematic pre-wedding experience.",
                 features: [
                     "Traditional Photos Traditional Videos",
@@ -434,7 +434,7 @@ const packages = {
                 name: "Signature",
                 price: "₹35,000/-",
                 tag: "POPULAR",
-                image: "pkg_wedding_celebration.jpg",
+                image: "package-wedding-rings.jpg",
                 description: "Photo + cinematic storytelling.",
                 features: [
                     "Candid photos + videos",
@@ -450,7 +450,7 @@ const packages = {
                 name: "Premium",
                 price: "₹45,000/-",
                 tag: "PREMIUM",
-                image: "pkg_wedding_varmala.jpg",
+                image: "thumb_wedding_ring_exchange.jpg",
                 description: "Complete engagement coverage.",
                 features: [
                     "Candid + traditional",
@@ -501,7 +501,7 @@ const packages = {
                 name: "Birthday Premium",
                 price: "₹12,999/-",
                 tag: "PREMIUM",
-                image: "pkg_birthday_cake.jpg",
+                image: "package-birthday-event.jpg",
                 description: "Photo + video birthday coverage.",
                 features: [
                     "4–5 hours",
@@ -522,7 +522,7 @@ const packages = {
                 name: "Basic Event",
                 price: "₹5,999/-",
                 tag: "STARTER",
-                image: "pkg_birthday_parties.jpg",
+                image: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=80",
                 description: "Ideal for smaller private events.",
                 features: [
                     "2 hours photography",
@@ -536,7 +536,7 @@ const packages = {
                 name: "Signature Event",
                 price: "₹9,999/-",
                 tag: "POPULAR",
-                image: "pkg_birthday_parties.jpg",
+                image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=600&q=80",
                 description: "Complete photo coverage.",
                 features: [
                     "4 hours",
@@ -551,7 +551,7 @@ const packages = {
                 name: "Premium Event",
                 price: "₹14,999/-",
                 tag: "PREMIUM",
-                image: "pkg_wedding_night.jpg",
+                image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=80",
                 description: "Photo + video event coverage.",
                 features: [
                     "5–6 hours",
@@ -586,7 +586,7 @@ const packages = {
                 name: "Full Day",
                 price: "₹20,000/-",
                 tag: "POPULAR",
-                image: "pkg_corporate_headshot.jpg",
+                image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80",
                 description: "Full corporate event documentation.",
                 features: [
                     "Up to 8 hours",
@@ -601,7 +601,7 @@ const packages = {
                 name: "Corporate Plus",
                 price: "₹35,000/-",
                 tag: "PREMIUM",
-                image: "pkg_inst_10hr.jpg",
+                image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80",
                 description: "Photo + video + social content.",
                 features: [
                     "Photo + video",
@@ -650,7 +650,7 @@ const packages = {
                 name: "Campaign",
                 price: "₹30,000/-",
                 tag: "PREMIUM",
-                image: "pkg_food_catalogue.jpg",
+                image: "package-commercial-food.jpg",
                 description: "Complete commercial content production.",
                 features: [
                     "Creative direction",
@@ -738,7 +738,7 @@ const packages = {
                 name: "Basic Bridal",
                 price: "₹7,999/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=600&q=80",
+                image: "package-bridal-heritage.jpg",
                 description: "Affordable complete bridal look.",
                 features: [
                     "Bridal makeup",
@@ -753,7 +753,7 @@ const packages = {
                 name: "HD Bridal",
                 price: "₹12,999/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "thumb_lucknow_bridal_sunset.jpg",
                 description: "Camera-ready HD bridal experience.",
                 features: [
                     "HD makeup",
@@ -769,7 +769,7 @@ const packages = {
                 name: "Luxury Bridal",
                 price: "₹19,999/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1546804784-896d0dca3805?auto=format&fit=crop&w=600&q=80",
                 description: "Premium bridal transformation.",
                 features: [
                     "Luxury makeup",
@@ -791,7 +791,7 @@ const packages = {
                 name: "Basic Engagement",
                 price: "₹4,999/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80",
                 description: "Elegant engagement look.",
                 features: [
                     "Makeup",
@@ -805,7 +805,7 @@ const packages = {
                 name: "HD Engagement",
                 price: "₹7,499/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&fit=crop&w=600&q=80",
                 description: "Professional HD engagement look.",
                 features: [
                     "HD makeup",
@@ -820,7 +820,7 @@ const packages = {
                 name: "Premium Engagement",
                 price: "₹9,999/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=600&q=80",
                 description: "Complete premium styling.",
                 features: [
                     "Premium makeup",
@@ -840,7 +840,7 @@ const packages = {
                 name: "Reception Basic",
                 price: "₹7,999/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1526045612212-70caf35c14df?auto=format&fit=crop&w=600&q=80",
                 description: "Beautiful reception-ready look.",
                 features: [
                     "Makeup",
@@ -854,7 +854,7 @@ const packages = {
                 name: "Reception HD",
                 price: "₹11,999/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1503236965416-8a9d186f2648?auto=format&fit=crop&w=600&q=80",
                 description: "HD reception transformation.",
                 features: [
                     "HD makeup",
@@ -890,7 +890,7 @@ const packages = {
                 name: "Party Makeup",
                 price: "₹1,499/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1516914943479-89db7d9ae7f2?auto=format&fit=crop&w=600&q=80",
                 description: "Professional party-ready makeup.",
                 features: [
                     "Base makeup",
@@ -918,7 +918,7 @@ const packages = {
                 name: "Premium Party",
                 price: "₹3,999/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=600&q=80",
                 description: "Premium occasion styling.",
                 features: [
                     "Premium makeup",
@@ -937,7 +937,7 @@ const packages = {
                 name: "Camera Ready",
                 price: "₹2,499/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
                 description: "Professional makeup for photoshoots.",
                 features: [
                     "Camera-ready makeup",
@@ -951,7 +951,7 @@ const packages = {
                 name: "HD Shoot",
                 price: "₹3,999/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=600&q=80",
                 description: "HD makeup for professional shoots.",
                 features: [
                     "HD makeup",
@@ -965,7 +965,7 @@ const packages = {
                 name: "Creative Shoot",
                 price: "₹5,999/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&w=600&q=80",
                 description: "Creative makeup and styling.",
                 features: [
                     "Creative makeup",
@@ -1000,7 +1000,7 @@ const packages = {
                 name: "Complete Pre-Bridal",
                 price: "₹7,999/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80",
                 description: "Complete beauty preparation.",
                 features: [
                     "Premium facial",
@@ -1016,7 +1016,7 @@ const packages = {
                 name: "Luxury Pre-Bridal",
                 price: "₹12,999/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=600&q=80",
                 description: "Full beauty preparation package.",
                 features: [
                     "Premium facial",
@@ -1038,7 +1038,7 @@ const packages = {
                 name: "Essential Grooming",
                 price: "₹999/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=600&q=80",
                 description: "Quick basic grooming.",
                 features: [
                     "Threading",
@@ -1051,7 +1051,7 @@ const packages = {
                 name: "Complete Grooming",
                 price: "₹1,999/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1512290900672-1f4133497d51?auto=format&fit=crop&w=600&q=80",
                 description: "Complete at-home grooming.",
                 features: [
                     "Facial",
@@ -1066,7 +1066,7 @@ const packages = {
                 name: "Premium Grooming",
                 price: "₹3,499/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1621607512214-68297480165e?auto=format&fit=crop&w=600&q=80",
                 description: "Premium self-care session.",
                 features: [
                     "Premium facial",
@@ -1086,7 +1086,7 @@ const packages = {
                 name: "Basic Makeup",
                 price: "₹1,499/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1522337094846-8a818192de1f?auto=format&fit=crop&w=600&q=80",
                 description: "Professional basic makeup.",
                 features: [
                     "Base makeup",
@@ -1099,7 +1099,7 @@ const packages = {
                 name: "HD Makeup",
                 price: "₹2,499/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1500840216050-6ffa99d75160?auto=format&fit=crop&w=600&q=80",
                 description: "HD finish for events.",
                 features: [
                     "HD base",
@@ -1132,7 +1132,7 @@ const packages = {
                 name: "Basic Hair",
                 price: "₹599/-",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=600&q=80",
                 description: "Simple occasion styling.",
                 features: [
                     "Curls",
@@ -1145,7 +1145,7 @@ const packages = {
                 name: "Advanced Hair",
                 price: "₹999/-",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=600&q=80",
                 description: "Professional occasion styling.",
                 features: [
                     "Advanced styling",
@@ -1159,7 +1159,7 @@ const packages = {
                 name: "Premium Hair",
                 price: "₹1,499/-",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&q=80",
                 description: "Detailed premium hairstyling.",
                 features: [
                     "Advanced hairstyle",
@@ -1177,7 +1177,7 @@ const packages = {
                 name: "Custom Salon Service",
                 price: "Custom Quote",
                 tag: "BESPOKE",
-                image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1522337660859-02fbefca4702?auto=format&fit=crop&w=600&q=80",
                 description: "Tell us which services you need.",
                 features: [
                     "Makeup",
@@ -1207,7 +1207,7 @@ const packages = {
                 name: "Classic Honeymoon",
                 price: "Custom Quote",
                 tag: "CURATED",
-                image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=600&q=80",
+                image: "travel_hero_retreat.jpg",
                 description: "Romantic domestic honeymoon tailored to your style.",
                 features: [
                     "Destination planning",
@@ -1237,7 +1237,7 @@ const packages = {
                 name: "Premium Honeymoon",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1573843981267-be1999ff37cd?auto=format&fit=crop&w=600&q=80",
                 description: "Premium honeymoon experience.",
                 features: [
                     "Premium stays",
@@ -1258,7 +1258,7 @@ const packages = {
                 name: "Classic Family",
                 price: "Custom Quote",
                 tag: "CURATED",
-                image: "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=600&q=80",
+                image: "travel_kashmir_shikara.jpg",
                 description: "Curated family holiday.",
                 features: [
                     "Destination planning",
@@ -1286,7 +1286,7 @@ const packages = {
                 name: "Family Premium",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?auto=format&fit=crop&w=600&q=80",
                 description: "Premium family holiday.",
                 features: [
                     "Premium hotels",
@@ -1319,7 +1319,7 @@ const packages = {
                 name: "Solo Comfort",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80",
                 description: "Comfortable independent trip.",
                 features: [
                     "Better hotels",
@@ -1333,7 +1333,7 @@ const packages = {
                 name: "Solo Premium",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=600&q=80",
                 description: "Premium solo experience.",
                 features: [
                     "Premium stays",
@@ -1366,7 +1366,7 @@ const packages = {
                 name: "Group Comfort",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=600&q=80",
                 description: "Comfortable group holiday.",
                 features: [
                     "Better hotels",
@@ -1380,7 +1380,7 @@ const packages = {
                 name: "Group Premium",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=600&q=80",
                 description: "Premium group travel.",
                 features: [
                     "Premium stays",
@@ -1413,7 +1413,7 @@ const packages = {
                 name: "Adventure Plus",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=600&q=80",
                 description: "Multi-activity adventure trip.",
                 features: [
                     "Multiple activities",
@@ -1427,7 +1427,7 @@ const packages = {
                 name: "Adventure Custom",
                 price: "Custom Quote",
                 tag: "BESPOKE",
-                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1533240332313-0db49b459ad6?auto=format&fit=crop&w=600&q=80",
                 description: "Fully customised adventure.",
                 features: [
                     "Trekking",
@@ -1463,7 +1463,7 @@ const packages = {
                 name: "International Comfort",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80",
                 description: "Comfort international package.",
                 features: [
                     "Flights",
@@ -1478,7 +1478,7 @@ const packages = {
                 name: "International Premium",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=600&q=80",
                 description: "Premium international experience.",
                 features: [
                     "Premium hotels",
@@ -1512,7 +1512,7 @@ const packages = {
                 name: "Spiritual Comfort",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1609137144822-0d1279a6d849?auto=format&fit=crop&w=600&q=80",
                 description: "Comfort-focused pilgrimage.",
                 features: [
                     "Better hotels",
@@ -1527,7 +1527,7 @@ const packages = {
                 name: "Spiritual Premium",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1626014303757-640a3770172e?auto=format&fit=crop&w=600&q=80",
                 description: "Premium pilgrimage experience.",
                 features: [
                     "Premium stays",
@@ -1560,7 +1560,7 @@ const packages = {
                 name: "Road Trip Comfort",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=600&q=80",
                 description: "Complete road trip planning.",
                 features: [
                     "Route planning",
@@ -1575,7 +1575,7 @@ const packages = {
                 name: "Road Trip Custom",
                 price: "Custom Quote",
                 tag: "BESPOKE",
-                image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1449965408869-ebd3be72c84b?auto=format&fit=crop&w=600&q=80",
                 description: "Long-distance or multi-city road trips.",
                 features: [
                     "Multi-city route",
@@ -1595,7 +1595,7 @@ const packages = {
                 name: "Corporate Basic",
                 price: "Custom Quote",
                 tag: "STARTER",
-                image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=600&q=80",
                 description: "Business travel planning.",
                 features: [
                     "Flights",
@@ -1609,7 +1609,7 @@ const packages = {
                 name: "Corporate Group",
                 price: "Custom Quote",
                 tag: "POPULAR",
-                image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=600&q=80",
                 description: "Complete corporate group travel.",
                 features: [
                     "Group flights",
@@ -1624,7 +1624,7 @@ const packages = {
                 name: "Corporate Premium",
                 price: "Custom Quote",
                 tag: "PREMIUM",
-                image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=600&q=80",
+                image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=600&q=80",
                 description: "End-to-end corporate travel management.",
                 features: [
                     "Premium hotels",
