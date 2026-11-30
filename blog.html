@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
   <meta charset="UTF-8">
@@ -43,17 +43,25 @@
   </script>
 
   <style>
-    /* BLOG & EDITORIAL DEDICATED STYLES */
+    /* =========================================================
+       SWEEPSAGE EDITORIAL & BLOG — LIGHT LUXURY THEME
+       Aligned 100% with Website Theme (White / Soft Cream / Gold / Coral)
+       Featuring Black & White Editorial Aesthetics
+    ========================================================= */
     :root {
-      --blog-bg: #07080b;
-      --blog-card-bg: #0f1118;
-      --blog-border: rgba(255, 255, 255, 0.08);
+      --blog-bg: #f7f6f3;
+      --blog-card-bg: #ffffff;
+      --blog-border: rgba(0, 0, 0, 0.08);
+      --blog-border-subtle: rgba(0, 0, 0, 0.05);
+      --blog-accent: #fc5e68;
+      --blog-accent-dark: #e03a48;
+      --blog-accent-light: #fff1f2;
       --blog-gold: #c5a880;
-      --blog-gold-light: #f5dfbe;
-      --blog-gold-glow: rgba(197, 168, 128, 0.15);
-      --blog-text-pri: #f3f4f6;
-      --blog-text-sec: #9ca3af;
-      --blog-text-muted: #6b7280;
+      --blog-text-pri: #111827;
+      --blog-text-sec: #4b5563;
+      --blog-text-muted: #82828e;
+      --blog-card-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --blog-card-hover: 0 16px 36px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
     body {
@@ -89,22 +97,22 @@
     }
 
     .blog-breadcrumbs a:hover {
-      color: var(--blog-gold);
+      color: var(--blog-accent);
     }
 
     .blog-breadcrumbs span.sep {
-      opacity: 0.4;
+      opacity: 0.5;
     }
 
     .blog-breadcrumbs span.curr {
-      color: var(--blog-gold);
+      color: var(--blog-accent);
       font-weight: 600;
     }
 
     /* HUB HERO */
     .blog-hero-section {
       text-align: center;
-      padding: 40px 16px 48px;
+      padding: 30px 16px 40px;
       position: relative;
     }
 
@@ -112,15 +120,16 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 14px;
-      background: var(--blog-gold-glow);
-      border: 1px solid rgba(197, 168, 128, 0.3);
+      padding: 6px 16px;
+      background: #ffffff;
+      border: 1px solid rgba(252, 94, 104, 0.25);
+      box-shadow: 0 2px 8px rgba(252, 94, 104, 0.08);
       border-radius: 9999px;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
+      font-weight: 800;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--blog-gold-light);
+      color: var(--blog-accent);
       margin-bottom: 16px;
     }
 
@@ -131,9 +140,7 @@
       letter-spacing: -0.03em;
       line-height: 1.15;
       margin: 0 0 16px;
-      background: linear-gradient(135deg, #ffffff 40%, #e2e8f0 70%, var(--blog-gold) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #111827;
     }
 
     .blog-hero-sub {
@@ -147,27 +154,28 @@
     /* SEARCH & FILTER CONTROLS */
     .blog-search-wrap {
       max-width: 580px;
-      margin: 0 auto 28px;
+      margin: 0 auto 26px;
       position: relative;
     }
 
     .blog-search-input {
       width: 100%;
       box-sizing: border-box;
-      padding: 14px 20px 14px 48px;
-      background: rgba(255, 255, 255, 0.04);
+      padding: 15px 22px 15px 50px;
+      background: #ffffff;
       border: 1px solid var(--blog-border);
       border-radius: 9999px;
       font-size: 15px;
-      color: #fff;
+      color: #111827;
       outline: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
       transition: all 0.25s ease;
     }
 
     .blog-search-input:focus {
-      border-color: var(--blog-gold);
-      background: rgba(255, 255, 255, 0.07);
-      box-shadow: 0 0 0 3px rgba(197, 168, 128, 0.2);
+      border-color: var(--blog-accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(252, 94, 104, 0.15);
     }
 
     .blog-search-icon {
@@ -184,11 +192,11 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
 
     .blog-cat-pill {
-      background: rgba(255, 255, 255, 0.04);
+      background: #ffffff;
       border: 1px solid var(--blog-border);
       border-radius: 9999px;
       padding: 8px 18px;
@@ -197,15 +205,21 @@
       color: var(--blog-text-sec);
       cursor: pointer;
       transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
       text-decoration: none;
     }
 
-    .blog-cat-pill:hover,
+    .blog-cat-pill:hover {
+      border-color: var(--blog-accent);
+      color: var(--blog-accent);
+    }
+
     .blog-cat-pill.active {
-      background: var(--blog-gold);
-      color: #000;
-      border-color: var(--blog-gold);
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
       font-weight: 700;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.15);
     }
 
     /* GRID VIEW */
@@ -227,6 +241,7 @@
       }
     }
 
+    /* CARD STYLING WITH BLACK & WHITE EDITORIAL AESTHETIC */
     .blog-card {
       background: var(--blog-card-bg);
       border: 1px solid var(--blog-border);
@@ -234,51 +249,56 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: var(--blog-card-shadow);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
       cursor: pointer;
       text-decoration: none;
       color: inherit;
     }
 
     .blog-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(197, 168, 128, 0.4);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 20px rgba(197, 168, 128, 0.1);
+      transform: translateY(-5px);
+      border-color: rgba(252, 94, 104, 0.4);
+      box-shadow: var(--blog-card-hover);
     }
 
     .blog-card-img-wrap {
       width: 100%;
-      height: 200px;
+      height: 220px;
       position: relative;
       overflow: hidden;
-      background: #1a1c23;
+      background: #e5e7eb;
     }
 
+    /* Black & White aesthetic with smooth color reveal on hover */
     .blog-card-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.4s ease;
+      filter: grayscale(100%) contrast(105%);
+      transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s ease;
     }
 
     .blog-card:hover .blog-card-img {
-      transform: scale(1.05);
+      filter: grayscale(0%) contrast(100%);
+      transform: scale(1.04);
     }
 
     .blog-card-badge {
       position: absolute;
       top: 14px;
       left: 14px;
-      padding: 4px 10px;
-      background: rgba(0, 0, 0, 0.75);
+      padding: 4px 12px;
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(0, 0, 0, 0.08);
       border-radius: 9999px;
       font-size: 11px;
-      font-weight: 700;
-      color: var(--blog-gold-light);
+      font-weight: 800;
+      color: #111827;
       text-transform: uppercase;
       letter-spacing: 0.05em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     .blog-card-body {
@@ -291,24 +311,30 @@
     .blog-card-meta {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       font-size: 12px;
       color: var(--blog-text-muted);
       margin-bottom: 12px;
+      font-weight: 500;
     }
 
     .blog-card-title {
       font-family: 'Manrope', sans-serif;
       font-size: 19px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.35;
       margin: 0 0 10px;
-      color: #fff;
+      color: #111827;
+      transition: color 0.2s ease;
+    }
+
+    .blog-card:hover .blog-card-title {
+      color: var(--blog-accent);
     }
 
     .blog-card-excerpt {
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
       color: var(--blog-text-sec);
       margin: 0 0 18px;
       flex-grow: 1;
@@ -322,7 +348,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-top: 1px solid var(--blog-border-subtle);
       padding-top: 14px;
       margin-top: auto;
     }
@@ -330,7 +356,7 @@
     .blog-read-link {
       font-size: 13px;
       font-weight: 700;
-      color: var(--blog-gold);
+      color: var(--blog-accent);
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -341,17 +367,29 @@
       display: none;
       max-width: 860px;
       margin: 0 auto;
+      background: #ffffff;
+      border-radius: 24px;
+      border: 1px solid var(--blog-border);
+      padding: 40px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    @media (max-width: 640px) {
+      .article-container {
+        padding: 24px 18px;
+        border-radius: 16px;
+      }
     }
 
     .article-header {
-      margin-bottom: 36px;
+      margin-bottom: 30px;
     }
 
     .article-back-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--blog-bg);
       border: 1px solid var(--blog-border);
       border-radius: 9999px;
       padding: 8px 18px;
@@ -365,66 +403,69 @@
     }
 
     .article-back-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border-color: var(--blog-gold);
+      background: #ffffff;
+      color: var(--blog-accent);
+      border-color: var(--blog-accent);
     }
 
     .article-tag {
       display: inline-block;
-      padding: 5px 12px;
-      background: var(--blog-gold-glow);
-      border: 1px solid rgba(197, 168, 128, 0.3);
+      padding: 5px 14px;
+      background: var(--blog-accent-light);
+      border: 1px solid rgba(252, 94, 104, 0.2);
       border-radius: 9999px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--blog-gold-light);
+      color: var(--blog-accent);
       margin-bottom: 16px;
     }
 
     .article-title {
       font-family: 'Manrope', sans-serif;
-      font-size: 38px;
+      font-size: 36px;
       font-weight: 800;
       letter-spacing: -0.025em;
-      line-height: 1.2;
+      line-height: 1.22;
       margin: 0 0 20px;
-      color: #fff;
+      color: #111827;
     }
 
     .article-meta-row {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 12px;
       font-size: 13px;
       color: var(--blog-text-sec);
-      padding-bottom: 24px;
+      padding-bottom: 20px;
       border-bottom: 1px solid var(--blog-border);
     }
 
+    /* HERO MEDIA IN DETAIL VIEW WITH EDITORIAL FRAME */
     .article-hero-media {
       width: 100%;
       height: 420px;
-      border-radius: 20px;
+      border-radius: 18px;
       overflow: hidden;
-      margin-bottom: 36px;
+      margin-bottom: 32px;
       border: 1px solid var(--blog-border);
-      background: #121319;
+      background: #f3f4f6;
+      position: relative;
     }
 
     .article-hero-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: filter 0.4s ease;
     }
 
-    /* KEY TAKEAWAYS CALLOUT */
+    /* KEY TAKEAWAYS CALLOUT IN LIGHT LUXURY */
     .article-takeaways {
-      background: linear-gradient(135deg, rgba(197, 168, 128, 0.08) 0%, rgba(15, 17, 24, 0.6) 100%);
-      border: 1px solid rgba(197, 168, 128, 0.3);
+      background: linear-gradient(135deg, rgba(252, 94, 104, 0.04) 0%, rgba(247, 246, 243, 0.9) 100%);
+      border: 1px solid rgba(252, 94, 104, 0.25);
       border-radius: 16px;
       padding: 24px 28px;
       margin-bottom: 36px;
@@ -434,7 +475,7 @@
       font-family: 'Manrope', sans-serif;
       font-size: 16px;
       font-weight: 800;
-      color: var(--blog-gold-light);
+      color: var(--blog-accent);
       margin: 0 0 12px;
       display: flex;
       align-items: center;
@@ -444,9 +485,9 @@
     .article-takeaways ul {
       margin: 0;
       padding-left: 20px;
-      color: var(--blog-text-pri);
+      color: #1f2937;
       font-size: 14px;
-      line-height: 1.7;
+      line-height: 1.75;
     }
 
     .article-takeaways li {
@@ -457,17 +498,17 @@
     .article-content {
       font-size: 16px;
       line-height: 1.8;
-      color: #d1d5db;
+      color: #374151;
     }
 
     .article-content h2 {
       font-family: 'Manrope', sans-serif;
       font-size: 24px;
-      font-weight: 700;
-      color: #ffffff;
+      font-weight: 800;
+      color: #111827;
       margin: 36px 0 16px;
       letter-spacing: -0.01em;
-      border-left: 3px solid var(--blog-gold);
+      border-left: 3px solid var(--blog-accent);
       padding-left: 14px;
     }
 
@@ -475,7 +516,7 @@
       font-family: 'Manrope', sans-serif;
       font-size: 19px;
       font-weight: 700;
-      color: #f3f4f6;
+      color: #111827;
       margin: 28px 0 12px;
     }
 
@@ -496,17 +537,17 @@
     .article-content blockquote {
       margin: 28px 0;
       padding: 18px 24px;
-      background: rgba(255, 255, 255, 0.03);
-      border-left: 3px solid var(--blog-gold);
+      background: #fdf2f2;
+      border-left: 3px solid var(--blog-accent);
       border-radius: 0 12px 12px 0;
       font-style: italic;
-      color: #e5e7eb;
+      color: #1f2937;
     }
 
-    /* FAQ ACCORDION */
+    /* FAQ ACCORDION IN LIGHT LUXURY */
     .article-faqs {
       margin: 40px 0;
-      background: var(--blog-card-bg);
+      background: var(--blog-bg);
       border: 1px solid var(--blog-border);
       border-radius: 18px;
       padding: 24px 28px;
@@ -517,11 +558,11 @@
       font-size: 20px;
       font-weight: 800;
       margin: 0 0 20px;
-      color: #fff;
+      color: #111827;
     }
 
     .faq-item {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
       padding: 16px 0;
     }
 
@@ -532,7 +573,7 @@
     .faq-q {
       font-weight: 700;
       font-size: 15px;
-      color: #f3f4f6;
+      color: #111827;
       margin-bottom: 8px;
       cursor: pointer;
       display: flex;
@@ -548,12 +589,13 @@
 
     /* CTA BANNER IN ARTICLE */
     .article-cta-box {
-      margin: 48px 0;
-      background: linear-gradient(135deg, rgba(197, 168, 128, 0.15) 0%, rgba(15, 17, 24, 0.9) 100%);
-      border: 1px solid rgba(197, 168, 128, 0.4);
+      margin: 48px 0 24px;
+      background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+      color: #ffffff;
       border-radius: 20px;
       padding: 36px 32px;
       text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
     }
 
     .article-cta-box h3 {
@@ -561,12 +603,12 @@
       font-size: 24px;
       font-weight: 800;
       margin: 0 0 10px;
-      color: #fff;
+      color: #ffffff;
     }
 
     .article-cta-box p {
       font-size: 15px;
-      color: var(--blog-text-sec);
+      color: #d1d5db;
       max-width: 540px;
       margin: 0 auto 24px;
     }
@@ -575,20 +617,20 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
-      background: linear-gradient(135deg, #d4af37 0%, #b89628 100%);
-      color: #000;
+      background: linear-gradient(135deg, #fc5e68 0%, #ff858e 48%, #e03a48 100%);
+      color: #ffffff;
       font-weight: 700;
       font-size: 14px;
       padding: 14px 28px;
       border-radius: 9999px;
       text-decoration: none;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
+      box-shadow: 0 8px 24px rgba(252, 94, 104, 0.35);
     }
 
     .article-cta-btn:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.45);
+      box-shadow: 0 12px 30px rgba(252, 94, 104, 0.5);
     }
 
     /* EMPTY SEARCH */
@@ -681,7 +723,7 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <input type="text" class="blog-search-input" id="blogSearchInput"
-            placeholder="Search topics, city guides, careers, policies, or tips..." oninput="handleBlogSearch(this.value)">
+            placeholder="Search topics, city monuments, careers, policies, or pro tips..." oninput="handleBlogSearch(this.value)">
         </div>
 
         <!-- Category Filter Pills -->
@@ -819,12 +861,14 @@
             <li><a href="blog.html?article=ride-with-us">Ride With Us</a></li>
           </ul>
 
-          <h4 class="footer-col-title" style="margin-top: 24px;">Legal</h4>
-          <ul class="footer-col-links">
-            <li><a href="blog.html?article=terms">Terms &amp; Conditions</a></li>
-            <li><a href="blog.html?article=cookies">Cookie Policy</a></li>
-            <li><a href="blog.html?article=privacy">Privacy Policy</a></li>
-          </ul>
+          <div class="footer-sub-section">
+            <h4 class="footer-col-title">Legal</h4>
+            <ul class="footer-col-links">
+              <li><a href="blog.html?article=terms">Terms &amp; Conditions</a></li>
+              <li><a href="blog.html?article=cookies">Cookie Policy</a></li>
+              <li><a href="blog.html?article=privacy">Privacy Policy</a></li>
+            </ul>
+          </div>
         </div>
 
         <!-- Col 3: Available in (5 CITIES ONLY) -->
@@ -837,14 +881,12 @@
             <li><a href="blog.html?article=gorakhpur">Gorakhpur</a></li>
             <li><a href="blog.html?article=lucknow">Lucknow</a></li>
           </ul>
-          <div class="footer-cities-badge">
-            <a href="blog.html?article=cities" style="color: inherit; text-decoration: none;">
-              <span>5 cities</span>
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </a>
+          <div class="footer-cities-select" style="cursor:pointer;" onclick="window.location.href='blog.html?article=cities'" role="link" tabindex="0" aria-label="5 cities">
+            <a href="blog.html?article=cities" style="color:inherit;text-decoration:none;"><span>5 cities</span></a>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
           </div>
         </div>
 
@@ -857,20 +899,22 @@
             <li><a href="blog.html?article=snackables">Snackables</a></li>
           </ul>
 
-          <h4 class="footer-col-title" style="margin-top: 24px;">Social Links</h4>
-          <div class="footer-social-icons">
-            <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
-            </a>
-            <a href="https://www.instagram.com/sweepsage_/" target="_blank" rel="noopener" aria-label="Instagram">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-            </a>
-            <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-            </a>
-            <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
-            </a>
+          <div class="footer-sub-section">
+            <h4 class="footer-col-title">Social Links</h4>
+            <div class="footer-social-icons">
+              <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+              </a>
+              <a href="https://www.instagram.com/sweepsage_/" target="_blank" rel="noopener" aria-label="Instagram">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+              </a>
+              <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg>
+              </a>
+            </div>
           </div>
         </div>
       </div>

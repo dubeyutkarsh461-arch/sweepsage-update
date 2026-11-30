@@ -1,7 +1,7 @@
 /**
  * SWEEPSAGE EDITORIAL & SEO ARTICLE ENGINE (BLOG-DATA.JS)
  * Contains in-depth, structured content for all footer terms & city guides
- * Optimized for search engine indexation, local SEO, and rich snippets.
+ * Featuring authentic monuments, distinct imagery, and black & white editorial aesthetics.
  */
 
 const BLOG_ARTICLES = [
@@ -14,10 +14,11 @@ const BLOG_ARTICLES = [
     metaTitle: "Best Photographer in Delhi & Salon at Home — SweepSage Delhi NCR",
     metaDesc: "Book verified doorstep photographers, HD bridal salon artists, and curated travel getaways in Delhi NCR. Instant 10-30 min specialist arrival.",
     category: "Cities",
+    landmark: "Humayun's Tomb & Sunder Nursery Heritage Precinct, New Delhi",
     date: "November 2026",
     readTime: "5 min read",
     image: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=80",
-    excerpt: "From historical sunset portraits at Lodhi Garden to doorstep HD bridal makeup in South Delhi, explore how SweepSage brings verified creators to your doorstep across the capital.",
+    excerpt: "From historical sunset portraits at Humayun's Tomb to doorstep HD bridal makeup in South Delhi, explore how SweepSage brings verified creators to your doorstep across the capital.",
     highlights: [
       "10–30 Mins instant dispatch across South, Central, North & West Delhi",
       "Doorstep salon and bridal makeup artists equipped with sanitize-sealed pro vanity kits",
@@ -33,7 +34,7 @@ const BLOG_ARTICLES = [
       
       <h3>Popular Photoshoot Hotspots We Cover in Delhi:</h3>
       <ul>
-        <li><strong>Sunder Nursery & Humayun's Tomb:</strong> Ideal for romantic pre-wedding shoots and heritage family portraits amidst Mughal greenery.</li>
+        <li><strong>Sunder Nursery & Humayun's Tomb:</strong> Ideal for romantic pre-wedding shoots and heritage family portraits amidst Mughal greenery and sandstone arches.</li>
         <li><strong>Lodhi Art District:</strong> Vibrant murals and street-style aesthetic for influencer branding and contemporary lifestyle shoots.</li>
         <li><strong>Chanakyapuri & Diplomatic Enclave:</strong> Serene tree-lined avenues for minimalist luxury portraits.</li>
         <li><strong>Dwarka & Rohini:</strong> Doorstep indoor studio sessions and festive family celebrations.</li>
@@ -72,6 +73,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Photographer in Noida & Home Salon Services — SweepSage Noida",
     metaDesc: "Verified doorstep photographers and luxury salon at home across Noida Sector 18, 50, 62, 137, Expressway high-rises and Greater Noida Pari Chowk.",
     category: "Cities",
+    landmark: "Noida Expressway Architectural Towers & Modern Corporate Skyline",
     date: "November 2026",
     readTime: "4 min read",
     image: "https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?auto=format&fit=crop&w=1200&q=80",
@@ -116,9 +118,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Photographer & Salon at Home in Ghaziabad — SweepSage",
     metaDesc: "Book verified wedding photographers, birthday shoot specialists, and doorstep salon in Indirapuram, Vaishali, Vasundhara, Raj Nagar Extension & Crossing Republik.",
     category: "Cities",
+    landmark: "Grand Celebration Banquets & Illuminated Heritage Lawns, Ghaziabad",
     date: "November 2026",
     readTime: "4 min read",
-    image: "package-birthday-event.jpg",
+    image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Bringing luxury salon services and verified event photographers to Indirapuram, Vaishali, Vasundhara, and Raj Nagar Extension with zero travel fees.",
     highlights: [
       "Extensive coverage in Indirapuram, Vaishali, Vasundhara, Crossing Republik, and Raj Nagar Extension",
@@ -153,9 +156,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Best Wedding Photographer & Bridal Makeup in Gorakhpur — SweepSage",
     metaDesc: "Purvanchal's #1 wedding photography cinema & doorstep bridal salon in Gorakhpur: Ramgarh Tal pre-wedding, Golghar, Taramandal, and Medical Road.",
     category: "Cities",
+    landmark: "Ramgarh Tal Lakefront & Gorakhnath Temple Architecture, Gorakhpur",
     date: "November 2026",
     readTime: "5 min read",
-    image: "pkg_wedding_varmala.jpg",
+    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Transforming wedding cinema, Ramgarh Tal pre-wedding shoots, and doorstep bridal artistry across Gorakhpur and Purvanchal with royal grandeur.",
     highlights: [
       "Flagship wedding cinematography with cinema-grade drones, gimbal stabilizers & prime optics",
@@ -197,9 +201,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Best Wedding Photographer & Salon in Lucknow — SweepSage City of Nawabs",
     metaDesc: "Royal wedding cinema, pre-wedding heritage shoots, and doorstep salon in Lucknow: Gomti Nagar, Hazratganj, Aliganj, Indira Nagar & Sushant Golf City.",
     category: "Cities",
+    landmark: "Iconic Rumi Darwaza & Asfi Mosque at Bara Imambara, Lucknow",
     date: "November 2026",
     readTime: "5 min read",
-    image: "thumb_lucknow_bridal_sunset.jpg",
+    image: "https://images.unsplash.com/photo-1605649487212-47bdab064df8?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Celebrating Lucknow's timeless tehzeeb and royal architecture with cinematic wedding films, Gomti riverfront couple shoots, and luxury doorstep salon.",
     highlights: [
       "Heritage couple shoots at Residency, Rumi Darwaza, Ambedkar Memorial Park & Gomti Riverfront",
@@ -241,9 +246,10 @@ const BLOG_ARTICLES = [
     metaTitle: "SweepSage Active Cities: Delhi, Noida, Ghaziabad, Gorakhpur, Lucknow",
     metaDesc: "Discover SweepSage's unified 5-city network offering guaranteed doorstep creative and lifestyle services with standard pricing and verified quality.",
     category: "Cities",
+    landmark: "The Urban Bridge: Connecting Metros Across Northern India",
     date: "November 2026",
     readTime: "4 min read",
-    image: "travel_hero_retreat.jpg",
+    image: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1200&q=80",
     excerpt: "How our synchronized 5-city network connects Delhi, Noida, Ghaziabad, Gorakhpur, and Lucknow with verified talent, 10-30 min dispatch, and uniform pricing.",
     highlights: [
       "Strictly active and operational in Delhi, Noida, Ghaziabad, Gorakhpur, and Lucknow",
@@ -277,13 +283,14 @@ const BLOG_ARTICLES = [
   // ==========================================
   {
     id: "about-us",
-    title: "About SweepSage: India's Unified On-Demand Creative & Lifestyle Concierge",
+    title: "About SweepSage: India's Premier Unified On-Demand Creative & Lifestyle Concierge",
     metaTitle: "About SweepSage — Founder Utkarsh Dubey & Our Philosophy",
     metaDesc: "Discover the SweepSage story. Founded by Utkarsh Dubey, we bring dignity, precision, and instant luxury to doorstep photography, salon, and travel.",
     category: "Company",
+    landmark: "SweepSage Headquarters & Founder Studio",
     date: "November 2026",
     readTime: "4 min read",
-    image: "package-couples-portrait.jpg",
+    image: "founder.jpg",
     excerpt: "We capture moments. We create experiences. Read how founder Utkarsh Dubey built India's premier verified on-demand concierge.",
     highlights: [
       "Founded by Utkarsh Dubey with a mission to bring dignity and standard excellence to services",
@@ -324,9 +331,10 @@ const BLOG_ARTICLES = [
     metaTitle: "SweepSage Corporate — Enterprise Photography & B2B Concierge",
     metaDesc: "Elevate your corporate brand with executive headshots, pan-India leadership summits, annual day documentation, and seamless GST invoicing.",
     category: "Company",
+    landmark: "Modern Corporate Headquarters & Financial Tower",
     date: "November 2026",
     readTime: "5 min read",
-    image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
     excerpt: "How modern enterprises across Delhi NCR and Lucknow rely on SweepSage Corporate for executive portraits, conferences, product launches, and B2B retreats.",
     highlights: [
       "Turnkey corporate coverage: multi-camera 4K live streaming, keynote photo, and social reels",
@@ -365,9 +373,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Careers at SweepSage — We Are Hiring in Tech, Operations & Creative",
     metaDesc: "Build the future of on-demand creative concierge. Explore open positions in software engineering, city operations, artist quality assurance, and marketing.",
     category: "Company",
+    landmark: "Minimalist Architectural Design Studio & Creative Lab",
     date: "November 2026",
     readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Join an ambitious, mission-driven team redefining how urban India experiences doorstep services and artistic craftsmanship.",
     highlights: [
       "Fast-growing creative technology startup founded on meritocracy and craftsmanship",
@@ -407,6 +416,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Meet the SweepSage Team — Leadership & Creators",
     metaDesc: "Discover the minds behind SweepSage. From founder Utkarsh Dubey to our network of 700+ verified photographers and certified beauty specialists.",
     category: "Company",
+    landmark: "SweepSage Creative Team & Leadership",
     date: "November 2026",
     readTime: "3 min read",
     image: "founder.png",
@@ -444,9 +454,10 @@ const BLOG_ARTICLES = [
     metaTitle: "SweepSage One — Elite VIP Concierge Club",
     metaDesc: "Unlock guaranteed zero-wait priority booking, personal concierge officers, free studio lighting upgrades, and exclusive travel retreat discounts.",
     category: "Services",
+    landmark: "Private Luxury Resort Villa & VIP Lounge",
     date: "November 2026",
     readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Introducing SweepSage One — designed for clients who demand seamless priority, complimentary equipment upgrades, and tailored travel privileges.",
     highlights: [
       "Zero-wait priority dispatch even during high-demand festival & wedding dates",
@@ -478,9 +489,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Instant Doorstep Photographer & Salon in 10-30 Mins — SweepSage Instamart",
     metaDesc: "Need a photographer or salon artist right now? SweepSage Instamart dispatches verified local creators in 10 to 30 minutes with zero hassle.",
     category: "Services",
+    landmark: "Pro Optical Glass & Flagship Mirrorless Camera Body",
     date: "November 2026",
     readTime: "4 min read",
-    image: "package-instant-shoot.jpg",
+    image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=80",
     excerpt: "The technology behind our 10–30 minute dispatch engine: GPS proximity routing, pre-packed pro kits, and instant booking without coordination delays.",
     highlights: [
       "10 to 30 Minutes guaranteed arrival across Delhi, Noida, Ghaziabad, Gorakhpur & Lucknow",
@@ -514,6 +526,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Curated Travel Packages & Bespoke Getaways — SweepSage Travel",
     metaDesc: "Discover Kashmir Dal lake shikaras, luxury mountain retreats, Kerala backwaters, Paris, and Singapore with SweepSage's handpicked travel concierge.",
     category: "Services",
+    landmark: "Dal Lake Shikara & Himalayan Pir Panjal Peaks, Kashmir",
     date: "November 2026",
     readTime: "5 min read",
     image: "travel_kashmir_shikara.jpg",
@@ -548,9 +561,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Snackables by SweepSage — Photography & Beauty Tips",
     metaDesc: "Quick bite-sized tips from verified senior photographers and salon artists to look radiant, pose naturally, and travel stress-free.",
     category: "Culture",
+    landmark: "Fine Art Portrait Studio & Golden Hour Optics",
     date: "November 2026",
     readTime: "3 min read",
-    image: "pkg_corporate_headshot.jpg",
+    image: "https://images.unsplash.com/photo-1502759683299-24d970345f59?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Expert secrets: 5 golden rules for camera posing, pre-event skin prep checklist, golden hour light hacks, and smart packing tricks.",
     highlights: [
       "The '45-Degree Rule' for instant slimming and jawline definition in portraits",
@@ -591,6 +605,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Join SweepSage Partner Network — High Earnings & Verified Bookings",
     metaDesc: "Are you a skilled photographer or salon artist? Join 700+ verified creators on SweepSage. Enjoy guaranteed weekly payouts and zero marketing hassle.",
     category: "Partners",
+    landmark: "Certified Cosmetology Artistry & Pro Vanity Equipment",
     date: "November 2026",
     readTime: "4 min read",
     image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80",
@@ -625,9 +640,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Ride With SweepSage — Logistics & Rapid Dispatch Network",
     metaDesc: "Discover how SweepSage mobilizes verified specialists, sensitive camera equipment, and sterile salon vanity cases safely across city traffic.",
     category: "Partners",
+    landmark: "High-Speed Urban Transit & Equipment Mobility Fleet",
     date: "November 2026",
     readTime: "3 min read",
-    image: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1449965408869-ebd3be72c84b?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Behind our rapid 10–30 minute arrival: safe dedicated transit for sensitive lenses, lighting gear, and sterile cosmetic vanity kits.",
     highlights: [
       "Custom shockproof camera gear cases and climate-controlled cosmetic vanity transport",
@@ -659,9 +675,10 @@ const BLOG_ARTICLES = [
     metaTitle: "SweepSage Help & Support — 24/7 Customer Concierge",
     metaDesc: "Need help with a booking? Contact SweepSage 24/7 concierge via phone (+91 9555826615), email (sweepsage27@gmail.com), or instant WhatsApp.",
     category: "Company",
+    landmark: "24/7 VIP Concierge & Guest Relations Suite",
     date: "November 2026",
     readTime: "3 min read",
-    image: "account-brand-logo.png",
+    image: "https://images.unsplash.com/photo-1534536281715-e28d76689b4d?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Everything you need to know about booking modifications, payment receipts, verified artist guarantees, and 24/7 concierge assistance.",
     highlights: [
       "24/7 Dedicated Concierge Desk: Call or WhatsApp at +91 9555826615",
@@ -675,8 +692,8 @@ const BLOG_ARTICLES = [
       
       <h2>Contact Directory</h2>
       <ul>
-        <li><strong>Concierge Hotline:</strong> <a href="tel:+919555826615" style="color:var(--blog-gold);">+91 9555826615</a></li>
-        <li><strong>Official Email:</strong> <a href="mailto:sweepsage27@gmail.com" style="color:var(--blog-gold);">sweepsage27@gmail.com</a></li>
+        <li><strong>Concierge Hotline:</strong> <a href="tel:+919555826615" style="color:var(--blog-accent);">+91 9555826615</a></li>
+        <li><strong>Official Email:</strong> <a href="mailto:sweepsage27@gmail.com" style="color:var(--blog-accent);">sweepsage27@gmail.com</a></li>
         <li><strong>Admin Desk:</strong> Greater Noida, Uttar Pradesh, India</li>
       </ul>
     `,
@@ -703,9 +720,10 @@ const BLOG_ARTICLES = [
     metaTitle: "Life at SweepSage — Inside Our Creative Culture",
     metaDesc: "An inside look into our creative community, artist bootcamps, gear calibration sessions, and the passionate culture powering SweepSage.",
     category: "Culture",
+    landmark: "Film Stage, Studio Lighting Grid & Creator Academy",
     date: "November 2026",
     readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=80",
     excerpt: "An inside look into how our artists train, how our tech team ships features, and how we celebrate customer delight across 5 vibrant cities.",
     highlights: [
       "Monthly gear calibration and color science workshops for photographers",
@@ -737,6 +755,7 @@ const BLOG_ARTICLES = [
     metaTitle: "SweepSage News & Press Releases — Official Company Updates",
     metaDesc: "Official announcements from SweepSage: crossing 800+ bookings, expansion of our 5-city network, and rollout of 10-30 min instant creative dispatch.",
     category: "Company",
+    landmark: "Official Newsroom & Broadcast Media Center",
     date: "November 2026",
     readTime: "3 min read",
     image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80",
@@ -780,6 +799,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Terms and Conditions — SweepSage Customer Agreement",
     metaDesc: "Read SweepSage's transparent service agreement covering bookings, arrival commitments, deliverable timelines, payment terms, and client rights.",
     category: "Legal",
+    landmark: "Classical Stone Pillars & Timeless Legal Architecture",
     date: "November 2026",
     readTime: "4 min read",
     image: "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80",
@@ -823,6 +843,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Cookie Policy — SweepSage Data Privacy",
     metaDesc: "Understand how SweepSage utilizes functional cookies solely to remember your chosen city and booking preferences without tracking across the web.",
     category: "Legal",
+    landmark: "Minimalist Geometry & Digital Encryption Architecture",
     date: "November 2026",
     readTime: "3 min read",
     image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
@@ -857,6 +878,7 @@ const BLOG_ARTICLES = [
     metaTitle: "Privacy Policy — SweepSage Client Data & Photo Confidentiality",
     metaDesc: "Your private moments remain private. Learn about our strict photo confidentiality, encrypted cloud storage, and non-disclosure standards.",
     category: "Legal",
+    landmark: "Bank-Grade Vault Architecture & High Confidentiality Security",
     date: "November 2026",
     readTime: "4 min read",
     image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80",
@@ -944,6 +966,7 @@ function renderBlogGrid() {
       art.title.toLowerCase().includes(query) ||
       art.excerpt.toLowerCase().includes(query) ||
       art.category.toLowerCase().includes(query) ||
+      (art.landmark && art.landmark.toLowerCase().includes(query)) ||
       art.highlights.some(h => h.toLowerCase().includes(query));
 
     return matchesCat && matchesSearch;
@@ -962,6 +985,8 @@ function renderBlogGrid() {
         renderArticleDetail(art);
       };
 
+      const landmarkTag = art.landmark ? `<span style="font-size:11px;color:#9ca3af;margin-top:4px;display:block;">📍 ${art.landmark}</span>` : '';
+
       card.innerHTML = `
         <div class="blog-card-img-wrap">
           <img src="${art.image}" alt="${art.title}" class="blog-card-img" loading="lazy">
@@ -974,7 +999,8 @@ function renderBlogGrid() {
             <span>${art.readTime}</span>
           </div>
           <h3 class="blog-card-title">${art.title}</h3>
-          <p class="blog-card-excerpt">${art.excerpt}</p>
+          ${landmarkTag}
+          <p class="blog-card-excerpt" style="margin-top:8px;">${art.excerpt}</p>
           <div class="blog-card-footer">
             <span class="blog-read-link">Read Full Guide <span>→</span></span>
           </div>
@@ -1039,7 +1065,11 @@ function renderArticleDetail(art) {
   });
 
   // Content
-  document.getElementById('artContent').innerHTML = art.content;
+  let contentHtml = art.content;
+  if (art.landmark) {
+    contentHtml = `<p style="font-size:13px; font-weight:700; color:var(--blog-accent); margin-bottom:16px;">📍 Landmark / Location Focus: ${art.landmark}</p>` + contentHtml;
+  }
+  document.getElementById('artContent').innerHTML = contentHtml;
 
   // FAQs
   const faqsContainer = document.getElementById('artFaqsContainer');
