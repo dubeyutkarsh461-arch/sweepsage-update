@@ -1917,7 +1917,7 @@ function openBookingConfirmationModal(order) {
   const price = order.price || "₹1,499/-";
   const customerName = order.customerName || localStorage.getItem("ss_user_name") || "Utkarsh Dubey";
   const customerPhone = order.customerPhone || localStorage.getItem("ss_user_phone") || "+91 9555826615";
-  const customerEmail = order.customerEmail || localStorage.getItem("ss_user_email") || "dubeyutkarsh461@gmail.com";
+  const customerEmail = order.customerEmail || localStorage.getItem("ss_user_email") || "sweepsage27@gmail.com";
   const location = order.location || "N-52, Delta-3, Greater Noida, UP 201310";
   const service = (order.service || "photographer").toLowerCase();
 
@@ -2060,6 +2060,11 @@ function openBookingConfirmationModal(order) {
           <span class="ss-min-beacon" style="background: #22c55e; box-shadow: 0 0 8px #22c55e;"></span>
           <span>Status: <strong>Specialist En Route (ETA 10–25 mins)</strong></span>
         </div>
+
+        <div class="ss-min-email-alert" style="margin-top: 10px; padding: 7px 12px; border-radius: 8px; background: rgba(252,94,104,0.08); border: 1px solid rgba(252,94,104,0.22); font-size: 11px; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <span>✉️ Dispatch Alert: <strong style="color: #fc5e68;">sweepsage27@gmail.com</strong></span>
+          <span style="font-size: 10px; font-weight: 700; color: #22c55e; text-transform: uppercase;">Active</span>
+        </div>
       </div>
 
       <!-- Actions -->
@@ -2067,6 +2072,9 @@ function openBookingConfirmationModal(order) {
         <a href="my-account.html?tab=orders" id="ssTrackOrderLink" class="btn btn-coral ss-confirm-btn">
           <span>Track Live in My Orders</span>
           <span>↗</span>
+        </a>
+        <a id="ssMailDispatchLink" href="mailto:sweepsage27@gmail.com" target="_blank" class="ss-email-receipt-btn" style="display: block; text-align: center; font-size: 11.5px; color: #8091a5; text-decoration: none; padding: 4px; transition: color 0.2s ease;">
+          Send email receipt copy to sweepsage27@gmail.com ✉️
         </a>
         <button type="button" class="ss-ghost-cancel-btn" onclick="closeBookingModal()">
           Done &amp; Continue Exploring
@@ -2138,7 +2146,7 @@ async function executeConfirmedBooking() {
       price: order.price || "₹1,499/-",
       customer_name: order.customerName || localStorage.getItem("ss_user_name") || "Utkarsh Dubey",
       customer_phone: order.customerPhone || localStorage.getItem("ss_user_phone") || "+91 9555826615",
-      customer_email: order.customerEmail || localStorage.getItem("ss_user_email") || "dubeyutkarsh461@gmail.com",
+      customer_email: order.customerEmail || localStorage.getItem("ss_user_email") || "sweepsage27@gmail.com",
       location: order.location || "N-52, Delta-3, Greater Noida, UP 201310",
       booking_date: "Today (Instant Dispatch)",
       booking_time: "Within 10-30 Mins",
@@ -2198,6 +2206,37 @@ async function executeConfirmedBooking() {
 
   const locEl = document.getElementById("ssConfirmedLocation");
   if (locEl) locEl.textContent = order.location || "N-52, Delta-3, Greater Noida, UP 201310";
+
+  // Pre-fill instant mailto dispatch link for sweepsage27@gmail.com
+  const mailLink = document.getElementById("ssMailDispatchLink");
+  if (mailLink) {
+    const pkg = order.packageName || "Specialist Service";
+    const prc = order.price || "Pay on Arrival";
+    const cName = order.customerName || "Utkarsh Dubey";
+    const cPhone = order.customerPhone || "+91 9555826615";
+    const cLoc = order.location || "N-52, Delta-3, Greater Noida, UP 201310";
+    const mailSub = encodeURIComponent(`⚡ New Booking #${refCode} — ${pkg} (${prc})`);
+    const mailBody = encodeURIComponent(
+`SWEEPSAGE LUXURY RESERVATION ALERT
+=============================================
+Reference Code: #${refCode}
+Status: CONFIRMED (Awaiting Doorstep Specialist)
+
+SERVICE & PACKAGE:
+${pkg} (${order.service || "Specialist Experience"})
+Amount Due: ${prc} (Pay on Arrival / UPI)
+
+CLIENT CONTACT:
+Name: ${cName}
+Phone: ${cPhone}
+Email: ${order.customerEmail || "sweepsage27@gmail.com"}
+Address: ${cLoc}
+Schedule: Today (Instant Dispatch 10–30 Mins)
+=============================================
+SweepSage Luxury Signature Concierge`
+    );
+    mailLink.href = `mailto:sweepsage27@gmail.com?cc=dubeyutkarsh461@gmail.com&subject=${mailSub}&body=${mailBody}`;
+  }
 
   // Transition from Stage 1 to Stage 2
   const promptView = document.getElementById("ssPromptView");

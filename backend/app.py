@@ -247,7 +247,7 @@ init_db()
 def send_booking_email_notification(booking: Dict[str, Any]) -> Dict[str, Any]:
     """
     Dispatches rich luxury HTML & Plain text email notifications to admin emails:
-    dubeyutkarsh461@gmail.com, sweepsage25@gmail.com
+    sweepsage27@gmail.com, dubeyutkarsh461@gmail.com
     and to the customer (if customer_email provided).
     Uses standard smtplib + email.mime.
     """
@@ -264,7 +264,7 @@ def send_booking_email_notification(booking: Dict[str, Any]) -> Dict[str, Any]:
     status_val = booking.get("status", "CONFIRMED")
     notes = booking.get("notes", "Doorstep specialist requested")
 
-    recipients = ["dubeyutkarsh461@gmail.com", "sweepsage25@gmail.com"]
+    recipients = ["sweepsage27@gmail.com", "dubeyutkarsh461@gmail.com"]
     if cust_email and cust_email not in recipients and "@" in cust_email:
         recipients.append(cust_email)
 
@@ -372,7 +372,7 @@ View in Dashboard: https://sweepsage.com/dashboard.html
 
     smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
     smtp_port = int(os.environ.get("SMTP_PORT", "587"))
-    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_user = os.environ.get("SMTP_USER", "sweepsage27@gmail.com").strip()
     smtp_pass = os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip()
 
     status_str = "LOGGED"
@@ -540,7 +540,7 @@ async def create_booking(request: Request):
         b_dict["details"] = json.loads(b_dict.get("details_json") or "{}")
         conn.close()
 
-        # Send Email Notification to dubeyutkarsh461@gmail.com, sweepsage25@gmail.com and customer
+        # Send Email Notification to sweepsage27@gmail.com, dubeyutkarsh461@gmail.com and customer
         email_res = None
         try:
             email_res = send_booking_email_notification(b_dict)
