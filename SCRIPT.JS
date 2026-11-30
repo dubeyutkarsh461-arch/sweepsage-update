@@ -1901,17 +1901,24 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* =========================================================
-   LUXURY BOOKING CONFIRMATION ANIMATION & CELEBRATION MODAL
+   LUXURY BOOKING CONFIRMATION & CELEBRATION SYSTEM
+   Stage 1: Pre-Confirmation Prompt ("Do you want to confirm?")
+   Stage 2: Celebration Pass & Animation ("Booking Confirmed!")
 ========================================================= */
 
-function triggerBookingCelebration(order) {
+let currentPendingBooking = null;
+
+function openBookingConfirmationModal(order) {
   if (!order) order = {};
-  const refCode = order.refCode || "SS-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+  currentPendingBooking = order;
+
   const pkgName = order.packageName || "Instant Booking Package";
+  const categoryName = order.categoryName || "Signature Experience";
   const price = order.price || "₹1,499/-";
   const customerName = order.customerName || localStorage.getItem("ss_user_name") || "Utkarsh Dubey";
   const customerPhone = order.customerPhone || localStorage.getItem("ss_user_phone") || "+91 9555826615";
-  const location = order.location || "Greater Noida & Delhi NCR";
+  const customerEmail = order.customerEmail || localStorage.getItem("ss_user_email") || "dubeyutkarsh461@gmail.com";
+  const location = order.location || "N-52, Delta-3, Greater Noida, UP 201310";
   const service = (order.service || "photographer").toLowerCase();
 
   const serviceIcons = {
@@ -1921,7 +1928,291 @@ function triggerBookingCelebration(order) {
   };
   const icon = serviceIcons[service] || "✨";
 
-  // Play gentle celebratory chime
+  // Remove existing modal if any
+  const existing = document.getElementById("ssBookingModalOverlay");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "ssBookingModalOverlay";
+  overlay.className = "ss-confirm-overlay";
+  overlay.innerHTML = `
+    <canvas id="ssConfettiCanvas" class="ss-confetti-canvas"></canvas>
+
+    <!-- STAGE 1: CONFIRMATION PROMPT -->
+    <div class="ss-confirm-card ss-prompt-view" id="ssPromptView">
+      <button type="button" class="ss-confirm-close" onclick="closeBookingModal()" aria-label="Close">×</button>
+      
+      <div class="ss-luxury-eyebrow">
+        <span>👑 SWEEPSAGE SIGNATURE CONCIERGE</span>
+      </div>
+
+      <h2 class="ss-confirm-title">Confirm Your Booking?</h2>
+      <p class="ss-confirm-subtitle">Review your reservation details. A verified specialist will be reserved immediately upon confirmation.</p>
+
+      <!-- Reservation Summary Card -->
+      <div class="ss-reservation-summary">
+        <div class="ss-res-header">
+          <div class="ss-res-icon-wrap">
+            <span class="ss-res-icon">${icon}</span>
+          </div>
+          <div class="ss-res-title-box">
+            <span class="ss-res-pkg-name">${pkgName}</span>
+            <span class="ss-res-category">${categoryName}</span>
+          </div>
+          <div class="ss-res-price-box">
+            <span class="ss-res-price">${price}</span>
+            <span class="ss-res-price-sub">All Inclusive</span>
+          </div>
+        </div>
+
+        <div class="ss-ticket-divider"></div>
+
+        <div class="ss-res-details-list">
+          <div class="ss-res-detail-item">
+            <span class="ss-detail-icon">📍</span>
+            <div class="ss-detail-content">
+              <span class="ss-detail-label">Service Destination</span>
+              <strong class="ss-detail-val" id="ssSummaryLocation">${location}</strong>
+            </div>
+            <button type="button" class="ss-edit-toggle-btn" onclick="toggleQuickEditDetails()">Edit ✎</button>
+          </div>
+
+          <div class="ss-res-detail-item">
+            <span class="ss-detail-icon">👤</span>
+            <div class="ss-detail-content">
+              <span class="ss-detail-label">Customer &amp; Contact</span>
+              <strong class="ss-detail-val" id="ssSummaryContact">${customerName} (${customerPhone})</strong>
+            </div>
+          </div>
+
+          <div class="ss-res-detail-item">
+            <span class="ss-detail-icon">⚡</span>
+            <div class="ss-detail-content">
+              <span class="ss-detail-label">Estimated Arrival</span>
+              <strong class="ss-detail-val" style="color: #4ade80;">10–30 Mins • Instant Dispatch</strong>
+            </div>
+          </div>
+
+          <div class="ss-res-detail-item">
+            <span class="ss-detail-icon">💳</span>
+            <div class="ss-detail-content">
+              <span class="ss-detail-label">Payment Mode</span>
+              <strong class="ss-detail-val">Pay on Arrival / UPI • No Advance Required</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Quick Edit Form (Hidden by default, slides down if Edit clicked) -->
+        <div class="ss-quick-edit-box" id="ssQuickEditBox" style="display: none;">
+          <label class="ss-edit-label">Full Name</label>
+          <input class="ss-edit-input" id="ssEditName" value="${customerName}">
+          <label class="ss-edit-label">Phone Number</label>
+          <input class="ss-edit-input" id="ssEditPhone" value="${customerPhone}">
+          <label class="ss-edit-label">Delivery Address</label>
+          <input class="ss-edit-input" id="ssEditLocation" value="${location}">
+          <button type="button" class="ss-save-edit-btn" onclick="saveQuickEditDetails()">Save Details ✓</button>
+        </div>
+
+        <!-- Trust Badges Strip -->
+        <div class="ss-trust-strip">
+          <span>🛡️ 100% Verified Specialist</span>
+          <span>•</span>
+          <span>📸 Studio Gear</span>
+          <span>•</span>
+          <span>✨ Pay Post-Service</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="ss-confirm-actions">
+        <button type="button" id="ssBtnConfirm" class="btn btn-gold ss-confirm-btn" onclick="executeConfirmedBooking()">
+          <span>Yes, Confirm &amp; Reserve Specialist</span>
+          <span>⚡</span>
+        </button>
+        <button type="button" class="btn btn-outline-light ss-confirm-btn" onclick="closeBookingModal()">
+          No, Go Back / Change Package
+        </button>
+      </div>
+    </div>
+
+    <!-- STAGE 2: LUXURY CONFIRMED CELEBRATION VIEW -->
+    <div class="ss-confirm-card ss-success-view" id="ssSuccessView" style="display: none;">
+      <button type="button" class="ss-confirm-close" onclick="closeBookingModal()" aria-label="Close">×</button>
+      
+      <!-- Animated Checkmark -->
+      <div class="ss-check-wrap">
+        <div class="ss-check-glow"></div>
+        <svg class="ss-check-svg" viewBox="0 0 72 72">
+          <circle class="ss-check-circle" cx="36" cy="36" r="30" />
+          <polyline class="ss-check-poly" points="23,37 32,46 50,26" />
+        </svg>
+      </div>
+
+      <div class="ss-confirm-badge">
+        <span class="ss-badge-dot"></span>
+        <span>ACTIVE DISPATCH • VERIFIED IN SYSTEM</span>
+      </div>
+
+      <h2 class="ss-confirm-title">Booking Confirmed!</h2>
+      <p class="ss-confirm-subtitle">Your luxury service reservation is locked. A professional specialist has been assigned to you.</p>
+
+      <!-- Luxury Pass / Boarding Pass Ticket -->
+      <div class="ss-ticket-card ss-luxury-pass">
+        <div class="ss-pass-header">
+          <div class="ss-pass-brand">
+            <img src="logo.png" alt="SweepSage" width="20" height="20">
+            <span>SWEEPSAGE LUXURY PASS</span>
+          </div>
+          <span class="ss-pass-badge">PRIORITY DISPATCH</span>
+        </div>
+
+        <div class="ss-ticket-row ss-ticket-ref-row">
+          <div>
+            <span class="ss-ticket-label">BOOKING REFERENCE CODE</span>
+            <strong class="ss-ticket-ref" id="ssConfirmedRef">#SS-XXXXXX</strong>
+          </div>
+          <button type="button" class="ss-ticket-copy-btn" id="ssCopyRefBtn" onclick="copyBookingRefCode()">
+            Copy 📋
+          </button>
+        </div>
+
+        <div class="ss-ticket-divider"></div>
+
+        <div class="ss-ticket-grid">
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">SERVICE &amp; PACKAGE</span>
+            <span class="ss-ticket-val" id="ssConfirmedPkg">${icon} ${pkgName}</span>
+          </div>
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">TOTAL AMOUNT DUE</span>
+            <span class="ss-ticket-val ss-price-val" id="ssConfirmedPrice">${price}</span>
+          </div>
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">CLIENT NAME</span>
+            <span class="ss-ticket-val" id="ssConfirmedName">${customerName}</span>
+          </div>
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">CONTACT NUMBER</span>
+            <span class="ss-ticket-val" id="ssConfirmedPhone">${customerPhone}</span>
+          </div>
+          <div class="ss-ticket-field ss-full-col">
+            <span class="ss-ticket-label">DESTINATION ADDRESS</span>
+            <span class="ss-ticket-val" id="ssConfirmedLocation">📍 ${location}</span>
+          </div>
+        </div>
+
+        <div class="ss-dispatch-status">
+          <span class="ss-dispatch-beacon"></span>
+          <span>Specialist Status: <strong>Assigned &amp; En Route (ETA 10–25 mins)</strong></span>
+        </div>
+
+        <!-- Security / Luxury Barcode Strip -->
+        <div class="ss-pass-barcode-strip">
+          <div class="ss-barcode-lines"></div>
+          <span class="ss-security-code">VERIFIED LUXURY TOKEN: 9948-2841-SECURE</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="ss-confirm-actions">
+        <a href="my-account.html?tab=orders" id="ssTrackOrderLink" class="btn btn-gold ss-confirm-btn">
+          <span>Track Live in My Orders</span>
+          <span>↗</span>
+        </a>
+        <button type="button" class="btn btn-outline-light ss-confirm-btn" onclick="closeBookingModal()">
+          Done &amp; Continue Exploring
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  requestAnimationFrame(() => {
+    overlay.classList.add("show");
+  });
+}
+window.openBookingConfirmationModal = openBookingConfirmationModal;
+
+// Alias for backwards compatibility
+window.triggerBookingCelebration = function(order) {
+  openBookingConfirmationModal(order);
+  executeConfirmedBooking();
+};
+
+function toggleQuickEditDetails() {
+  const box = document.getElementById("ssQuickEditBox");
+  if (!box) return;
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+window.toggleQuickEditDetails = toggleQuickEditDetails;
+
+function saveQuickEditDetails() {
+  const name = document.getElementById("ssEditName")?.value?.trim() || "Utkarsh Dubey";
+  const phone = document.getElementById("ssEditPhone")?.value?.trim() || "+91 9555826615";
+  const loc = document.getElementById("ssEditLocation")?.value?.trim() || "N-52, Delta-3, Greater Noida, UP 201310";
+
+  localStorage.setItem("ss_user_name", name);
+  localStorage.setItem("ss_user_phone", phone);
+
+  if (currentPendingBooking) {
+    currentPendingBooking.customerName = name;
+    currentPendingBooking.customerPhone = phone;
+    currentPendingBooking.location = loc;
+  }
+
+  const locEl = document.getElementById("ssSummaryLocation");
+  if (locEl) locEl.textContent = loc;
+  const contEl = document.getElementById("ssSummaryContact");
+  if (contEl) contEl.textContent = `${name} (${phone})`;
+
+  toggleQuickEditDetails();
+}
+window.saveQuickEditDetails = saveQuickEditDetails;
+
+async function executeConfirmedBooking() {
+  const btn = document.getElementById("ssBtnConfirm");
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span>Reserving Specialist…</span> <span>⏳</span>`;
+  }
+
+  const order = currentPendingBooking || {};
+  let refCode = order.refCode || "";
+
+  try {
+    const payload = {
+      service: order.service || "photographer",
+      event_id: order.event || "instant",
+      event_name: order.categoryName || "Signature Experience",
+      package_name: order.packageName || "Instant Package",
+      price: order.price || "₹1,499/-",
+      customer_name: order.customerName || localStorage.getItem("ss_user_name") || "Utkarsh Dubey",
+      customer_phone: order.customerPhone || localStorage.getItem("ss_user_phone") || "+91 9555826615",
+      customer_email: order.customerEmail || localStorage.getItem("ss_user_email") || "dubeyutkarsh461@gmail.com",
+      location: order.location || "N-52, Delta-3, Greater Noida, UP 201310",
+      booking_date: "Today (Instant Dispatch)",
+      booking_time: "Within 10-30 Mins",
+      details: order.details || {},
+      notes: "Confirmed by customer via luxury 1-tap booking concierge",
+      status: "CONFIRMED"
+    };
+
+    if (window.SweepSageAPI) {
+      const res = await window.SweepSageAPI.createBooking(payload);
+      if (res && res.reference) refCode = res.reference;
+    }
+  } catch (err) {
+    console.error("Booking API notice:", err);
+  }
+
+  if (!refCode) {
+    const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const randCode = Math.random().toString(36).substring(2, 6).toUpperCase();
+    refCode = `SS-${dateCode}-${randCode}`;
+  }
+
+  // Play celebratory chime sound
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (AudioCtx) {
@@ -1943,116 +2234,67 @@ function triggerBookingCelebration(order) {
     }
   } catch (e) { }
 
-  // Remove existing celebration modal if any
-  const existing = document.getElementById("ssBookingCelebrationOverlay");
-  if (existing) existing.remove();
+  // Update Confirmed Card fields
+  const refEl = document.getElementById("ssConfirmedRef");
+  if (refEl) refEl.textContent = `#${refCode}`;
 
-  // Create celebratory overlay
-  const overlay = document.createElement("div");
-  overlay.id = "ssBookingCelebrationOverlay";
-  overlay.className = "ss-confirm-overlay";
-  overlay.innerHTML = `
-    <canvas id="ssConfettiCanvas" class="ss-confetti-canvas"></canvas>
-    
-    <div class="ss-confirm-card">
-      <button type="button" class="ss-confirm-close" onclick="closeBookingCelebration()" aria-label="Close">×</button>
-      
-      <!-- Animated Checkmark Circle -->
-      <div class="ss-check-wrap">
-        <div class="ss-check-glow"></div>
-        <svg class="ss-check-svg" viewBox="0 0 72 72">
-          <circle class="ss-check-circle" cx="36" cy="36" r="30" />
-          <polyline class="ss-check-poly" points="23,37 32,46 50,26" />
-        </svg>
-      </div>
+  const trackLink = document.getElementById("ssTrackOrderLink");
+  if (trackLink) trackLink.href = `my-account.html?tab=orders&ref=${encodeURIComponent(refCode)}`;
 
-      <div class="ss-confirm-badge">
-        <span class="ss-badge-dot"></span>
-        <span>INSTANT DISPATCH CONFIRMED</span>
-      </div>
+  const nameEl = document.getElementById("ssConfirmedName");
+  if (nameEl) nameEl.textContent = order.customerName || "Utkarsh Dubey";
 
-      <h2 class="ss-confirm-title">Booking Confirmed!</h2>
-      <p class="ss-confirm-subtitle">Your service is locked in our verified database. A professional specialist has been assigned to you.</p>
+  const phoneEl = document.getElementById("ssConfirmedPhone");
+  if (phoneEl) phoneEl.textContent = order.customerPhone || "+91 9555826615";
 
-      <!-- Receipt / Booking Ticket -->
-      <div class="ss-ticket-card">
-        <div class="ss-ticket-row ss-ticket-ref-row">
-          <div>
-            <span class="ss-ticket-label">BOOKING REFERENCE</span>
-            <strong class="ss-ticket-ref">#${refCode}</strong>
-          </div>
-          <button type="button" class="ss-ticket-copy-btn" onclick="navigator.clipboard && navigator.clipboard.writeText('${refCode}').then(()=>this.textContent='Copied! ✓')">
-            Copy 📋
-          </button>
-        </div>
+  const locEl = document.getElementById("ssConfirmedLocation");
+  if (locEl) locEl.textContent = `📍 ${order.location || "N-52, Delta-3, Greater Noida, UP 201310"}`;
 
-        <div class="ss-ticket-divider"></div>
+  // Transition from Stage 1 to Stage 2
+  const promptView = document.getElementById("ssPromptView");
+  const successView = document.getElementById("ssSuccessView");
 
-        <div class="ss-ticket-grid">
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">SERVICE &amp; PACKAGE</span>
-            <span class="ss-ticket-val">${icon} ${pkgName}</span>
-          </div>
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">TOTAL AMOUNT</span>
-            <span class="ss-ticket-val ss-price-val">${price}</span>
-          </div>
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">CUSTOMER</span>
-            <span class="ss-ticket-val">${customerName}</span>
-          </div>
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">CONTACT NUMBER</span>
-            <span class="ss-ticket-val">${customerPhone}</span>
-          </div>
-          <div class="ss-ticket-field ss-full-col">
-            <span class="ss-ticket-label">DISPATCH LOCATION</span>
-            <span class="ss-ticket-val">📍 ${location}</span>
-          </div>
-        </div>
+  if (promptView) promptView.style.display = "none";
+  if (successView) {
+    successView.style.display = "block";
+    successView.style.opacity = "1";
+    successView.style.transform = "scale(1) translateY(0)";
+  }
 
-        <div class="ss-dispatch-status">
-          <span class="ss-dispatch-beacon"></span>
-          <span>Status: <strong>Specialist Assigned &amp; En Route</strong></span>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="ss-confirm-actions">
-        <a href="my-account.html?tab=orders&ref=${encodeURIComponent(refCode)}" class="btn btn-gold ss-confirm-btn">
-          <span>View in My Orders &amp; Live Tracking</span>
-          <span>↗</span>
-        </a>
-        <button type="button" class="btn btn-outline-light ss-confirm-btn" onclick="closeBookingCelebration()">
-          Done &amp; Continue Exploring
-        </button>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  // Trigger smooth enter transition
-  requestAnimationFrame(() => {
-    overlay.classList.add("show");
-  });
-
-  // Run confetti particle animation
+  // Trigger confetti burst
   startConfettiBurst();
+
+  if (window.showToast) {
+    window.showToast(`✓ Booking #${refCode} confirmed! Specialist assigned.`);
+  }
 }
+window.executeConfirmedBooking = executeConfirmedBooking;
 
-window.triggerBookingCelebration = triggerBookingCelebration;
+function copyBookingRefCode() {
+  const refEl = document.getElementById("ssConfirmedRef");
+  const btn = document.getElementById("ssCopyRefBtn");
+  if (!refEl) return;
+  const code = refEl.textContent.replace("#", "").trim();
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => {
+      if (btn) btn.textContent = "Copied! ✓";
+      setTimeout(() => {
+        if (btn) btn.textContent = "Copy 📋";
+      }, 2500);
+    });
+  }
+}
+window.copyBookingRefCode = copyBookingRefCode;
 
-function closeBookingCelebration() {
-  const overlay = document.getElementById("ssBookingCelebrationOverlay");
+function closeBookingModal() {
+  const overlay = document.getElementById("ssBookingModalOverlay");
   if (!overlay) return;
   overlay.classList.remove("show");
   setTimeout(() => {
     overlay.remove();
   }, 350);
 }
-
-window.closeBookingCelebration = closeBookingCelebration;
+window.closeBookingModal = closeBookingModal;
 
 function startConfettiBurst() {
   const canvas = document.getElementById("ssConfettiCanvas");

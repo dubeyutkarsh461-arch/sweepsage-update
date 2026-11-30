@@ -2169,9 +2169,33 @@ async function directInstantBook(name, price) {
     booking.details.date = booking.details.date || "Today (Instant Dispatch)";
     booking.details.time = booking.details.time || "Within 10-30 Mins";
 
-    showToast(`⚡ Reserving ${booking.package}…`);
+    // Close underlying booking modal so confirmation prompt is centered & focused
+    const mainModal = document.getElementById("bookingModal");
+    if (mainModal) {
+        mainModal.classList.remove("active");
+        mainModal.setAttribute("aria-hidden", "true");
+    }
 
-    await submitBookingToBackend();
+    // Open Luxury Pre-Confirmation Prompt ("Do you want to confirm?")
+    if (typeof window.openBookingConfirmationModal === "function") {
+        window.openBookingConfirmationModal({
+            service: booking.service || "photographer",
+            event: booking.event || "instant",
+            categoryName: booking.category || (booking.service ? (booking.service.charAt(0).toUpperCase() + booking.service.slice(1)) : "Signature Experience"),
+            packageName: booking.package,
+            price: booking.price,
+            customerName: booking.details.fullName,
+            customerPhone: booking.details.phone,
+            customerEmail: booking.details.email,
+            location: booking.details.location,
+            details: booking.details,
+            onConfirm: async () => {
+                await submitBookingToBackend();
+            }
+        });
+    } else {
+        await submitBookingToBackend();
+    }
 }
 window.directInstantBook = directInstantBook;
 
