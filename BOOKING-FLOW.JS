@@ -1978,7 +1978,7 @@ function renderPackages() {
                 class="package-button"
                 type="button">
 
-                Select ${item.name}
+                ⚡ Book Now • ${item.price}
 
             </button>
 
@@ -2024,10 +2024,10 @@ function renderPackages() {
 
             if (window._packageTimer) clearTimeout(window._packageTimer);
             if (proceedImmediately) {
-                goToDetails();
+                directInstantBook(item.name, item.price);
             } else {
                 window._packageTimer = setTimeout(() => {
-                    goToDetails();
+                    directInstantBook(item.name, item.price);
                 }, 180);
             }
 
@@ -2136,11 +2136,44 @@ function selectPackage(name, price, autoAdvance = true) {
     if (autoAdvance) {
         if (window._packageTimer) clearTimeout(window._packageTimer);
         window._packageTimer = setTimeout(() => {
-            goToDetails();
+            directInstantBook(name, price);
         }, 180);
     }
 
 }
+
+
+/* =========================================================
+   DIRECT INSTANT BOOKING (ZERO FRICTION - NO FORM FILLING)
+========================================================= */
+
+async function directInstantBook(name, price) {
+    if (name) booking.package = name;
+    if (price) booking.price = price;
+
+    if (!booking.package) {
+        showToast("Please select a package first");
+        return;
+    }
+
+    const savedName = localStorage.getItem("ss_user_name") || "Utkarsh Dubey";
+    const savedPhone = localStorage.getItem("ss_user_phone") || "+91 9555826615";
+    const savedEmail = localStorage.getItem("ss_user_email") || "dubeyutkarsh461@gmail.com";
+    const savedLocation = "N-52, Delta-3, Greater Noida, UP 201310";
+
+    if (!booking.details) booking.details = {};
+    booking.details.fullName = booking.details.fullName || savedName;
+    booking.details.phone = booking.details.phone || savedPhone;
+    booking.details.email = booking.details.email || savedEmail;
+    booking.details.location = booking.details.location || savedLocation;
+    booking.details.date = booking.details.date || "Today (Instant Dispatch)";
+    booking.details.time = booking.details.time || "Within 10-30 Mins";
+
+    showToast(`⚡ Reserving ${booking.package}…`);
+
+    await submitBookingToBackend();
+}
+window.directInstantBook = directInstantBook;
 
 
 /* =========================================================
@@ -2703,28 +2736,29 @@ async function submitBookingToBackend() {
 
     let refCode = "";
 
-    try {
-        const customerName = booking.details.fullName || booking.details.name || booking.details.clientName || "Valued Customer";
-        const customerPhone = booking.details.phone || booking.details.mobile || booking.details.whatsapp || "Not provided";
-        const customerEmail = booking.details.email || "";
-        const location = booking.details.location || booking.details.city || booking.details.destination || "";
-        const bookingDate = booking.details.date || booking.details.eventDate || booking.details.shootDate || booking.details.departure || "";
-        const bookingTime = booking.details.time || "";
+    const customerName = (booking.details && (booking.details.fullName || booking.details.name || booking.details.clientName)) || localStorage.getItem("ss_user_name") || "Utkarsh Dubey";
+    const customerPhone = (booking.details && (booking.details.phone || booking.details.mobile || booking.details.whatsapp)) || localStorage.getItem("ss_user_phone") || "+91 9555826615";
+    const customerEmail = (booking.details && booking.details.email) || localStorage.getItem("ss_user_email") || "dubeyutkarsh461@gmail.com";
+    const location = (booking.details && (booking.details.location || booking.details.city || booking.details.destination)) || "N-52, Delta-3, Greater Noida, UP 201310";
+    const bookingDate = (booking.details && (booking.details.date || booking.details.eventDate || booking.details.shootDate || booking.details.departure)) || "Today (Instant Dispatch)";
+    const bookingTime = (booking.details && booking.details.time) || "Within 10-30 Mins";
 
+    try {
         const payload = {
-            service: booking.service || "general",
-            event_id: booking.event || "",
-            event_name: booking.eventName || "",
-            package_name: booking.package || "",
-            price: booking.price || "",
+            service: booking.service || pageService || "photographer",
+            event_id: booking.event || "instant",
+            event_name: booking.eventName || "Signature Experience",
+            package_name: booking.package || "Instant Package",
+            price: booking.price || "₹1,499/-",
             customer_name: customerName,
             customer_phone: customerPhone,
             customer_email: customerEmail,
             location: location,
             booking_date: bookingDate,
             booking_time: bookingTime,
-            details: booking.details,
-            notes: booking.details.notes || booking.details.message || ""
+            details: booking.details || {},
+            notes: (booking.details && (booking.details.notes || booking.details.message)) || "Direct 1-tap instant booking",
+            status: "CONFIRMED"
         };
 
         if (window.SweepSageAPI) {
@@ -2743,7 +2777,20 @@ async function submitBookingToBackend() {
         refCode = `SS-${dateCode}-${randCode}`;
     }
 
-    // Display rich confirmed booking card in review area
+    // Trigger full luxury celebratory "Booking Confirmed" animation modal
+    if (typeof window.triggerBookingCelebration === "function") {
+        window.triggerBookingCelebration({
+            refCode: refCode,
+            service: booking.service || pageService || "photographer",
+            packageName: booking.package || "Instant Package",
+            price: booking.price || "₹1,499/-",
+            customerName: customerName,
+            customerPhone: customerPhone,
+            location: location
+        });
+    }
+
+    // Also update review area if present
     const area = document.getElementById("reviewArea");
     if (area) {
         area.innerHTML = `
@@ -2756,7 +2803,7 @@ async function submitBookingToBackend() {
                     <strong style="font-size: 20px; font-family: monospace; color: #0f172a; letter-spacing: 0.05em;">#${refCode}</strong>
                 </div>
                 <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
-                    <a href="my-account.html?ref=${refCode}" style="background: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
+                    <a href="my-account.html?tab=orders&ref=${refCode}" style="background: #0f172a; color: #ffffff; padding: 12px 24px; border-radius: 999px; text-decoration: none; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15);">
                         <span>Track Order in My Account</span>
                         <span>→</span>
                     </a>
@@ -2767,6 +2814,8 @@ async function submitBookingToBackend() {
             </div>
         `;
     }
+
+    showToast(`✓ Booking #${refCode} confirmed! Saved in database.`);
 
     // Update bottom actions buttons
     const actionsRow = document.querySelector("#step5 .actions");

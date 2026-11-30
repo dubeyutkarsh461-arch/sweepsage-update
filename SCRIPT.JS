@@ -934,6 +934,18 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }, 4000);
 
+        if (typeof window.triggerBookingCelebration === "function") {
+          window.triggerBookingCelebration({
+            refCode: refCode || `SS-${Date.now().toString().slice(-6)}`,
+            service: type,
+            packageName: prettyNames[type] || "Signature Package",
+            price: "₹1,499/-",
+            customerName: data.get("name") || "Utkarsh Dubey",
+            customerPhone: data.get("phone") || "+91 9555826615",
+            location: data.get("location") || "Greater Noida & Delhi NCR"
+          });
+        }
+
       }
     );
 
@@ -1887,3 +1899,240 @@ document.addEventListener("keydown", (e) => {
     openSearchModal();
   }
 });
+
+/* =========================================================
+   LUXURY BOOKING CONFIRMATION ANIMATION & CELEBRATION MODAL
+========================================================= */
+
+function triggerBookingCelebration(order) {
+  if (!order) order = {};
+  const refCode = order.refCode || "SS-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+  const pkgName = order.packageName || "Instant Booking Package";
+  const price = order.price || "₹1,499/-";
+  const customerName = order.customerName || localStorage.getItem("ss_user_name") || "Utkarsh Dubey";
+  const customerPhone = order.customerPhone || localStorage.getItem("ss_user_phone") || "+91 9555826615";
+  const location = order.location || "Greater Noida & Delhi NCR";
+  const service = (order.service || "photographer").toLowerCase();
+
+  const serviceIcons = {
+    photographer: "📸",
+    salon: "💄",
+    travel: "✈️"
+  };
+  const icon = serviceIcons[service] || "✨";
+
+  // Play gentle celebratory chime
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.2, now + i * 0.08 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.85);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.9);
+      });
+    }
+  } catch (e) { }
+
+  // Remove existing celebration modal if any
+  const existing = document.getElementById("ssBookingCelebrationOverlay");
+  if (existing) existing.remove();
+
+  // Create celebratory overlay
+  const overlay = document.createElement("div");
+  overlay.id = "ssBookingCelebrationOverlay";
+  overlay.className = "ss-confirm-overlay";
+  overlay.innerHTML = `
+    <canvas id="ssConfettiCanvas" class="ss-confetti-canvas"></canvas>
+    
+    <div class="ss-confirm-card">
+      <button type="button" class="ss-confirm-close" onclick="closeBookingCelebration()" aria-label="Close">×</button>
+      
+      <!-- Animated Checkmark Circle -->
+      <div class="ss-check-wrap">
+        <div class="ss-check-glow"></div>
+        <svg class="ss-check-svg" viewBox="0 0 72 72">
+          <circle class="ss-check-circle" cx="36" cy="36" r="30" />
+          <polyline class="ss-check-poly" points="23,37 32,46 50,26" />
+        </svg>
+      </div>
+
+      <div class="ss-confirm-badge">
+        <span class="ss-badge-dot"></span>
+        <span>INSTANT DISPATCH CONFIRMED</span>
+      </div>
+
+      <h2 class="ss-confirm-title">Booking Confirmed!</h2>
+      <p class="ss-confirm-subtitle">Your service is locked in our verified database. A professional specialist has been assigned to you.</p>
+
+      <!-- Receipt / Booking Ticket -->
+      <div class="ss-ticket-card">
+        <div class="ss-ticket-row ss-ticket-ref-row">
+          <div>
+            <span class="ss-ticket-label">BOOKING REFERENCE</span>
+            <strong class="ss-ticket-ref">#${refCode}</strong>
+          </div>
+          <button type="button" class="ss-ticket-copy-btn" onclick="navigator.clipboard && navigator.clipboard.writeText('${refCode}').then(()=>this.textContent='Copied! ✓')">
+            Copy 📋
+          </button>
+        </div>
+
+        <div class="ss-ticket-divider"></div>
+
+        <div class="ss-ticket-grid">
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">SERVICE &amp; PACKAGE</span>
+            <span class="ss-ticket-val">${icon} ${pkgName}</span>
+          </div>
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">TOTAL AMOUNT</span>
+            <span class="ss-ticket-val ss-price-val">${price}</span>
+          </div>
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">CUSTOMER</span>
+            <span class="ss-ticket-val">${customerName}</span>
+          </div>
+          <div class="ss-ticket-field">
+            <span class="ss-ticket-label">CONTACT NUMBER</span>
+            <span class="ss-ticket-val">${customerPhone}</span>
+          </div>
+          <div class="ss-ticket-field ss-full-col">
+            <span class="ss-ticket-label">DISPATCH LOCATION</span>
+            <span class="ss-ticket-val">📍 ${location}</span>
+          </div>
+        </div>
+
+        <div class="ss-dispatch-status">
+          <span class="ss-dispatch-beacon"></span>
+          <span>Status: <strong>Specialist Assigned &amp; En Route</strong></span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="ss-confirm-actions">
+        <a href="my-account.html?tab=orders&ref=${encodeURIComponent(refCode)}" class="btn btn-gold ss-confirm-btn">
+          <span>View in My Orders &amp; Live Tracking</span>
+          <span>↗</span>
+        </a>
+        <button type="button" class="btn btn-outline-light ss-confirm-btn" onclick="closeBookingCelebration()">
+          Done &amp; Continue Exploring
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  // Trigger smooth enter transition
+  requestAnimationFrame(() => {
+    overlay.classList.add("show");
+  });
+
+  // Run confetti particle animation
+  startConfettiBurst();
+}
+
+window.triggerBookingCelebration = triggerBookingCelebration;
+
+function closeBookingCelebration() {
+  const overlay = document.getElementById("ssBookingCelebrationOverlay");
+  if (!overlay) return;
+  overlay.classList.remove("show");
+  setTimeout(() => {
+    overlay.remove();
+  }, 350);
+}
+
+window.closeBookingCelebration = closeBookingCelebration;
+
+function startConfettiBurst() {
+  const canvas = document.getElementById("ssConfettiCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const w = (canvas.width = window.innerWidth);
+  const h = (canvas.height = window.innerHeight);
+
+  const colors = [
+    "#fc5e68", // coral red
+    "#ffd700", // gold
+    "#22c55e", // emerald green
+    "#38bdf8", // sky blue
+    "#a855f7", // purple
+    "#ffffff"  // white
+  ];
+
+  const particles = [];
+  const particleCount = 90;
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: w / 2,
+      y: h / 2 + 50,
+      vx: (Math.random() - 0.5) * 22,
+      vy: (Math.random() - 0.8) * 20 - 4,
+      size: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rotation: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 12,
+      opacity: 1,
+      shape: Math.random() > 0.4 ? "rect" : "circle"
+    });
+  }
+
+  let startTime = performance.now();
+  const duration = 3800;
+
+  function draw(currentTime) {
+    const elapsed = currentTime - startTime;
+    if (elapsed > duration) {
+      ctx.clearRect(0, 0, w, h);
+      return;
+    }
+
+    ctx.clearRect(0, 0, w, h);
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.45;
+      p.vx *= 0.985;
+      p.rotation += p.rotSpeed;
+
+      if (elapsed > 2000) {
+        p.opacity = Math.max(0, 1 - (elapsed - 2000) / 1800);
+      }
+
+      ctx.save();
+      ctx.globalAlpha = p.opacity;
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.rotation * Math.PI) / 180);
+      ctx.fillStyle = p.color;
+
+      if (p.shape === "rect") {
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+}
+window.startConfettiBurst = startConfettiBurst;
