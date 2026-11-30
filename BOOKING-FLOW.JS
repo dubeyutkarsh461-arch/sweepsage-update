@@ -1681,7 +1681,30 @@ function selectService(service) {
     renderEvents();
 
     const urlParams = new URLSearchParams(window.location.search);
-    const initialEvent = urlParams.get("event") || urlParams.get("requirement") || urlParams.get("booking");
+    let initialEvent = urlParams.get("event") || urlParams.get("requirement") || urlParams.get("booking") || urlParams.get("cat") || urlParams.get("category");
+
+    if (initialEvent) {
+        initialEvent = initialEvent.trim().toLowerCase();
+        const eventSynonyms = {
+            "bday": "birthday",
+            "birthdays": "birthday",
+            "birthday-party": "birthday",
+            "event": "birthday",
+            "events": "birthday",
+            "pre-wedding": "prewedding",
+            "pre_wedding": "prewedding",
+            "maternity": "portrait",
+            "portraits": "portrait",
+            "couples": "portrait",
+            "fashion": "commercial",
+            "product": "commercial",
+            "weddings": "wedding",
+            "marriage": "wedding"
+        };
+        if (eventSynonyms[initialEvent]) {
+            initialEvent = eventSynonyms[initialEvent];
+        }
+    }
 
     if (initialEvent && events[booking.service]) {
         const matched = events[booking.service].find(
@@ -1704,6 +1727,7 @@ function selectService(service) {
             const nextBtn = document.getElementById("eventNext");
             if (nextBtn) nextBtn.disabled = false;
 
+            updateTopUspSection();
             goToPackages();
 
             const initialPkg = urlParams.get("pkg") || urlParams.get("package");
@@ -1723,6 +1747,7 @@ function selectService(service) {
                 selectPackage(pkgsList[0].name, pkgsList[0].price, true);
                 return;
             }
+            return;
         }
     }
 
@@ -1836,6 +1861,121 @@ function renderEvents() {
 
 
 /* =========================================================
+   DYNAMIC TOP USP & SERVICE HEADER UPDATE
+========================================================= */
+
+function updateTopUspSection() {
+    const uspHeading = document.getElementById("uspHeading");
+    const uspIcon = document.getElementById("serviceIcon");
+    const uspCopy = document.getElementById("uspCopy");
+    const uspPrice = document.getElementById("uspPrice");
+
+    if (!uspHeading) return;
+
+    const uspConfigs = {
+        photographer: {
+            instant: {
+                icon: "⚡",
+                heading: "<span>Instant Photographer</span> — Starting ₹1,499/-",
+                copy: "On-demand verified photographer at your doorstep within 10-30 minutes for portraits and quick shoots.",
+                price: "<strong>₹1,499/-</strong><span>1 hour shoot</span>"
+            },
+            birthday: {
+                icon: "🎂",
+                heading: "<span>Birthday &amp; Milestone Celebration</span> — Starting ₹4,999/-",
+                copy: "High-energy candid party photography, cake-cutting highlights, family portraits and social celebration reels.",
+                price: "<strong>₹4,999/-</strong><span>Starting 2-3 hours</span>"
+            },
+            wedding: {
+                icon: "💍",
+                heading: "<span>Wedding &amp; Royal Storytelling</span> — Starting ₹60,000/-",
+                copy: "Cinematic traditional + candid coverage, highlight teaser, drone frames, and premium albums.",
+                price: "<strong>₹60,000/-</strong><span>Full Wedding Suite</span>"
+            },
+            prewedding: {
+                icon: "❤️",
+                heading: "<span>Pre-Wedding &amp; Couple Cinema</span> — Starting ₹20,000/-",
+                copy: "Scenic location shoots, couple storytelling portraits, cinematic reels and music video.",
+                price: "<strong>₹20,000/-</strong><span>Starting shoot</span>"
+            },
+            portrait: {
+                icon: "📸",
+                heading: "<span>Portraits &amp; Personal Sessions</span> — Starting ₹2,499/-",
+                copy: "Executive headshots, couple portraits, maternity, and personal branding sessions.",
+                price: "<strong>₹2,499/-</strong><span>Starting shoot</span>"
+            },
+            commercial: {
+                icon: "📦",
+                heading: "<span>Commercial &amp; Product Photography</span> — Starting ₹7,499/-",
+                copy: "Product photography, food, architecture, brand lookbooks and high-converting content.",
+                price: "<strong>₹7,499/-</strong><span>Starting shoot</span>"
+            },
+            party: {
+                icon: "🎉",
+                heading: "<span>Party &amp; Private Celebrations</span> — Starting ₹5,999/-",
+                copy: "Private party coverage, candid moments, group photographs and highlight reels.",
+                price: "<strong>₹5,999/-</strong><span>Starting party</span>"
+            },
+            corporate: {
+                icon: "🏢",
+                heading: "<span>Corporate Events &amp; Summits</span> — Starting ₹9,999/-",
+                copy: "Conferences, leadership headshots, launches, office events and award celebrations.",
+                price: "<strong>₹9,999/-</strong><span>Starting event</span>"
+            },
+            engagement: {
+                icon: "💎",
+                heading: "<span>Engagement &amp; Roka Ceremony</span> — Starting ₹14,999/-",
+                copy: "Ring exchange ceremony, family candid moments, cinematic highlights and portraits.",
+                price: "<strong>₹14,999/-</strong><span>Starting ceremony</span>"
+            }
+        },
+        salon: {
+            bridal: {
+                icon: "👰",
+                heading: "<span>Luxury HD Bridal Glam</span> — Starting ₹18,500/-",
+                copy: "Complete doorstep bridal makeup, HD airbrush, premium hairstyle, lashes, draping & beauty prep.",
+                price: "<strong>₹18,500/-</strong><span>Bridal Suite</span>"
+            },
+            party: {
+                icon: "🎉",
+                heading: "<span>Party Makeup &amp; Styling</span> — Starting ₹1,499/-",
+                copy: "Professional party-ready makeup and styling at your doorstep for functions and festivities.",
+                price: "<strong>₹1,499/-</strong><span>Party Look</span>"
+            },
+            grooming: {
+                icon: "🧴",
+                heading: "<span>Doorstep Beauty &amp; Grooming</span> — Starting ₹999/-",
+                copy: "Facial, waxing, manicure, pedicure, hair spa and hygiene rituals at home.",
+                price: "<strong>₹999/-</strong><span>Grooming Kit</span>"
+            }
+        },
+        travel: {
+            honeymoon: {
+                icon: "❤️",
+                heading: "<span>Curated Honeymoon Getaways</span> — Tailored Luxury",
+                copy: "Romantic retreats, scenic stays, candlelit dinners and private chauffeured transfers.",
+                price: "<strong>Custom Quote</strong><span>All Inclusive</span>"
+            },
+            family: {
+                icon: "👨‍👩‍👧‍👦",
+                heading: "<span>Family Holidays &amp; Escapes</span> — Seamless Planning",
+                copy: "Comfortable family-friendly stays, private cabs, activities and curated sightseeing.",
+                price: "<strong>Custom Quote</strong><span>All Inclusive</span>"
+            }
+        }
+    };
+
+    const cfg = (uspConfigs[booking.service] && uspConfigs[booking.service][booking.event]) || null;
+    if (cfg) {
+        if (uspIcon) uspIcon.innerHTML = cfg.icon;
+        if (uspHeading) uspHeading.innerHTML = cfg.heading;
+        if (uspCopy) uspCopy.textContent = cfg.copy;
+        if (uspPrice) uspPrice.innerHTML = cfg.price;
+    }
+}
+
+
+/* =========================================================
    GO TO PACKAGES
 ========================================================= */
 
@@ -1849,6 +1989,7 @@ function goToPackages() {
     const eventNext = document.getElementById("eventNext");
     if (eventNext) eventNext.style.display = "none";
 
+    updateTopUspSection();
     renderPackages();
 
     goStep(3);
@@ -1865,6 +2006,24 @@ function renderPackages() {
         document.getElementById("packageGrid");
 
     grid.innerHTML = "";
+
+    // Show tenMinuteOffer ONLY for instant shoot in photographer service
+    const tenOffer = document.getElementById("tenMinuteOffer");
+    if (tenOffer) {
+        const isInstantShoot = (booking.service === "photographer" && booking.event === "instant");
+        tenOffer.style.display = isInstantShoot ? "flex" : "none";
+        tenOffer.hidden = !isInstantShoot;
+    }
+
+    // Dynamic Step 3 heading and description matching the category
+    const pkgHeading = document.getElementById("packageHeading");
+    const pkgDesc = document.getElementById("packageDescription");
+    if (pkgHeading) {
+        pkgHeading.textContent = booking.eventName ? `${booking.eventName} Packages` : "Choose your package.";
+    }
+    if (pkgDesc) {
+        pkgDesc.textContent = `Select the ${booking.eventName ? booking.eventName.toLowerCase() : "service"} package that fits your celebration and budget.`;
+    }
 
     let list =
         (packages[booking.service] && packages[booking.service][booking.event]) || [];
@@ -2181,7 +2340,7 @@ async function directInstantBook(name, price) {
         window.openBookingConfirmationModal({
             service: booking.service || "photographer",
             event: booking.event || "instant",
-            categoryName: booking.category || (booking.service ? (booking.service.charAt(0).toUpperCase() + booking.service.slice(1)) : "Signature Experience"),
+            categoryName: booking.eventName || booking.category || (booking.service ? (booking.service.charAt(0).toUpperCase() + booking.service.slice(1)) : "Signature Experience"),
             packageName: booking.package,
             price: booking.price,
             customerName: booking.details.fullName,

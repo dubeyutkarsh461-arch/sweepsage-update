@@ -673,7 +673,9 @@ document.addEventListener("DOMContentLoaded", () => {
     "instant",
     "wedding",
     "prewedding",
+    "birthday",
     "event",
+    "party",
     "commercial",
     "portrait"
   ]);
@@ -688,9 +690,11 @@ document.addEventListener("DOMContentLoaded", () => {
     wedding: "wedding",
     prewedding: "prewedding",
     instant: "instant",
-    event: "party",
+    birthday: "birthday",
+    event: "birthday",
+    party: "birthday",
     commercial: "commercial",
-    portrait: "instant"
+    portrait: "portrait"
   };
 
   function triggerBooking(bookingType, eventOverride) {
@@ -1589,32 +1593,32 @@ const SEARCH_INDEX = [
     category: "photography",
     title: "Pre-Wedding Shoot & Story",
     sub: "Scenic outdoor romantic storytelling & reels",
-    price: "From ₹25,000/-",
-    url: "PHOTOGRAPHER-BOOKING.HTML?event=pre-wedding"
+    price: "From ₹20,000/-",
+    url: "PHOTOGRAPHER-BOOKING.HTML?event=prewedding"
   },
   {
     id: "maternity-photo",
     category: "photography",
-    title: "Maternity & Newborn Baby Shoot",
+    title: "Maternity & Couple Portrait Shoot",
     sub: "Comfortable doorstep or studio maternity portraits",
-    price: "From ₹12,000/-",
-    url: "PHOTOGRAPHER-BOOKING.HTML?event=maternity"
+    price: "From ₹2,499/-",
+    url: "PHOTOGRAPHER-BOOKING.HTML?event=portrait"
   },
   {
     id: "fashion-photo",
     category: "photography",
-    title: "Fashion & Commercial Portfolio",
-    sub: "Studio lookbook, model test shoots & brand editorial",
-    price: "From ₹15,000/-",
-    url: "PHOTOGRAPHER-BOOKING.HTML?event=fashion"
+    title: "Commercial & Product Photography",
+    sub: "Studio lookbook, product shoots & brand editorial",
+    price: "From ₹7,499/-",
+    url: "PHOTOGRAPHER-BOOKING.HTML?event=commercial"
   },
   {
     id: "event-photo",
     category: "photography",
-    title: "Birthday & Corporate Event Coverage",
-    sub: "Live event highlights, portraits & social reels",
-    price: "From ₹8,500/-",
-    url: "PHOTOGRAPHER-BOOKING.HTML?event=event"
+    title: "Birthday & Milestone Celebration",
+    sub: "Party coverage, cake-cutting highlights & reels",
+    price: "From ₹4,999/-",
+    url: "PHOTOGRAPHER-BOOKING.HTML?event=birthday"
   },
   {
     id: "bridal-salon",
