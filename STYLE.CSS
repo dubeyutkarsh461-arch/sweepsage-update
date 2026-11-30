@@ -5468,40 +5468,32 @@ html[data-theme="dark"] .curated-price-val {
    FOOTER CONTACT STRIP
 ========================================================= */
 /* =========================================================
-   COMPACT SLEEK LUXURY FOOTER
+   UNIFIED MIXED LUXURY FOOTER (No partitions, balanced height)
 ========================================================= */
 .footer {
   background: #08080a;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   color: #94a3b8;
-  padding: 28px max(24px, calc((100vw - var(--max, 1280px)) / 2)) 20px;
+  padding: 50px max(24px, calc((100vw - var(--max, 1280px)) / 2)) 46px;
   position: relative;
   width: 100%;
 }
 
-.footer-inner {
+.footer-mixed {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
   width: 100%;
   max-width: var(--max, 1280px);
   margin: 0 auto;
 }
 
-.footer-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.footer-brand {
+.footer-mixed-brand {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
+  max-width: 480px;
 }
 
 .footer-brand-title {
@@ -5513,14 +5505,14 @@ html[data-theme="dark"] .curated-price-val {
 }
 
 .footer-brand-title img {
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
 .footer-brand-title span {
   font-family: "Manrope", sans-serif;
-  font-size: 19px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.04em;
   color: #ffffff;
@@ -5531,23 +5523,55 @@ html[data-theme="dark"] .curated-price-val {
   font-weight: 800;
 }
 
-.footer-tagline {
-  font-size: 11.5px;
+.footer-mixed-tagline {
+  font-size: 13px;
+  line-height: 1.6;
   font-weight: 500;
-  color: #64748b;
-  letter-spacing: 0.02em;
+  color: #8091a5;
   margin: 0;
 }
 
-.footer-nav {
+.footer-mixed-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  color: #556578;
+  margin-top: 2px;
+}
+
+.footer-mixed-meta a {
+  color: #718296;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-mixed-meta a:hover {
+  color: #cbd5e1;
+}
+
+.footer-mixed-meta .dot-sep {
+  color: #334155;
+  font-size: 10px;
+}
+
+.footer-mixed-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.footer-nav-mixed {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
 }
 
-.footer-nav a {
-  font-size: 12.5px;
+.footer-nav-mixed a {
+  font-size: 13px;
   font-weight: 600;
   color: #cbd5e1;
   text-decoration: none;
@@ -5555,40 +5579,40 @@ html[data-theme="dark"] .curated-price-val {
   letter-spacing: 0.01em;
 }
 
-.footer-nav a:hover {
+.footer-nav-mixed a:hover {
   color: #fc5e68;
 }
 
-.footer-contacts {
+.footer-contacts-mixed {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-.footer-contact-link {
+.footer-contact-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 13px;
+  padding: 8px 15px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #e2e8f0;
   text-decoration: none;
   transition: all 0.2s ease;
 }
 
-.footer-contact-link svg {
+.footer-contact-chip svg {
   color: #fc5e68;
   flex-shrink: 0;
 }
 
-.footer-contact-link:hover {
-  background: rgba(252, 94, 104, 0.1);
-  border-color: rgba(252, 94, 104, 0.35);
+.footer-contact-chip:hover {
+  background: rgba(252, 94, 104, 0.12);
+  border-color: rgba(252, 94, 104, 0.4);
   color: #ffffff;
 }
 
@@ -5599,102 +5623,41 @@ html[data-theme="dark"] .curated-price-val {
 
 .footer-contact-static:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(252, 94, 104, 0.15);
-  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
 }
 
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 11.5px;
-  color: #64748b;
-  border-top: none;
-  padding-top: 0;
-}
-
-.footer-copy {
-  font-size: 11.5px;
-  color: #64748b;
-}
-
-.footer-legal {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.footer-legal a {
-  font-size: 11.5px;
-  color: #64748b;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.footer-legal a:hover {
-  color: #cbd5e1;
-}
-
-.footer-legal .dot-sep {
-  color: #334155;
-  font-size: 10px;
-}
-
-/* Fallback & Legacy compatibility: remove old clunky partitioned boxes */
+/* Fallback & Legacy compatibility: remove any old partitioned boxes or lines */
 .footer-contact-strip {
   display: none !important;
 }
 
+.footer-inner,
+.footer-main,
+.footer-bottom,
 .footer-top {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-wrap: wrap !important;
-  gap: 18px !important;
-  padding-bottom: 16px !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-.footer-column {
-  display: inline-flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  gap: 16px !important;
-}
-
-.footer-column > span {
-  display: none !important;
-}
-
-.footer-column a {
-  color: #cbd5e1 !important;
-  font-size: 12px !important;
-}
-
-.footer-column a:hover {
-  color: #fc5e68 !important;
-  transform: none !important;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .footer {
-    padding: 22px 18px 16px;
+    padding: 38px 20px 34px;
   }
-  .footer-main {
+  .footer-mixed {
     flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .footer-mixed-links {
     align-items: flex-start;
     gap: 16px;
+    width: 100%;
   }
-  .footer-nav {
-    gap: 10px 16px;
+  .footer-nav-mixed {
+    gap: 12px 18px;
   }
-  .footer-contacts {
-    gap: 8px;
-  }
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
+  .footer-contacts-mixed {
     gap: 8px;
   }
 }
