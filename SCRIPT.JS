@@ -1938,108 +1938,81 @@ function openBookingConfirmationModal(order) {
   overlay.innerHTML = `
     <canvas id="ssConfettiCanvas" class="ss-confetti-canvas"></canvas>
 
-    <!-- STAGE 1: CONFIRMATION PROMPT -->
+    <!-- STAGE 1: MINIMAL CONFIRMATION PROMPT (WEBSITE CORAL THEME) -->
     <div class="ss-confirm-card ss-prompt-view" id="ssPromptView">
       <button type="button" class="ss-confirm-close" onclick="closeBookingModal()" aria-label="Close">×</button>
       
-      <div class="ss-luxury-eyebrow">
-        <span>👑 SWEEPSAGE SIGNATURE CONCIERGE</span>
-      </div>
+      <span class="ss-min-eyebrow">RESERVATION CONFIRMATION</span>
+      <h2 class="ss-min-title">Confirm Your Booking</h2>
 
-      <h2 class="ss-confirm-title">Confirm Your Booking?</h2>
-      <p class="ss-confirm-subtitle">Review your reservation details. A verified specialist will be reserved immediately upon confirmation.</p>
-
-      <!-- Reservation Summary Card -->
-      <div class="ss-reservation-summary">
-        <div class="ss-res-header">
-          <div class="ss-res-icon-wrap">
-            <span class="ss-res-icon">${icon}</span>
+      <!-- Core Reservation Box -->
+      <div class="ss-min-card">
+        <!-- Service & Price Row -->
+        <div class="ss-min-item-row">
+          <div class="ss-min-item-info">
+            <span class="ss-min-item-name">${pkgName}</span>
+            <span class="ss-min-item-service">${categoryName} Specialist</span>
           </div>
-          <div class="ss-res-title-box">
-            <span class="ss-res-pkg-name">${pkgName}</span>
-            <span class="ss-res-category">${categoryName}</span>
-          </div>
-          <div class="ss-res-price-box">
-            <span class="ss-res-price">${price}</span>
-            <span class="ss-res-price-sub">All Inclusive</span>
+          <div class="ss-min-item-price">
+            <span class="ss-min-price-val">${price}</span>
+            <span class="ss-min-price-sub">All-Inclusive</span>
           </div>
         </div>
 
-        <div class="ss-ticket-divider"></div>
+        <div class="ss-min-divider"></div>
 
-        <div class="ss-res-details-list">
-          <div class="ss-res-detail-item">
-            <span class="ss-detail-icon">📍</span>
-            <div class="ss-detail-content">
-              <span class="ss-detail-label">Service Destination</span>
-              <strong class="ss-detail-val" id="ssSummaryLocation">${location}</strong>
+        <!-- Essential Details (2 Clean Rows) -->
+        <div class="ss-min-details">
+          <div class="ss-min-detail-row">
+            <div class="ss-min-detail-content">
+              <span class="ss-min-detail-label">Service Address</span>
+              <span class="ss-min-detail-val" id="ssSummaryLocation">${location}</span>
             </div>
-            <button type="button" class="ss-edit-toggle-btn" onclick="toggleQuickEditDetails()">Edit ✎</button>
+            <button type="button" class="ss-min-edit-btn" onclick="toggleQuickEditDetails()">Edit</button>
           </div>
 
-          <div class="ss-res-detail-item">
-            <span class="ss-detail-icon">👤</span>
-            <div class="ss-detail-content">
-              <span class="ss-detail-label">Customer &amp; Contact</span>
-              <strong class="ss-detail-val" id="ssSummaryContact">${customerName} (${customerPhone})</strong>
-            </div>
-          </div>
-
-          <div class="ss-res-detail-item">
-            <span class="ss-detail-icon">⚡</span>
-            <div class="ss-detail-content">
-              <span class="ss-detail-label">Estimated Arrival</span>
-              <strong class="ss-detail-val" style="color: #4ade80;">10–30 Mins • Instant Dispatch</strong>
-            </div>
-          </div>
-
-          <div class="ss-res-detail-item">
-            <span class="ss-detail-icon">💳</span>
-            <div class="ss-detail-content">
-              <span class="ss-detail-label">Payment Mode</span>
-              <strong class="ss-detail-val">Pay on Arrival / UPI • No Advance Required</strong>
+          <div class="ss-min-detail-row">
+            <div class="ss-min-detail-content">
+              <span class="ss-min-detail-label">Client &amp; Contact</span>
+              <span class="ss-min-detail-val" id="ssSummaryContact">${customerName} • ${customerPhone}</span>
             </div>
           </div>
         </div>
 
-        <!-- Optional Quick Edit Form (Hidden by default, slides down if Edit clicked) -->
+        <!-- Quick Edit Form (Hidden by default, slides down if Edit clicked) -->
         <div class="ss-quick-edit-box" id="ssQuickEditBox" style="display: none;">
           <label class="ss-edit-label">Full Name</label>
           <input class="ss-edit-input" id="ssEditName" value="${customerName}">
           <label class="ss-edit-label">Phone Number</label>
           <input class="ss-edit-input" id="ssEditPhone" value="${customerPhone}">
-          <label class="ss-edit-label">Delivery Address</label>
+          <label class="ss-edit-label">Service Address</label>
           <input class="ss-edit-input" id="ssEditLocation" value="${location}">
-          <button type="button" class="ss-save-edit-btn" onclick="saveQuickEditDetails()">Save Details ✓</button>
+          <button type="button" class="ss-save-edit-btn" onclick="saveQuickEditDetails()">Save Details</button>
         </div>
 
-        <!-- Trust Badges Strip -->
-        <div class="ss-trust-strip">
-          <span>🛡️ 100% Verified Specialist</span>
-          <span>•</span>
-          <span>📸 Studio Gear</span>
-          <span>•</span>
-          <span>✨ Pay Post-Service</span>
+        <!-- Minimal ETA & Payment Indicator -->
+        <div class="ss-min-notice">
+          <span class="ss-min-beacon"></span>
+          <span>Instant Dispatch (10–30 mins) • Pay on Arrival (UPI / Cash)</span>
         </div>
       </div>
 
-      <!-- Action Buttons -->
+      <!-- Action Buttons (Website Coral Theme) -->
       <div class="ss-confirm-actions">
-        <button type="button" id="ssBtnConfirm" class="btn btn-gold ss-confirm-btn" onclick="executeConfirmedBooking()">
-          <span>Yes, Confirm &amp; Reserve Specialist</span>
-          <span>⚡</span>
+        <button type="button" id="ssBtnConfirm" class="btn btn-coral ss-confirm-btn" onclick="executeConfirmedBooking()">
+          <span>Confirm &amp; Reserve Specialist</span>
         </button>
-        <button type="button" class="btn btn-outline-light ss-confirm-btn" onclick="closeBookingModal()">
-          No, Go Back / Change Package
+        <button type="button" class="ss-ghost-cancel-btn" onclick="closeBookingModal()">
+          Cancel &amp; Change Package
         </button>
       </div>
     </div>
 
-    <!-- STAGE 2: LUXURY CONFIRMED CELEBRATION VIEW -->
+    <!-- STAGE 2: MINIMAL LUXURY CONFIRMED CELEBRATION VIEW -->
     <div class="ss-confirm-card ss-success-view" id="ssSuccessView" style="display: none;">
       <button type="button" class="ss-confirm-close" onclick="closeBookingModal()" aria-label="Close">×</button>
       
-      <!-- Animated Checkmark -->
+      <!-- Minimal Checkmark -->
       <div class="ss-check-wrap">
         <div class="ss-check-glow"></div>
         <svg class="ss-check-svg" viewBox="0 0 72 72">
@@ -2048,78 +2021,54 @@ function openBookingConfirmationModal(order) {
         </svg>
       </div>
 
-      <div class="ss-confirm-badge">
-        <span class="ss-badge-dot"></span>
-        <span>ACTIVE DISPATCH • VERIFIED IN SYSTEM</span>
-      </div>
+      <span class="ss-min-eyebrow" style="color: #22c55e;">ACTIVE DISPATCH • VERIFIED</span>
+      <h2 class="ss-min-title">Booking Confirmed!</h2>
+      <p class="ss-min-subtitle">Your luxury service reservation is locked. A professional specialist has been assigned to you.</p>
 
-      <h2 class="ss-confirm-title">Booking Confirmed!</h2>
-      <p class="ss-confirm-subtitle">Your luxury service reservation is locked. A professional specialist has been assigned to you.</p>
-
-      <!-- Luxury Pass / Boarding Pass Ticket -->
-      <div class="ss-ticket-card ss-luxury-pass">
-        <div class="ss-pass-header">
-          <div class="ss-pass-brand">
-            <img src="logo.png" alt="SweepSage" width="20" height="20">
-            <span>SWEEPSAGE LUXURY PASS</span>
-          </div>
-          <span class="ss-pass-badge">PRIORITY DISPATCH</span>
-        </div>
-
-        <div class="ss-ticket-row ss-ticket-ref-row">
+      <!-- Minimal Ticket Card -->
+      <div class="ss-min-card">
+        <div class="ss-min-ticket-header">
           <div>
-            <span class="ss-ticket-label">BOOKING REFERENCE CODE</span>
-            <strong class="ss-ticket-ref" id="ssConfirmedRef">#SS-XXXXXX</strong>
+            <span class="ss-min-detail-label">BOOKING REFERENCE</span>
+            <strong class="ss-min-ref" id="ssConfirmedRef">#SS-XXXXXX</strong>
           </div>
-          <button type="button" class="ss-ticket-copy-btn" id="ssCopyRefBtn" onclick="copyBookingRefCode()">
-            Copy 📋
+          <button type="button" class="ss-min-copy-btn" id="ssCopyRefBtn" onclick="copyBookingRefCode()">
+            Copy
           </button>
         </div>
 
-        <div class="ss-ticket-divider"></div>
+        <div class="ss-min-divider"></div>
 
-        <div class="ss-ticket-grid">
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">SERVICE &amp; PACKAGE</span>
-            <span class="ss-ticket-val" id="ssConfirmedPkg">${icon} ${pkgName}</span>
-          </div>
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">TOTAL AMOUNT DUE</span>
-            <span class="ss-ticket-val ss-price-val" id="ssConfirmedPrice">${price}</span>
-          </div>
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">CLIENT NAME</span>
-            <span class="ss-ticket-val" id="ssConfirmedName">${customerName}</span>
-          </div>
-          <div class="ss-ticket-field">
-            <span class="ss-ticket-label">CONTACT NUMBER</span>
-            <span class="ss-ticket-val" id="ssConfirmedPhone">${customerPhone}</span>
-          </div>
-          <div class="ss-ticket-field ss-full-col">
-            <span class="ss-ticket-label">DESTINATION ADDRESS</span>
-            <span class="ss-ticket-val" id="ssConfirmedLocation">📍 ${location}</span>
+        <div class="ss-min-details">
+          <div class="ss-min-summary-grid">
+            <div>
+              <span class="ss-min-detail-label">PACKAGE</span>
+              <strong class="ss-min-detail-val" id="ssConfirmedPkg">${pkgName}</strong>
+            </div>
+            <div style="text-align: right;">
+              <span class="ss-min-detail-label">AMOUNT DUE</span>
+              <strong class="ss-min-detail-val" style="color: #fc5e68;" id="ssConfirmedPrice">${price}</strong>
+            </div>
+            <div style="grid-column: 1 / -1; margin-top: 4px;">
+              <span class="ss-min-detail-label">DESTINATION</span>
+              <span class="ss-min-detail-val" id="ssConfirmedLocation">${location}</span>
+            </div>
           </div>
         </div>
 
-        <div class="ss-dispatch-status">
-          <span class="ss-dispatch-beacon"></span>
-          <span>Specialist Status: <strong>Assigned &amp; En Route (ETA 10–25 mins)</strong></span>
-        </div>
-
-        <!-- Security / Luxury Barcode Strip -->
-        <div class="ss-pass-barcode-strip">
-          <div class="ss-barcode-lines"></div>
-          <span class="ss-security-code">VERIFIED LUXURY TOKEN: 9948-2841-SECURE</span>
+        <div class="ss-min-notice" style="margin-top: 14px;">
+          <span class="ss-min-beacon" style="background: #22c55e; box-shadow: 0 0 8px #22c55e;"></span>
+          <span>Status: <strong>Specialist En Route (ETA 10–25 mins)</strong></span>
         </div>
       </div>
 
       <!-- Actions -->
       <div class="ss-confirm-actions">
-        <a href="my-account.html?tab=orders" id="ssTrackOrderLink" class="btn btn-gold ss-confirm-btn">
+        <a href="my-account.html?tab=orders" id="ssTrackOrderLink" class="btn btn-coral ss-confirm-btn">
           <span>Track Live in My Orders</span>
           <span>↗</span>
         </a>
-        <button type="button" class="btn btn-outline-light ss-confirm-btn" onclick="closeBookingModal()">
+        <button type="button" class="ss-ghost-cancel-btn" onclick="closeBookingModal()">
           Done &amp; Continue Exploring
         </button>
       </div>
@@ -2174,7 +2123,7 @@ async function executeConfirmedBooking() {
   const btn = document.getElementById("ssBtnConfirm");
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<span>Reserving Specialist…</span> <span>⏳</span>`;
+    btn.innerHTML = `<span>Reserving Specialist…</span>`;
   }
 
   const order = currentPendingBooking || {};
@@ -2248,7 +2197,7 @@ async function executeConfirmedBooking() {
   if (phoneEl) phoneEl.textContent = order.customerPhone || "+91 9555826615";
 
   const locEl = document.getElementById("ssConfirmedLocation");
-  if (locEl) locEl.textContent = `📍 ${order.location || "N-52, Delta-3, Greater Noida, UP 201310"}`;
+  if (locEl) locEl.textContent = order.location || "N-52, Delta-3, Greater Noida, UP 201310";
 
   // Transition from Stage 1 to Stage 2
   const promptView = document.getElementById("ssPromptView");
