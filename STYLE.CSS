@@ -5709,6 +5709,7 @@ html[data-theme="dark"] .curated-price-val {
   font-size: 12px;
   font-weight: 600;
   width: fit-content;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
