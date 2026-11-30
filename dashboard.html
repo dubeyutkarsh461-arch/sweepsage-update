@@ -2212,80 +2212,7 @@
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    const DEFAULT_DISPATCH_ORDERS = [
-      {
-        id: "SS-8942",
-        ref: "#SS-8942",
-        service: "photographer",
-        serviceName: "Instant Photographer",
-        package: "30-min portrait session",
-        customer: "Priya Sharma",
-        phone: "+91 98450 11234",
-        creator: "Arjun Mehta (★ 4.95)",
-        creatorImg: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80",
-        location: "Indiranagar 100ft Rd",
-        status: "ON_WAY",
-        statusText: "On Way • 6 mins",
-        price: "₹1,499",
-        numericPrice: 1499,
-        createdTime: "10 mins ago",
-        notes: "Pro creator in transit with Canon R5 + 50mm 1.2"
-      },
-      {
-        id: "SS-8941",
-        ref: "#SS-8941",
-        service: "salon",
-        serviceName: "Hydra Glow Facial",
-        package: "At-home single-use kit",
-        customer: "Ananya Sen",
-        phone: "+91 97110 54321",
-        creator: "Aisha Khan (★ 4.9)",
-        creatorImg: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=80",
-        location: "Koramangala 4th Block",
-        status: "IN_PROGRESS",
-        statusText: "In Progress",
-        price: "₹1,299",
-        numericPrice: 1299,
-        createdTime: "25 mins ago",
-        notes: "Single-use kit sealed inspection completed"
-      },
-      {
-        id: "SS-8940",
-        ref: "#SS-8940",
-        service: "travel",
-        serviceName: "Kashmir 4D Retreat",
-        package: "Houseboat & private car",
-        customer: "Vikramaditya Roy",
-        phone: "+91 98100 88990",
-        creator: "Tariq (Verified Guide)",
-        creatorImg: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80",
-        location: "Srinagar Hub",
-        status: "CONFIRMED",
-        statusText: "Confirmed",
-        price: "₹14,999",
-        numericPrice: 14999,
-        createdTime: "1 hour ago",
-        notes: "Airport pickup coordinated for tomorrow 09:00 AM"
-      },
-      {
-        id: "SS-8939",
-        ref: "#SS-8939",
-        service: "photographer",
-        serviceName: "Instant Photographer",
-        package: "24 photos retouched",
-        customer: "Kavita Rao",
-        phone: "+91 99000 12345",
-        creator: "Rahul Verma (★ 4.98)",
-        creatorImg: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80",
-        location: "Whitefield, Bengaluru",
-        status: "COMPLETED",
-        statusText: "Delivered & Paid",
-        price: "₹1,499",
-        numericPrice: 1499,
-        createdTime: "2 hours ago",
-        notes: "Album uploaded to cloud gallery"
-      }
-    ];
+    const DEFAULT_DISPATCH_ORDERS = [];
 
     const FIELD_CREATORS = [
       {
@@ -2468,19 +2395,20 @@
     }
 
     async function initData() {
-      // 1. Initial fast render from local cache or default dispatch orders
+      // 1. Clean up legacy mock IDs from offline cache
+      try {
+        const raw = localStorage.getItem('sweepsageOfflineBookings');
+        if (raw && (raw.includes('SS-98214') || raw.includes('SS-8942') || raw.includes('SS-84192') || raw.includes('SS-76210') || raw.includes('SS-61405') || raw.includes('SS-8941') || raw.includes('SS-8940') || raw.includes('SS-8939'))) {
+          localStorage.setItem('sweepsageOfflineBookings', '[]');
+        }
+      } catch (e) {}
+
+      // 2. Initial render from local cache
       try {
         const stored = JSON.parse(localStorage.getItem('sweepsageOfflineBookings') || '[]');
-        if (stored.length > 0) {
-          const mapped = stored.map(b => mapBookingToOrder(b));
-          const existingIds = new Set(mapped.map(m => m.id));
-          const leftovers = DEFAULT_DISPATCH_ORDERS.filter(d => !existingIds.has(d.id));
-          allOrdersList = [...mapped, ...leftovers];
-        } else {
-          allOrdersList = [...DEFAULT_DISPATCH_ORDERS];
-        }
+        allOrdersList = Array.isArray(stored) ? stored.map(b => mapBookingToOrder(b)) : [];
       } catch (e) {
-        allOrdersList = [...DEFAULT_DISPATCH_ORDERS];
+        allOrdersList = [];
       }
       window.allOrdersList = allOrdersList;
 
@@ -2497,15 +2425,12 @@
       renderTravelCMS();
       initCRM();
 
-      // 2. Fetch live data from SQLite Database via FastAPI
+      // 3. Fetch live data from SQLite Database via FastAPI
       if (window.SweepSageAPI) {
         try {
           const res = await window.SweepSageAPI.getBookings({ limit: 500 });
-          if (res && res.bookings && res.bookings.length > 0) {
-            const mapped = res.bookings.map(b => mapBookingToOrder(b));
-            const existingIds = new Set(mapped.map(m => m.id));
-            const leftovers = DEFAULT_DISPATCH_ORDERS.filter(d => !existingIds.has(d.id));
-            allOrdersList = [...mapped, ...leftovers];
+          if (res && res.bookings) {
+            allOrdersList = res.bookings.map(b => mapBookingToOrder(b));
             window.allOrdersList = allOrdersList;
 
             renderDispatchTable();
@@ -2520,6 +2445,23 @@
         }
       }
     }
+
+    async function handleClearAllBookings() {
+      if (!confirm("Are you sure you want to clear all bookings from the database and dashboard?")) return;
+      if (window.SweepSageAPI) {
+        await window.SweepSageAPI.clearAllBookings();
+      }
+      try {
+        localStorage.setItem('sweepsageOfflineBookings', '[]');
+      } catch(e) {}
+      allOrdersList = [];
+      window.allOrdersList = allOrdersList;
+      renderDispatchTable();
+      renderAllOrdersTable();
+      updateKPICards();
+      if (window.showToast) window.showToast("All dashboard bookings cleared successfully.");
+    }
+    window.handleClearAllBookings = handleClearAllBookings;
 
     // -------------------------------------------------------------
     // DISPATCH & ORDERS TABLES
@@ -2608,6 +2550,11 @@
       let list = allOrdersList;
       if (statusFilter !== 'ALL') {
         list = list.filter(o => o.status === statusFilter);
+      }
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400 font-medium">No bookings in database. New customer bookings will appear here live.</td></tr>`;
+        return;
       }
 
       tbody.innerHTML = list.map(o => `
@@ -2719,13 +2666,17 @@
     }
 
     function updateKPICards() {
-      const activeCount = allOrdersList.filter(o => o.status === 'ON_WAY' || o.status === 'IN_PROGRESS').length;
-      document.getElementById('kpi-active-count').textContent = `${activeCount} Live`;
-      document.getElementById('sidebar-dispatch-badge').textContent = activeCount;
+      const activeCount = allOrdersList.filter(o => o.status === 'ON_WAY' || o.status === 'IN_PROGRESS' || o.status === 'CONFIRMED').length;
+      const activeEl = document.getElementById('kpi-active-count');
+      if (activeEl) activeEl.textContent = `${activeCount} Live`;
+      const badgeEl = document.getElementById('sidebar-dispatch-badge');
+      if (badgeEl) badgeEl.textContent = activeCount;
 
-      const totalRevenue = allOrdersList.reduce((acc, o) => acc + (o.numericPrice || 0), 32000);
-      document.getElementById('kpi-revenue').textContent = '₹' + totalRevenue.toLocaleString('en-IN');
-      document.getElementById('kpi-completed-text').textContent = `${allOrdersList.length + 28} total bookings handled`;
+      const totalRevenue = allOrdersList.reduce((acc, o) => acc + (o.numericPrice || 0), 0);
+      const revEl = document.getElementById('kpi-revenue');
+      if (revEl) revEl.textContent = '₹' + totalRevenue.toLocaleString('en-IN');
+      const compEl = document.getElementById('kpi-completed-text');
+      if (compEl) compEl.textContent = `${allOrdersList.length} total bookings handled`;
     }
 
     // -------------------------------------------------------------

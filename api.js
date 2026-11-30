@@ -12,104 +12,19 @@
     adminAuthToken: "sweepsage_admin_token"
   };
 
-  const DEFAULT_INITIAL_BOOKINGS = [
-    {
-      id: 1,
-      reference: "SS-98214",
-      service: "photographer",
-      event_id: "instant",
-      event_name: "Instant Doorstep Photographer",
-      package_name: "Instant Shoot (1 Hour)",
-      price: "₹1,499",
-      customer_name: "Utkarsh Dubey",
-      customer_phone: "+91 95558 26615",
-      customer_email: "dubeyutkarsh461@gmail.com",
-      location: "N-52, Delta-3, Greater Noida, Uttar Pradesh, 201308",
-      booking_date: "2026-10-29",
-      booking_time: "15:30",
-      status: "CONFIRMED",
-      notes: "Pro Aman Sharma assigned. Priority doorstep dispatch.",
-      creator: "Aman Sharma (★ 4.9)",
-      created_at: "2026-10-29T15:30:00.000Z",
-      updated_at: "2026-10-29T15:35:00.000Z",
-      server_synced: true
-    },
-    {
-      id: 2,
-      reference: "SS-84192",
-      service: "photographer",
-      event_id: "prewedding",
-      event_name: "Pre-Wedding & Cinematic Storytelling",
-      package_name: "Signature Wedding Story",
-      price: "₹12,999",
-      customer_name: "Rohan & Sneha",
-      customer_phone: "+91 98712 34567",
-      customer_email: "rohan.sneha@gmail.com",
-      location: "Lodhi Garden & Sunder Nursery, Delhi NCR",
-      booking_date: "2026-10-18",
-      booking_time: "11:30",
-      status: "COMPLETED",
-      notes: "120 RAW 4K Frames delivered to cloud album.",
-      creator: "Kunal Verma (Lead Cinema Director)",
-      created_at: "2026-10-10T10:00:00.000Z",
-      updated_at: "2026-10-18T21:30:00.000Z",
-      server_synced: true
-    },
-    {
-      id: 3,
-      reference: "SS-76210",
-      service: "salon",
-      event_id: "facial_spa",
-      event_name: "Salon at Home — Glow Facial & Hair Spa",
-      package_name: "Deep Glow Deluxe Ritual",
-      price: "₹2,199",
-      customer_name: "Priya Sharma",
-      customer_phone: "+91 98101 22334",
-      customer_email: "priya.sharma@outlook.com",
-      location: "Sector 50, Noida, UP",
-      booking_date: "2026-09-12",
-      booking_time: "14:15",
-      status: "COMPLETED",
-      notes: "Single-use sealed hygiene kit used. Clean-up done.",
-      creator: "Pooja Sharma (Senior Stylist)",
-      created_at: "2026-09-12T13:00:00.000Z",
-      updated_at: "2026-09-12T16:00:00.000Z",
-      server_synced: true
-    },
-    {
-      id: 4,
-      reference: "SS-61405",
-      service: "travel",
-      event_id: "himachal",
-      event_name: "Himalayan Luxury Escape — Rishikesh & Mussoorie",
-      package_name: "Handcrafted Boutique Getaway",
-      price: "₹18,500",
-      customer_name: "Amitabh Verma",
-      customer_phone: "+91 99203 11452",
-      customer_email: "averma@corp.in",
-      location: "Rishikesh Boutique Resort",
-      booking_date: "2026-11-15",
-      booking_time: "09:00",
-      status: "PENDING",
-      notes: "Private cab transfer and riverside cottage request.",
-      creator: "SweepSage Travel Concierge",
-      created_at: "2026-11-04T11:20:00.000Z",
-      updated_at: "2026-11-04T11:20:00.000Z",
-      server_synced: true
-    }
-  ];
+  const DEFAULT_INITIAL_BOOKINGS = [];
 
   function getStoredBookings() {
     try {
       const stored = localStorage.getItem(STORAGE_KEYS.offlineBookings);
-      if (stored) {
+      if (stored !== null) {
         const list = JSON.parse(stored);
-        if (Array.isArray(list) && list.length > 0) {
+        if (Array.isArray(list)) {
           return list;
         }
       }
     } catch (_) {}
-    return DEFAULT_INITIAL_BOOKINGS;
+    return [];
   }
 
   function saveStoredBookings(bookings) {
@@ -436,6 +351,23 @@
       let all = getStoredBookings();
       all = all.filter(b => b.reference !== cleanRef && String(b.id) !== cleanRef);
       saveStoredBookings(all);
+      return { success: true };
+    },
+
+    /**
+     * Clear all bookings from server database and local cache.
+     */
+    async clearAllBookings() {
+      const base = this.getBaseUrl();
+      try {
+        await fetch(`${base}/api/bookings/clear-all`, { method: "POST" });
+      } catch (err) {
+        console.warn("[SweepSage API] clearAllBookings server call notice:", err);
+      }
+      saveStoredBookings([]);
+      try {
+        localStorage.setItem(STORAGE_KEYS.offlineBookings, "[]");
+      } catch (_) {}
       return { success: true };
     },
 

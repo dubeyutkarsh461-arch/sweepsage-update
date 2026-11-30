@@ -35,6 +35,22 @@ app.add_middleware(
 # Database path resolution
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load environment variables from .env if present
+def load_dotenv():
+    env_file = BASE_DIR / ".env"
+    if env_file.exists():
+        try:
+            with open(env_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        k, v = line.split("=", 1)
+                        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+        except Exception as e:
+            print(f"Notice loading .env: {e}")
+
+load_dotenv()
+
 # Custom DB path from environment variable, or Vercel /tmp, or root sweepsage.db
 if os.environ.get("SWEEPSAGE_DB_PATH"):
     DB_PATH = Path(os.environ["SWEEPSAGE_DB_PATH"])
@@ -195,54 +211,24 @@ def init_db():
         );
         """)
 
+        # 6. Email Notifications Log Table
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS email_notifications (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            reference TEXT,
+            recipient TEXT,
+            subject TEXT,
+            status TEXT,
+            error TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
         # Run schema migrations for any existing tables
         run_migrations(conn)
 
         # Seed founder email if empty
         cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES ('dubeyutkarsh461@gmail.com', 'Founder');")
-
-        # Seed initial sample bookings if table is empty
-        cur.execute("SELECT COUNT(*) FROM bookings;")
-        count = cur.fetchone()[0]
-        if count == 0:
-            initial_bookings = [
-                (
-                    "SS-98214", "photographer", "instant", "Instant Doorstep Photographer",
-                    "Instant Shoot (1 Hour)", "Utkarsh Dubey", "+91 95558 26615", "dubeyutkarsh461@gmail.com",
-                    "N-52, Delta-3, Greater Noida, Uttar Pradesh, 201308", "2026-10-29", "15:30",
-                    "₹1,499", "CONFIRMED", "Pro Aman Sharma assigned. Priority doorstep dispatch.",
-                    "Aman Sharma (★ 4.9)", json.dumps({"hours": "1", "dispatchType": "instant"})
-                ),
-                (
-                    "SS-84192", "photographer", "prewedding", "Pre-Wedding & Cinematic Storytelling",
-                    "Signature Wedding Story", "Rohan & Sneha", "+91 98712 34567", "rohan.sneha@gmail.com",
-                    "Lodhi Garden & Sunder Nursery, Delhi NCR", "2026-10-18", "11:30",
-                    "₹12,999", "COMPLETED", "120 RAW 4K Frames delivered to cloud album.",
-                    "Kunal Verma (Lead Cinema Director)", json.dumps({"drone": True, "deliverables": "RAW 4K"})
-                ),
-                (
-                    "SS-76210", "salon", "facial_spa", "Salon at Home — Glow Facial & Hair Spa",
-                    "Deep Glow Deluxe Ritual", "Priya Sharma", "+91 98101 22334", "priya.sharma@outlook.com",
-                    "Sector 50, Noida, UP", "2026-09-12", "14:15",
-                    "₹2,199", "COMPLETED", "Single-use sealed hygiene kit used. Clean-up done.",
-                    "Pooja Sharma (Senior Stylist)", json.dumps({"sealedKit": True, "sanitized": True})
-                ),
-                (
-                    "SS-61405", "travel", "himachal", "Himalayan Luxury Escape — Rishikesh & Mussoorie",
-                    "Handcrafted Boutique Getaway", "Amitabh Verma", "+91 99203 11452", "averma@corp.in",
-                    "Rishikesh Boutique Resort", "2026-11-15", "09:00",
-                    "₹18,500", "PENDING", "Private cab transfer and riverside cottage request.",
-                    "SweepSage Travel Concierge", json.dumps({"cabType": "Private SUV", "mealPlan": "CP"})
-                )
-            ]
-            cur.executemany("""
-            INSERT INTO bookings (
-                reference, service, event_id, event_name, package_name, customer_name,
-                customer_phone, customer_email, location, booking_date, booking_time,
-                price, status, notes, creator, details_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """, initial_bookings)
-            print("Seeded 4 initial reference bookings into SQLite database.")
 
         conn.commit()
         conn.close()
@@ -252,6 +238,196 @@ def init_db():
 
 # Initialize database schema and tables
 init_db()
+
+
+# -------------------------------------------------------------
+# EMAIL NOTIFICATION ENGINE (SMTP & AUDIT LOG)
+# -------------------------------------------------------------
+
+def send_booking_email_notification(booking: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Dispatches rich luxury HTML & Plain text email notifications to admin emails:
+    dubeyutkarsh461@gmail.com, sweepsage25@gmail.com
+    and to the customer (if customer_email provided).
+    Uses standard smtplib + email.mime.
+    """
+    ref = booking.get("reference", "SS-BOOKING")
+    service = str(booking.get("service", "Experience")).capitalize()
+    pkg = booking.get("package_name") or booking.get("event_name") or "Specialist Service"
+    cust_name = booking.get("customer_name", "Valued Client")
+    cust_phone = booking.get("customer_phone", "Not provided")
+    cust_email = str(booking.get("customer_email", "")).strip()
+    loc = booking.get("location", "To be confirmed")
+    price = booking.get("price", "Pay on Arrival")
+    date_val = booking.get("booking_date", "Today (Instant Dispatch)")
+    time_val = booking.get("booking_time", "Within 10-30 Mins")
+    status_val = booking.get("status", "CONFIRMED")
+    notes = booking.get("notes", "Doorstep specialist requested")
+
+    recipients = ["dubeyutkarsh461@gmail.com", "sweepsage25@gmail.com"]
+    if cust_email and cust_email not in recipients and "@" in cust_email:
+        recipients.append(cust_email)
+
+    subject = f"⚡ New SweepSage Booking Confirmed: #{ref} — {pkg} ({price})"
+
+    html_content = f"""<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {{ font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #08090d; margin: 0; padding: 24px; color: #ffffff; }}
+    .card {{ max-width: 540px; margin: 0 auto; background: #0f1118; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }}
+    .header {{ background: linear-gradient(135deg, #181924, #0f1118); padding: 28px 24px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); }}
+    .badge {{ display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(252,94,104,0.15); border: 1px solid rgba(252,94,104,0.3); color: #fc5e68; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }}
+    .title {{ font-size: 22px; font-weight: 800; margin: 0 0 6px; color: #ffffff; }}
+    .subtitle {{ font-size: 13px; color: #94a3b8; margin: 0; }}
+    .content {{ padding: 24px; }}
+    .info-box {{ background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px; margin-bottom: 20px; }}
+    .info-row {{ display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }}
+    .info-row:last-child {{ border-bottom: none; }}
+    .label {{ color: #64748b; text-transform: uppercase; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; }}
+    .value {{ color: #ffffff; font-weight: 600; text-align: right; }}
+    .highlight {{ color: #fc5e68; font-weight: 800; font-size: 15px; }}
+    .btn {{ display: block; text-align: center; background: linear-gradient(135deg, #fc5e68, #ff7478); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 14px 24px; border-radius: 12px; margin-top: 20px; box-shadow: 0 8px 24px rgba(252,94,104,0.35); }}
+    .footer {{ text-align: center; padding: 18px; font-size: 11px; color: #64748b; border-top: 1px solid rgba(255,255,255,0.05); }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <span class="badge">SWEEPSAGE LUXURY DISPATCH</span>
+      <h1 class="title">New Booking Confirmed!</h1>
+      <p class="subtitle">Reference: <strong style="color: #fc5e68;">#{ref}</strong></p>
+    </div>
+    <div class="content">
+      <div class="info-box">
+        <div class="info-row">
+          <span class="label">Package &amp; Service</span>
+          <span class="value">{pkg} ({service})</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Amount Due</span>
+          <span class="value highlight">{price}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Payment Mode</span>
+          <span class="value">Pay on Arrival (UPI / Cash)</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Customer Name</span>
+          <span class="value">{cust_name}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Phone Number</span>
+          <span class="value">{cust_phone}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Customer Email</span>
+          <span class="value">{cust_email or "Not specified"}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Destination Address</span>
+          <span class="value" style="max-width: 260px;">{loc}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Schedule</span>
+          <span class="value">{date_val} • {time_val}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Dispatch Status</span>
+          <span class="value" style="color: #22c55e;">● {status_val}</span>
+        </div>
+      </div>
+
+      <a href="https://sweepsage.com/dashboard.html" class="btn">Open Operations Dashboard ↗</a>
+    </div>
+    <div class="footer">
+      &copy; {datetime.utcnow().year} SweepSage Signature Concierge. Instant Doorstep Luxury Services.
+    </div>
+  </div>
+</body>
+</html>"""
+
+    plain_content = f"""==================================================
+SWEEPSAGE LUXURY CONCIERGE — NEW BOOKING ALERT
+==================================================
+Booking Reference: #{ref}
+Status: {status_val}
+
+PACKAGE & SERVICE:
+{pkg} ({service})
+Amount Due: {price} (Pay on Arrival / UPI)
+
+CUSTOMER DETAILS:
+Name: {cust_name}
+Phone: {cust_phone}
+Email: {cust_email or 'Not specified'}
+Address: {loc}
+Schedule: {date_val} • {time_val}
+
+Notes: {notes}
+==================================================
+View in Dashboard: https://sweepsage.com/dashboard.html
+=================================================="""
+
+    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip()
+
+    status_str = "LOGGED"
+    err_str = None
+
+    if smtp_user and smtp_pass:
+        try:
+            import smtplib
+            from email.mime.text import MIMEText
+            from email.mime.multipart import MIMEMultipart
+
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = f"SweepSage Concierge <{smtp_user}>"
+            msg["To"] = ", ".join(recipients)
+
+            msg.attach(MIMEText(plain_content, "plain", "utf-8"))
+            msg.attach(MIMEText(html_content, "html", "utf-8"))
+
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as server:
+                server.ehlo()
+                server.starttls()
+                server.login(smtp_user, smtp_pass)
+                server.sendmail(smtp_user, recipients, msg.as_string())
+
+            status_str = "SENT"
+            print(f"[Email Notification] Successfully sent booking notification for #{ref} to {recipients}")
+        except Exception as e:
+            status_str = "SMTP_FAILED"
+            err_str = str(e)
+            print(f"[Email Notification] Warning: SMTP delivery failed ({e}). Logged to database.")
+    else:
+        status_str = "QUEUED_LOCAL"
+        err_str = "SMTP_USER or SMTP_PASSWORD not set in environment. Saved in database log."
+        print(f"[Email Notification] Booking #{ref} notification logged for: {recipients}")
+
+    # Record in SQLite email_notifications table
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+        INSERT INTO email_notifications (reference, recipient, subject, status, error, created_at)
+        VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP);
+        """, (ref, ", ".join(recipients), subject, status_str, err_str))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"Notice logging email notification: {e}")
+
+    return {
+        "success": status_str in ("SENT", "QUEUED_LOCAL"),
+        "status": status_str,
+        "recipients": recipients,
+        "error": err_str
+    }
 
 
 # -------------------------------------------------------------
@@ -364,12 +540,21 @@ async def create_booking(request: Request):
         b_dict["details"] = json.loads(b_dict.get("details_json") or "{}")
         conn.close()
 
+        # Send Email Notification to dubeyutkarsh461@gmail.com, sweepsage25@gmail.com and customer
+        email_res = None
+        try:
+            email_res = send_booking_email_notification(b_dict)
+            b_dict["email_notification"] = email_res
+        except Exception as mail_err:
+            print(f"Notice during booking email notification: {mail_err}")
+
         return JSONResponse({
             "success": True,
             "reference": reference,
             "id": booking_id,
             "booking": b_dict,
-            "message": "Booking successfully saved in SweepSage database."
+            "email_status": email_res.get("status") if email_res else "SKIPPED",
+            "message": "Booking successfully saved in SweepSage database and email notification processed."
         }, status_code=status.HTTP_201_CREATED)
 
     except sqlite3.IntegrityError:
@@ -564,6 +749,42 @@ def delete_booking(reference: str):
         "reference": clean_ref,
         "message": "Booking deleted successfully"
     })
+
+
+@app.post("/api/bookings/clear-all")
+def clear_all_bookings():
+    """Wipe all bookings from SQLite database (Operations / Admin Reset)."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM bookings;")
+    conn.commit()
+    conn.close()
+    return JSONResponse({
+        "success": True,
+        "message": "All bookings have been successfully removed from SweepSage database."
+    })
+
+
+@app.get("/api/notifications")
+def get_email_notifications(limit: int = 50):
+    """Retrieve recent email notification audit logs from SQLite."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM email_notifications ORDER BY id DESC LIMIT ?;", (limit,))
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return JSONResponse({"success": True, "total": len(rows), "notifications": rows})
+
+
+@app.post("/api/send-email")
+async def trigger_email_notification_manual(request: Request):
+    """Manually trigger or test email notification for a booking."""
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+    result = send_booking_email_notification(data)
+    return JSONResponse({"success": True, "result": result})
 
 
 # -------------------------------------------------------------
