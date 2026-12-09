@@ -204,7 +204,7 @@ const BLOG_ARTICLES = [
     landmark: "Iconic Rumi Darwaza & Asfi Mosque at Bara Imambara, Lucknow",
     date: "November 2026",
     readTime: "5 min read",
-    image: "https://images.unsplash.com/photo-1605649487212-47bdab064df8?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Celebrating Lucknow's timeless tehzeeb and royal architecture with cinematic wedding films, Gomti riverfront couple shoots, and luxury doorstep salon.",
     highlights: [
       "Heritage couple shoots at Residency, Rumi Darwaza, Ambedkar Memorial Park & Gomti Riverfront",
@@ -564,7 +564,7 @@ const BLOG_ARTICLES = [
     landmark: "Fine Art Portrait Studio & Golden Hour Optics",
     date: "November 2026",
     readTime: "3 min read",
-    image: "https://images.unsplash.com/photo-1502759683299-24d970345f59?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Expert secrets: 5 golden rules for camera posing, pre-event skin prep checklist, golden hour light hacks, and smart packing tricks.",
     highlights: [
       "The '45-Degree Rule' for instant slimming and jawline definition in portraits",
@@ -643,7 +643,7 @@ const BLOG_ARTICLES = [
     landmark: "High-Speed Urban Transit & Equipment Mobility Fleet",
     date: "November 2026",
     readTime: "3 min read",
-    image: "https://images.unsplash.com/photo-1449965408869-ebd3be72c84b?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1506015391300-4802dc74de2e?auto=format&fit=crop&w=1200&q=80",
     excerpt: "Behind our rapid 10–30 minute arrival: safe dedicated transit for sensitive lenses, lighting gear, and sterile cosmetic vanity kits.",
     highlights: [
       "Custom shockproof camera gear cases and climate-controlled cosmetic vanity transport",
@@ -989,7 +989,7 @@ function renderBlogGrid() {
 
       card.innerHTML = `
         <div class="blog-card-img-wrap">
-          <img src="${art.image}" alt="${art.title}" class="blog-card-img" loading="lazy">
+          <img src="${art.image}" alt="${art.title}" class="blog-card-img" loading="lazy" onerror="this.onerror=null;this.src='package-couples-portrait.jpg';">
           <span class="blog-card-badge">${art.category}</span>
         </div>
         <div class="blog-card-body">
@@ -1052,8 +1052,10 @@ function renderArticleDetail(art) {
   document.getElementById('artTitle').textContent = art.title;
   document.getElementById('artDate').textContent = art.date;
   document.getElementById('artReadTime').textContent = art.readTime;
-  document.getElementById('artImage').src = art.image;
-  document.getElementById('artImage').alt = art.title;
+  const artImgEl = document.getElementById('artImage');
+  artImgEl.onerror = function () { this.onerror = null; this.src = 'package-couples-portrait.jpg'; };
+  artImgEl.src = art.image;
+  artImgEl.alt = art.title;
 
   // Highlights
   const highlightsEl = document.getElementById('artHighlights');

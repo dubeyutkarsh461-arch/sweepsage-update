@@ -275,6 +275,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       filter: grayscale(100%) contrast(105%);
       transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s ease;
     }
@@ -459,7 +460,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: filter 0.4s ease;
+      object-position: center 20%;
+      filter: grayscale(100%) contrast(105%);
+      transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s ease;
+    }
+
+    .article-hero-media:hover img {
+      filter: grayscale(0%) contrast(100%);
     }
 
     /* KEY TAKEAWAYS CALLOUT IN LIGHT LUXURY */
@@ -700,7 +707,7 @@
     <nav class="blog-breadcrumbs" aria-label="Breadcrumb">
       <a href="index.html">Home</a>
       <span class="sep">/</span>
-      <a href="blog.html" id="breadcrumbHub">Insights &amp; Guides</a>
+      <a href="blog.html" id="breadcrumbHub" onclick="event.preventDefault(); showBlogHub();">Insights &amp; Guides</a>
       <span class="sep" id="breadcrumbArticleSep" style="display:none;">/</span>
       <span class="curr" id="breadcrumbArticleTitle" style="display:none;">Article</span>
     </nav>
@@ -732,6 +739,7 @@
           <button class="blog-cat-pill" onclick="filterBlogCategory('Cities', this)">🏙️ City Coverage</button>
           <button class="blog-cat-pill" onclick="filterBlogCategory('Services', this)">⚡ Services &amp; Concierge</button>
           <button class="blog-cat-pill" onclick="filterBlogCategory('Company', this)">🏢 Company &amp; Careers</button>
+          <button class="blog-cat-pill" onclick="filterBlogCategory('Partners', this)">🤝 Partners</button>
           <button class="blog-cat-pill" onclick="filterBlogCategory('Culture', this)">✨ Culture &amp; Life</button>
           <button class="blog-cat-pill" onclick="filterBlogCategory('Legal', this)">📜 Legal &amp; Policies</button>
         </div>
@@ -919,15 +927,91 @@
         </div>
       </div>
 
-      <div class="footer-copyright-row">
+      <div class="footer-bottom-bar">
         <span>© 2026 SweepSage Technologies Pvt. Ltd. All rights reserved.</span>
-        <span>Made with luxury &amp; precision in India</span>
+        <span>HQ: N-52, Delta-3, Greater Noida, Uttar Pradesh 201310, India</span>
       </div>
 
     </div>
   </footer>
 
+  <!-- LOCATION MODAL -->
+  <div class="custom-modal-backdrop" id="locationModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="custom-modal-box">
+      <button type="button" class="modal-close-cross" onclick="closeLocationModal()"
+        aria-label="Close location picker">&times;</button>
+      <div class="modal-head-title">Enter your delivery location</div>
+      <p class="modal-head-desc">Choose your location to check available doorstep photographers, salon artists, and
+        travel curators.</p>
+
+      <div class="location-search-box">
+        <span>🔍</span>
+        <input type="text" id="locationSearchInput"
+          placeholder="Search city (Delhi, Noida, Ghaziabad, Lucknow, Gorakhpur)..." oninput="filterCities(this.value)"
+          onkeydown="if(event.key==='Enter')handleCitySearchSubmit(this.value)">
+      </div>
+
+      <div class="location-unavail-notice" id="locationUnavailNotice" style="display: none;">
+        <div class="unavail-icon">⚠️</div>
+        <div class="unavail-content">
+          <strong class="unavail-title">Currently Not Available Here!</strong>
+          <p class="unavail-desc" id="locationUnavailText">SweepSage is currently not available in this location. We are
+            operational only in <strong>Delhi NCR, Noida, Ghaziabad, Lucknow</strong>, and <strong>Gorakhpur</strong>.
+            We are launching in your area soon!</p>
+          <div class="unavail-quick-switch">
+            <span>Choose from available cities:</span>
+            <div class="unavail-pills">
+              <button type="button" onclick="selectCity('Delhi NCR')">Delhi NCR</button>
+              <button type="button" onclick="selectCity('Noida, UP')">Noida</button>
+              <button type="button" onclick="selectCity('Ghaziabad, UP')">Ghaziabad</button>
+              <button type="button" onclick="selectCity('Lucknow, UP')">Lucknow</button>
+              <button type="button" onclick="selectCity('Gorakhpur, UP')">Gorakhpur</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="location-gps-btn" onclick="useGpsLocation()">
+        <span>🎯</span>
+        <span>Use current location (GPS)</span>
+      </button>
+
+      <div class="popular-cities-label">
+        <span>AVAILABLE CITIES (5 LOCATIONS)</span>
+        <span class="live-status-dot">● LIVE NOW</span>
+      </div>
+      <div class="popular-cities-grid" id="availableCitiesGrid">
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Delhi NCR')">📍 Delhi NCR</button>
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Noida, UP')">📍 Noida</button>
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Ghaziabad, UP')">📍 Ghaziabad</button>
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Lucknow, UP')">📍 Lucknow</button>
+        <button type="button" class="city-pill-btn available" onclick="selectCity('Gorakhpur, UP')">📍 Gorakhpur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div class="search-modal" id="searchModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="search-modal-backdrop" id="searchModalBackdrop"></div>
+    <div class="search-modal-dialog">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearchInput"
+          placeholder="Search experiences (portrait, bridal makeup, Manali, Ladakh)..." autocomplete="off">
+        <button type="button" class="search-close-cross" id="closeSearchBtn" aria-label="Close search">&times;</button>
+      </div>
+      <div class="search-results-box" id="searchResultsBox">
+        <div class="search-empty-state">Start typing to search services across Photography, Salon &amp; Travel.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Opening your enquiry…</div>
+
   <!-- SCRIPT: COMPREHENSIVE SEO ARTICLE DATABASE & DYNAMIC ROUTER -->
+  <script src="api.js?v=3.2"></script>
+  <script src="supabase.config.js"></script>
+  <script src="SCRIPT.JS?v=3.2"></script>
   <script src="BLOG-DATA.JS"></script>
 </body>
 
