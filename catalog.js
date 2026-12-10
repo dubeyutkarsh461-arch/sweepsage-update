@@ -110,7 +110,7 @@
         name: "Instant Shoot (1 Hour)",
         price: "₹1,499/-",
         tag: "1 HOUR • POPULAR",
-        image: "pkg_instant_shoot.jpg",
+        image: "image/pkg_instant_shoot.jpg",
         description: "1 hour dedicated professional photography session for portraits, couples, birthdays or special moments at your doorstep.",
         features: [
           "1 Hour dedicated professional shoot",
@@ -126,7 +126,7 @@
         name: "Instant Shoot (4 Hours)",
         price: "₹3,599/-",
         tag: "4 HOURS • BEST VALUE",
-        image: "pkg_inst_4hr.jpg",
+        image: "image/pkg_inst_4hr.jpg",
         description: "4 hours continuous half-day coverage for parties, ceremonies, family gatherings and corporate events.",
         features: [
           "4 Hours continuous professional coverage",
@@ -142,7 +142,7 @@
         name: "Instant Shoot (10 Hours)",
         price: "₹9,999/-",
         tag: "10 HOURS • FULL DAY PRO",
-        image: "pkg_inst_10hr.jpg",
+        image: "image/pkg_inst_10hr.jpg",
         description: "10 hours comprehensive full-day coverage for full-scale events, day-long functions, weddings and productions.",
         features: [
           "10 Hours full-day comprehensive coverage",
@@ -160,7 +160,7 @@
         name: "Essential Wedding",
         price: "₹60,000/-",
         tag: "STARTER",
-        image: "pkg_wedding_celebration.jpg",
+        image: "image/pkg_wedding_celebration.jpg",
         description: "Budget-friendly wedding coverage for smaller functions.",
         features: [
           "Traditional Photos & Traditional Videos",
@@ -177,7 +177,7 @@
         name: "Signature Wedding",
         price: "₹85,000/-",
         tag: "MOST POPULAR",
-        image: "pkg_wedding_varmala.jpg",
+        image: "image/pkg_wedding_varmala.jpg",
         description: "Balanced wedding coverage for couples wanting complete candid storytelling.",
         features: [
           "Candid Photographer + Traditional Team",
@@ -193,7 +193,7 @@
         name: "Royal Cinema Production",
         price: "₹1,40,000/-",
         tag: "LUXURY",
-        image: "pkg_bridal_portrait.jpg",
+        image: "image/pkg_bridal_portrait.jpg",
         description: "Full multi-day luxury wedding production with cinematic 4K video.",
         features: [
           "2 Candid + 2 Traditional + 1 Drone Master",
@@ -211,7 +211,7 @@
         name: "Classic Pre-Wedding",
         price: "₹18,000/-",
         tag: "STARTER",
-        image: "pkg_couples_portraits.jpg",
+        image: "image/pkg_couples_portraits.jpg",
         description: "1-day local outdoor location shoot with stylized frames.",
         features: [
           "1 Pro Candid Photographer",
@@ -226,7 +226,7 @@
         name: "Cinematic Pre-Wedding Film",
         price: "₹35,000/-",
         tag: "POPULAR",
-        image: "pkg_prewed_sunset.jpg",
+        image: "image/pkg_prewed_sunset.jpg",
         description: "Photo + 4K Cinema video for your romantic love story.",
         features: [
           "1 Photographer + 1 Cinematographer",
@@ -243,7 +243,7 @@
         name: "Roka & Ring Ceremony",
         price: "₹15,000/-",
         tag: "STANDARD",
-        image: "pkg_engagement_ring.jpg",
+        image: "image/pkg_engagement_ring.jpg",
         description: "Complete ceremony photo coverage with family portraits.",
         features: [
           "1 Candid + 1 Traditional Photographer",
@@ -260,7 +260,7 @@
         name: "Birthday Party Special",
         price: "₹4,999/-",
         tag: "POPULAR",
-        image: "pkg_birthday_cake.jpg",
+        image: "image/pkg_birthday_cake.jpg",
         description: "2 hours coverage for birthday celebration and cake cutting.",
         features: [
           "1 Professional Event Photographer",
@@ -277,7 +277,7 @@
         name: "Corporate Headshots & Team",
         price: "₹9,999/-",
         tag: "BUSINESS",
-        image: "pkg_corporate_headshot.jpg",
+        image: "image/pkg_corporate_headshot.jpg",
         description: "High-impact headshots and office ambiance shoot.",
         features: [
           "Mobile studio flash setup at your office",
@@ -294,7 +294,7 @@
         name: "Product & E-Commerce",
         price: "₹7,499/-",
         tag: "COMMERCIAL",
-        image: "pkg_product_ecommerce.jpg",
+        image: "image/pkg_product_ecommerce.jpg",
         description: "Clean white background & lifestyle product photography.",
         features: [
           "Up to 15 product items",
@@ -311,7 +311,7 @@
         name: "Personal Branding Portrait",
         price: "₹2,499/-",
         tag: "INDIVIDUAL",
-        image: "pkg_maternity_portrait.jpg",
+        image: "image/pkg_maternity_portrait.jpg",
         description: "1-hour portrait session for LinkedIn, portfolios, or maternity.",
         features: [
           "1-hour doorstep session",
@@ -341,7 +341,7 @@
       price: "₹18,999/- per person",
       numericPrice: 18999,
       imageClass: "d1",
-      image: "travel_kashmir_shikara.jpg",
+      image: "image/travel_kashmir_shikara.jpg",
       overview: "Mountains, lakes, slow days, and shikara rides on Dal Lake with snowfall in Gulmarg.",
       itinerary: [
         { day: 1, title: "Arrival in Srinagar & Dal Lake Sunset", desc: "Airport pickup, check-in to luxury houseboat, evening Shikara ride with authentic Kashmiri kahwa." },

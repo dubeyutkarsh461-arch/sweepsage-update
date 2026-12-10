@@ -2351,7 +2351,7 @@ button {
 }
 
 .travel-card {
-  background-image: linear-gradient(0deg, rgba(0, 0, 0, .75), transparent 65%), url("travel_hero_retreat.jpg");
+  background-image: linear-gradient(0deg, rgba(0, 0, 0, .75), transparent 65%), url("image/travel_hero_retreat.jpg");
 }
 
 .floating-label {
@@ -2725,7 +2725,7 @@ button {
 }
 
 .d1 {
-  background-image: url("travel_kashmir_shikara.jpg");
+  background-image: url("image/travel_kashmir_shikara.jpg");
 }
 
 .d2 {
@@ -9458,7 +9458,7 @@ body:not(.dark-theme) .settings-modal-footer {
   color: #ffffff;
 }
 
-/* Original hero artwork (first.PNG) blurred in the logo theme color */
+/* Original hero artwork (image/first.PNG) blurred in the logo theme color */
 .swiggy-hero-bg-wrap {
   position: absolute;
   inset: 0;

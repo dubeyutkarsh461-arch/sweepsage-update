@@ -11,9 +11,9 @@
   <title>My Account &amp; Orders | SweepSage</title>
 
   <!-- Favicons -->
-  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/x-icon" href="/image/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/image/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
   <header class="navbar" id="navbar">
     <div class="nav-left">
       <a class="brand" href="index.html">
-        <img src="logo.png" alt="SweepSage">
+        <img src="image/logo.png" alt="SweepSage">
         <span>sweepsage</span>
       </a>
       <span class="my-account-heading-tag">MY ACCOUNT</span>
@@ -291,7 +291,7 @@
 
               <!-- Order Main Row (Image + Details + Status) -->
               <div class="order-main-row">
-                <img class="order-service-thumb" src="loader-camera-logo.png" alt="Photography">
+                <img class="order-service-thumb" src="image/loader-camera-logo.png" alt="Photography">
                 <div class="order-service-meta">
                   <h3 class="order-service-title">Instant Doorstep Photographer</h3>
                   <div class="order-service-location">N-52, Delta-3, Greater Noida, Uttar Pradesh, 201308</div>
@@ -336,7 +336,7 @@
             <!-- 2. PAST COMPLETED ORDER (Pre-Wedding Shoot) -->
             <article class="order-card order-item-completed" data-status="completed" id="order-card-SS-84192">
               <div class="order-main-row">
-                <img class="order-service-thumb" src="loader-camera-logo.png" alt="Photography">
+                <img class="order-service-thumb" src="image/loader-camera-logo.png" alt="Photography">
                 <div class="order-service-meta">
                   <h3 class="order-service-title">Pre-Wedding &amp; Cinematic Storytelling</h3>
                   <div class="order-service-location">Lodhi Garden &amp; Sunder Nursery, Delhi NCR</div>
@@ -381,7 +381,7 @@
             <!-- 3. PAST COMPLETED ORDER (Salon at Home) -->
             <article class="order-card order-item-completed" data-status="completed" id="order-card-SS-76210">
               <div class="order-main-row">
-                <img class="order-service-thumb" src="loader-salon-logo.png" alt="Salon at Home">
+                <img class="order-service-thumb" src="image/loader-salon-logo.png" alt="Salon at Home">
                 <div class="order-service-meta">
                   <h3 class="order-service-title">Salon at Home — Glow Facial &amp; Hair Spa</h3>
                   <div class="order-service-location">N-52, Delta-3, Greater Noida, Uttar Pradesh, 201308</div>
@@ -472,7 +472,7 @@
           <div class="orders-list">
             <div class="order-card">
               <div class="order-main-row" style="border: none; padding-bottom: 0;">
-                <img class="order-service-thumb" src="loader-camera-logo.png" alt="Photography">
+                <img class="order-service-thumb" src="image/loader-camera-logo.png" alt="Photography">
                 <div class="order-service-meta">
                   <h3 class="order-service-title">Aman Sharma — Master Portrait Creator</h3>
                   <div class="order-service-location">Greater Noida &amp; South Delhi • 4.9 ★ (140+ shoots)</div>
@@ -488,7 +488,7 @@
 
             <div class="order-card">
               <div class="order-main-row" style="border: none; padding-bottom: 0;">
-                <img class="order-service-thumb" src="loader-airplane-logo.png" alt="Travel">
+                <img class="order-service-thumb" src="image/loader-airplane-logo.png" alt="Travel">
                 <div class="order-service-meta">
                   <h3 class="order-service-title">Curated Weekend Getaways — Rishikesh &amp; Mussoorie</h3>
                   <div class="order-service-location">Boutique Stays • Private Transfers • Local Experiences</div>
@@ -1108,7 +1108,7 @@
           const existingCard = document.getElementById(`order-card-${ref}`);
           if (!existingCard) {
             const isAct = b.status === "CONFIRMED" || b.status === "ON_WAY" || b.status === "IN_PROGRESS" || b.status === "PENDING";
-            const serviceIcon = b.service === "salon" ? "loader-salon-logo.png" : b.service === "travel" ? "loader-airplane-logo.png" : "loader-camera-logo.png";
+            const serviceIcon = b.service === "salon" ? "image/loader-salon-logo.png" : b.service === "travel" ? "image/loader-airplane-logo.png" : "image/loader-camera-logo.png";
             const serviceTitle = b.event_name || (b.service === "photographer" ? "Doorstep Photographer" : b.service === "salon" ? "Salon at Home" : "Travel Retreat");
 
             const card = document.createElement("article");

@@ -267,7 +267,7 @@ const packages = {
                 name: "Instant Shoot (1 Hour)",
                 price: "₹1,499/-",
                 tag: "1 HOUR • POPULAR",
-                image: "pkg_instant_shoot.jpg",
+                image: "image/pkg_instant_shoot.jpg",
                 description: "1 hour dedicated professional photography session for portraits, couples, birthdays or special moments at your doorstep.",
                 features: [
                     "1 Hour dedicated professional shoot",
@@ -282,7 +282,7 @@ const packages = {
                 name: "Instant Shoot (4 Hours)",
                 price: "₹3,599/-",
                 tag: "4 HOURS • BEST VALUE",
-                image: "pkg_inst_4hr.jpg",
+                image: "image/pkg_inst_4hr.jpg",
                 description: "4 hours continuous half-day coverage for parties, ceremonies, family gatherings and corporate events.",
                 features: [
                     "4 Hours continuous professional coverage",
@@ -297,7 +297,7 @@ const packages = {
                 name: "Instant Shoot (10 Hours)",
                 price: "₹9,999/-",
                 tag: "10 HOURS • FULL DAY PRO",
-                image: "pkg_inst_10hr.jpg",
+                image: "image/pkg_inst_10hr.jpg",
                 description: "10 hours comprehensive full-day coverage for full-scale events, day-long functions, weddings and productions.",
                 features: [
                     "10 Hours full-day comprehensive coverage",
@@ -317,7 +317,7 @@ const packages = {
                 name: "Essential Wedding",
                 price: "₹60,000/-",
                 tag: "STARTER",
-                image: "pkg_wedding_celebration.jpg",
+                image: "image/pkg_wedding_celebration.jpg",
                 description: "Budget-friendly wedding coverage for smaller functions.",
                 features: [
                     "Traditional Photos",
@@ -335,7 +335,7 @@ const packages = {
                 name: "Signature Wedding",
                 price: "₹85,000/-",
                 tag: "POPULAR",
-                image: "pkg_wedding_varmala.jpg",
+                image: "image/pkg_wedding_varmala.jpg",
                 description: "Balanced wedding coverage for couples wanting more complete storytelling.",
                 features: [
                     "Traditional Photos",
@@ -353,7 +353,7 @@ const packages = {
                 name: "Premium Wedding",
                 price: "₹1,40,000/-",
                 tag: "PREMIUM",
-                image: "pkg_bridal_portrait.jpg",
+                image: "image/pkg_bridal_portrait.jpg",
                 description: "More complete photo + video coverage.",
                 features: [
                     "Traditional Photos",
@@ -373,7 +373,7 @@ const packages = {
                 name: "Luxury Custom",
                 price: "Custom Quote",
                 tag: "BESPOKE",
-                image: "pkg_wedding_night.jpg",
+                image: "image/pkg_wedding_night.jpg",
                 description: "For multi-day weddings and larger production requirements.",
                 features: [
                     "Multiple photographers",
@@ -396,7 +396,7 @@ const packages = {
                 name: "Essential",
                 price: "₹140,999/-",
                 tag: "STARTER",
-                image: "pkg_prewed_sunset.jpg",
+                image: "image/pkg_prewed_sunset.jpg",
                 description: " Cinematic pre-wedding experience.",
                 features: [
                     "Traditional Photos Traditional Videos",
@@ -420,7 +420,7 @@ const packages = {
                 name: "Basic",
                 price: "₹25,000/-",
                 tag: "STARTER",
-                image: "pkg_engagement_ring.jpg",
+                image: "image/pkg_engagement_ring.jpg",
                 description: "Clean coverage for engagement or roka.",
                 features: [
                     "Candid photos + videos",
@@ -434,7 +434,7 @@ const packages = {
                 name: "Signature",
                 price: "₹35,000/-",
                 tag: "POPULAR",
-                image: "package-wedding-rings.jpg",
+                image: "image/package-wedding-rings.jpg",
                 description: "Photo + cinematic storytelling.",
                 features: [
                     "Candid photos + videos",
@@ -450,7 +450,7 @@ const packages = {
                 name: "Premium",
                 price: "₹45,000/-",
                 tag: "PREMIUM",
-                image: "thumb_wedding_ring_exchange.jpg",
+                image: "image/thumb_wedding_ring_exchange.jpg",
                 description: "Complete engagement coverage.",
                 features: [
                     "Candid + traditional",
@@ -471,7 +471,7 @@ const packages = {
                 name: "Quick Celebration",
                 price: "₹4,999/-",
                 tag: "BUDGET",
-                image: "pkg_birthday_cake.jpg",
+                image: "image/pkg_birthday_cake.jpg",
                 description: "Short birthday coverage.",
                 features: [
                     "2 hours shoot",
@@ -485,7 +485,7 @@ const packages = {
                 name: "Birthday Signature",
                 price: "₹7,999/-",
                 tag: "POPULAR",
-                image: "pkg_birthday_parties.jpg",
+                image: "image/pkg_birthday_parties.jpg",
                 description: "Complete birthday photography.",
                 features: [
                     "3 hours coverage",
@@ -501,7 +501,7 @@ const packages = {
                 name: "Birthday Premium",
                 price: "₹12,999/-",
                 tag: "PREMIUM",
-                image: "package-birthday-event.jpg",
+                image: "image/package-birthday-event.jpg",
                 description: "Photo + video birthday coverage.",
                 features: [
                     "4–5 hours",
@@ -572,7 +572,7 @@ const packages = {
                 name: "Half Day",
                 price: "₹12,000/-",
                 tag: "STARTER",
-                image: "pkg_corporate_headshot.jpg",
+                image: "image/pkg_corporate_headshot.jpg",
                 description: "Professional corporate event coverage.",
                 features: [
                     "Up to 4 hours",
@@ -621,7 +621,7 @@ const packages = {
                 name: "Starter Product",
                 price: "₹7,500/-",
                 tag: "STARTER",
-                image: "pkg_product_ecommerce.jpg",
+                image: "image/pkg_product_ecommerce.jpg",
                 description: "Simple product photography.",
                 features: [
                     "Up to 10 products",
@@ -635,7 +635,7 @@ const packages = {
                 name: "Brand Content",
                 price: "₹15,000/-",
                 tag: "POPULAR",
-                image: "pkg_food_catalogue.jpg",
+                image: "image/pkg_food_catalogue.jpg",
                 description: "Product + lifestyle content.",
                 features: [
                     "Up to 20 products",
@@ -650,7 +650,7 @@ const packages = {
                 name: "Campaign",
                 price: "₹30,000/-",
                 tag: "PREMIUM",
-                image: "package-commercial-food.jpg",
+                image: "image/package-commercial-food.jpg",
                 description: "Complete commercial content production.",
                 features: [
                     "Creative direction",
@@ -671,7 +671,7 @@ const packages = {
                 name: "Personal & Couple Portrait",
                 price: "₹2,499/-",
                 tag: "POPULAR",
-                image: "pkg_couples_portraits.jpg",
+                image: "image/pkg_couples_portraits.jpg",
                 description: "1-hour session for portraits, maternity, couples or personal branding.",
                 features: [
                     "1 Hour doorstep session",
@@ -686,7 +686,7 @@ const packages = {
                 name: "Signature Story & Maternity",
                 price: "₹4,999/-",
                 tag: "PREMIUM",
-                image: "pkg_maternity_portrait.jpg",
+                image: "image/pkg_maternity_portrait.jpg",
                 description: "Comprehensive 2-hour lifestyle and maternity creative shoot.",
                 features: [
                     "2 Hours dedicated shoot",
@@ -738,7 +738,7 @@ const packages = {
                 name: "Basic Bridal",
                 price: "₹7,999/-",
                 tag: "STARTER",
-                image: "package-bridal-heritage.jpg",
+                image: "image/package-bridal-heritage.jpg",
                 description: "Affordable complete bridal look.",
                 features: [
                     "Bridal makeup",
@@ -753,7 +753,7 @@ const packages = {
                 name: "HD Bridal",
                 price: "₹12,999/-",
                 tag: "POPULAR",
-                image: "thumb_lucknow_bridal_sunset.jpg",
+                image: "image/thumb_lucknow_bridal_sunset.jpg",
                 description: "Camera-ready HD bridal experience.",
                 features: [
                     "HD makeup",
@@ -1207,7 +1207,7 @@ const packages = {
                 name: "Classic Honeymoon",
                 price: "Custom Quote",
                 tag: "CURATED",
-                image: "travel_hero_retreat.jpg",
+                image: "image/travel_hero_retreat.jpg",
                 description: "Romantic domestic honeymoon tailored to your style.",
                 features: [
                     "Destination planning",
@@ -1258,7 +1258,7 @@ const packages = {
                 name: "Classic Family",
                 price: "Custom Quote",
                 tag: "CURATED",
-                image: "travel_kashmir_shikara.jpg",
+                image: "image/travel_kashmir_shikara.jpg",
                 description: "Curated family holiday.",
                 features: [
                     "Destination planning",
@@ -2057,7 +2057,7 @@ function renderPackages() {
                             tag: cp.tag || "EXCLUSIVE CMS",
                             name: cp.name,
                             price: cp.price,
-                            image: cp.image || "pkg_instant_shoot.jpg",
+                            image: cp.image || "image/pkg_instant_shoot.jpg",
                             description: cp.description || "Curated photography package configured via dashboard.",
                             features: (Array.isArray(cp.features) && cp.features.length) ? cp.features : ["1 Verified Professional Photographer", "Digital delivery within 24 hours", "Color-graded high-resolution photos"]
                         });
@@ -2075,16 +2075,16 @@ function renderPackages() {
         travel ? "block" : "none";
 
     const serviceFallbackImages = {
-        photographer: "pkg_instant_shoot.jpg",
-        instant: "pkg_instant_shoot.jpg",
-        wedding: "pkg_wedding_celebration.jpg",
-        prewedding: "pkg_prewed_sunset.jpg",
-        engagement: "pkg_engagement_ring.jpg",
-        birthday: "pkg_birthday_cake.jpg",
-        party: "pkg_birthday_parties.jpg",
-        corporate: "pkg_corporate_headshot.jpg",
-        commercial: "pkg_product_ecommerce.jpg",
-        portrait: "pkg_maternity_portrait.jpg",
+        photographer: "image/pkg_instant_shoot.jpg",
+        instant: "image/pkg_instant_shoot.jpg",
+        wedding: "image/pkg_wedding_celebration.jpg",
+        prewedding: "image/pkg_prewed_sunset.jpg",
+        engagement: "image/pkg_engagement_ring.jpg",
+        birthday: "image/pkg_birthday_cake.jpg",
+        party: "image/pkg_birthday_parties.jpg",
+        corporate: "image/pkg_corporate_headshot.jpg",
+        commercial: "image/pkg_product_ecommerce.jpg",
+        portrait: "image/pkg_maternity_portrait.jpg",
         salon: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=600&q=80",
         travel: "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=600&q=80"
     };

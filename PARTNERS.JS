@@ -1996,7 +1996,7 @@ SweepSage Admin System`;
         
         <div class="share-modal-header">
           <div class="share-modal-avatar">
-            <img id="shareModalImg" src="logo.png" alt="Partner Avatar">
+            <img id="shareModalImg" src="image/logo.png" alt="Partner Avatar">
           </div>
           <div class="share-modal-title">
             <span class="share-eyebrow" id="shareModalRole">Partner Profile</span>
@@ -2115,7 +2115,7 @@ SweepSage Admin System`;
     const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=10&data=${encodeURIComponent(absoluteUrl)}`;
 
     const avatar = modal.querySelector('#shareModalImg');
-    if (avatar) avatar.src = info.img || 'logo.png';
+    if (avatar) avatar.src = info.img || 'image/logo.png';
     const nameNode = modal.querySelector('#shareModalName');
     if (nameNode) nameNode.textContent = info.name || 'Partner Profile';
     const roleNode = modal.querySelector('#shareModalRole');

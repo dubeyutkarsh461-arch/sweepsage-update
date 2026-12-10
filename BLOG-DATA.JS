@@ -290,7 +290,7 @@ const BLOG_ARTICLES = [
     landmark: "SweepSage Headquarters & Founder Studio",
     date: "November 2026",
     readTime: "4 min read",
-    image: "founder.jpg",
+    image: "image/founder.jpg",
     excerpt: "We capture moments. We create experiences. Read how founder Utkarsh Dubey built India's premier verified on-demand concierge.",
     highlights: [
       "Founded by Utkarsh Dubey with a mission to bring dignity and standard excellence to services",
@@ -419,7 +419,7 @@ const BLOG_ARTICLES = [
     landmark: "SweepSage Creative Team & Leadership",
     date: "November 2026",
     readTime: "3 min read",
-    image: "founder.png",
+    image: "image/founder.png",
     excerpt: "Meet the passionate team uniting cutting-edge logistics with artistic mastery to create India's premier concierge experience.",
     highlights: [
       "Led by founder Utkarsh Dubey with a focus on product craftsmanship and operational excellence",
@@ -529,7 +529,7 @@ const BLOG_ARTICLES = [
     landmark: "Dal Lake Shikara & Himalayan Pir Panjal Peaks, Kashmir",
     date: "November 2026",
     readTime: "5 min read",
-    image: "travel_kashmir_shikara.jpg",
+    image: "image/travel_kashmir_shikara.jpg",
     excerpt: "Personalized itineraries, handpicked boutique stays, private local guides, and zero cookie-cutter tours across India's most breathtaking landscapes.",
     highlights: [
       "Handcrafted itineraries to Kashmir, Maldives, Paris, Singapore, Himachal & Kerala",
@@ -989,7 +989,7 @@ function renderBlogGrid() {
 
       card.innerHTML = `
         <div class="blog-card-img-wrap">
-          <img src="${art.image}" alt="${art.title}" class="blog-card-img" loading="lazy" onerror="this.onerror=null;this.src='package-couples-portrait.jpg';">
+          <img src="${art.image}" alt="${art.title}" class="blog-card-img" loading="lazy" onerror="this.onerror=null;this.src='image/package-couples-portrait.jpg';">
           <span class="blog-card-badge">${art.category}</span>
         </div>
         <div class="blog-card-body">
@@ -1053,7 +1053,7 @@ function renderArticleDetail(art) {
   document.getElementById('artDate').textContent = art.date;
   document.getElementById('artReadTime').textContent = art.readTime;
   const artImgEl = document.getElementById('artImage');
-  artImgEl.onerror = function () { this.onerror = null; this.src = 'package-couples-portrait.jpg'; };
+  artImgEl.onerror = function () { this.onerror = null; this.src = 'image/package-couples-portrait.jpg'; };
   artImgEl.src = art.image;
   artImgEl.alt = art.title;
 
