@@ -803,37 +803,37 @@ const BLOG_ARTICLES = [
     date: "November 2026",
     readTime: "4 min read",
     image: "https://images.unsplash.com/photo-1450133064473-71024230f91b?auto=format&fit=crop&w=1200&q=80",
-    excerpt: "Clear, customer-first terms governing our bookings, 24-hour digital delivery, payment after service completion, and satisfaction guarantee.",
+    excerpt: "Clear, customer-first terms governing our 30% advance booking deposit, 70% balance payment, 24-hour digital delivery, and satisfaction guarantee.",
     highlights: [
-      "No advance deposit required for standard hourly instant bookings",
-      "All-inclusive pricing with zero hidden travel charges or surprise fees",
-      "Digital gallery delivery within 24 hours for instant and party shoots",
-      "Fair cancellation policy with zero penalties up to 4 hours prior"
+      "30% advance booking deposit required to lock specialist dates, crew & travel itineraries",
+      "Remaining 70% balance payable on arrival, service completion, or pre-departure",
+      "Digital gallery delivery within 24 hours for instant and birthday shoots",
+      "Free rescheduling up to 48 hours prior (4 hours for instant slots)"
     ],
     content: `
       <h2>Transparent Principles That Protect You</h2>
       <p>Welcome to SweepSage. These Terms and Conditions govern your access to and use of our website, concierge services, and mobile applications. By confirming a booking, you agree to these fair and transparent terms.</p>
 
-      <h2>1. Booking & Instant Confirmation</h2>
-      <p>When you submit a reservation, our automated system pairs your order with an accredited creator. Confirmation passes are generated immediately with verified specialist credentials and estimated arrival times.</p>
+      <h2>1. 30% Advance Deposit &amp; Booking Confirmation</h2>
+      <p>To lock verified photographers, cinema crews, bridal salon artists, or travel itineraries exclusively for your date, SweepSage collects a <strong>30% advance deposit</strong> upon confirmation. Confirmation passes are generated immediately with specialist credentials and estimated arrival details.</p>
 
-      <h2>2. Deliverables & Turnaround Times</h2>
-      <p>For Instant Shoots (1 Hour, 4 Hours, 10 Hours) and birthday events, all color-graded digital photographs are delivered via a high-resolution cloud gallery link within <strong>24 hours</strong> of shoot completion. Wedding albums and cinematic highlight films follow structured preview timelines agreed upon at booking.</p>
+      <h2>2. Deliverables &amp; Turnaround Times</h2>
+      <p>For Instant Shoots (1 Hour, 4 Hours, 10 Hours) and birthday events, all color-graded digital photographs are delivered via a high-resolution cloud gallery link within <strong>24 hours</strong> of shoot completion. Wedding albums and cinematic highlight films follow structured preview timelines (25–45 days).</p>
 
-      <h2>3. Payment & Satisfaction</h2>
-      <p>Payment may be made post-service completion via UPI, Card, Net Banking, or Cash. If you are not satisfied with any aspect of the service, our quality desk provides complimentary touch-ups or re-shoots.</p>
+      <h2>3. Remaining 70% Balance &amp; Satisfaction</h2>
+      <p>The remaining <strong>70% balance</strong> is settled via UPI, Card, Net Banking, or Cash upon arrival / service completion (or prior to final album delivery / trip departure). Read the full legal agreement on our dedicated Terms &amp; Conditions page.</p>
     `,
     faqs: [
       {
-        q: "Do I have to pay upfront?",
-        a: "No. SweepSage operates on an honest 'Pay on Arrival / Post-Service' trust model for standard bookings."
+        q: "How does the 30% advance payment work?",
+        a: "30% advance locks your specialist, date, and gear exclusively. The remaining 70% is paid upon arrival, post-service completion, or prior to final delivery/departure as applicable."
       }
     ],
     cta: {
-      heading: "Have Questions on Our Terms?",
-      text: "Our concierge team is available 24/7 to clarify any questions.",
-      btnText: "Talk to Support",
-      btnLink: "blog.html?article=support"
+      heading: "Read Full Terms & Conditions",
+      text: "View the complete legal agreement including refund slabs, salon hygiene, and travel terms.",
+      btnText: "Open Full Terms Page",
+      btnLink: "terms.html"
     }
   },
 

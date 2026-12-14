@@ -39,4 +39,12 @@
     <changefreq>always</changefreq>
     <priority>0.85</priority>
   </url>
+
+  <!-- Terms & Conditions -->
+  <url>
+    <loc>https://sweepsage.com/terms.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.60</priority>
+  </url>
 </urlset>
