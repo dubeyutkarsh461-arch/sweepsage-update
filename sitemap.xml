@@ -1,50 +1,109 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <!-- Homepage -->
+
+  <!-- 1. Homepage (Priority 1.00) -->
   <url>
     <loc>https://sweepsage.com/</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>daily</changefreq>
-    <priority>1.0</priority>
+    <priority>1.00</priority>
   </url>
 
-  <!-- Photography on Demand Hub -->
+  <!-- 2. Core Service Hubs (Priority 0.90) -->
   <url>
     <loc>https://sweepsage.com/photography.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
 
-  <!-- Salon at Home -->
   <url>
     <loc>https://sweepsage.com/salon.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
 
-  <!-- Curated Travel -->
   <url>
     <loc>https://sweepsage.com/travel.html</loc>
-    <lastmod>2026-10-23</lastmod>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
+    <priority>0.90</priority>
   </url>
-  <!-- My Account & Order Tracking -->
+
+  <!-- 3. Direct Booking Flows (Priority 0.85) -->
   <url>
-    <loc>https://sweepsage.com/my-account.html</loc>
-    <lastmod>2026-10-29</lastmod>
-    <changefreq>always</changefreq>
+    <loc>https://sweepsage.com/PHOTOGRAPHER-BOOKING.HTML</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
-  <!-- Terms & Conditions -->
+  <url>
+    <loc>https://sweepsage.com/SALON-BOOKING.HTML</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://sweepsage.com/TRAVEL-BOOKING.HTML</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- 4. Insights, About & Customer Account (Priority 0.80) -->
+  <url>
+    <loc>https://sweepsage.com/blog.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+  </url>
+
+  <url>
+    <loc>https://sweepsage.com/about.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+  </url>
+
+  <url>
+    <loc>https://sweepsage.com/my-account.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>always</changefreq>
+    <priority>0.80</priority>
+  </url>
+
+  <!-- 5. Partner Ecosystem (Priority 0.70 - 0.75) -->
+  <url>
+    <loc>https://sweepsage.com/partners.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sweepsage.com/partner-register.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sweepsage.com/partner-login.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+
+  <!-- 6. Legal & Policies (Priority 0.60) -->
   <url>
     <loc>https://sweepsage.com/terms.html</loc>
     <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.60</priority>
   </url>
+
 </urlset>
