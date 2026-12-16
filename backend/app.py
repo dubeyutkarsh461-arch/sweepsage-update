@@ -4,7 +4,7 @@ FastAPI REST API with SQLite persistent storage.
 Compatible with Vercel Serverless, Local Python, and production deployments.
 """
 from fastapi import FastAPI, HTTPException, Request, Depends, status
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 import sqlite3
@@ -121,6 +121,16 @@ def run_migrations(conn):
                     print(f"Migration: Added column '{col_name}' to email_notifications table.")
                 except Exception as e:
                     print(f"Notice during migration of email_notifications.{col_name}: {e}")
+    except Exception:
+        pass
+
+    # Check admin_users table columns
+    try:
+        cur.execute("PRAGMA table_info(admin_users);")
+        existing_admin_cols = {row["name"] for row in cur.fetchall()}
+        for col_name, col_type in {"approval_token": "TEXT", "approved_by": "TEXT"}.items():
+            if col_name not in existing_admin_cols:
+                cur.execute(f"ALTER TABLE admin_users ADD COLUMN {col_name} {col_type};")
     except Exception:
         pass
 
@@ -261,6 +271,8 @@ def init_db():
             password_hash TEXT NOT NULL,
             salt TEXT NOT NULL,
             active INTEGER DEFAULT 1,
+            approval_token TEXT,
+            approved_by TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         """)
@@ -1862,9 +1874,113 @@ def delete_payout(payout_id: int, request: Request):
 # ADMIN AUTHENTICATION, SESSIONS & REAL-TIME STATS
 # -------------------------------------------------------------
 
+def send_admin_approval_email(name: str, email: str, role: str, approval_token: str, base_url: str) -> Dict[str, Any]:
+    """Send an admin access approval email to sweepsage27@gmail.com with Approve/Reject links."""
+    recipient = "sweepsage27@gmail.com"
+    approve_url = f"{base_url.rstrip('/')}/api/admin/approve?token={approval_token}"
+    reject_url = f"{base_url.rstrip('/')}/api/admin/reject?token={approval_token}"
+    subject = f"SweepSage Admin Access Request: {name} ({email})"
+
+    html_content = f"""
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+      <div style="background:#0f172a;padding:24px 28px;color:#ffffff;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;color:#fc5e68;text-transform:uppercase;">SWEEPSAGE ADMIN SECURITY</div>
+        <h2 style="margin:6px 0 0;font-size:20px;">New Admin Login ID Request</h2>
+      </div>
+      <div style="padding:26px 28px;color:#334155;font-size:14px;line-height:1.6;">
+        <p style="margin-top:0;">A user has requested an Admin ID for the SweepSage Dashboard. They <strong>cannot log in</strong> until you accept this request.</p>
+        <table style="width:100%;border-collapse:collapse;background:#f8fafc;border-radius:10px;margin:16px 0;">
+          <tr><td style="padding:10px 14px;font-weight:700;color:#64748b;width:130px;">Name</td><td style="padding:10px 14px;font-weight:700;color:#0f172a;">{name}</td></tr>
+          <tr><td style="padding:10px 14px;font-weight:700;color:#64748b;">Email ID</td><td style="padding:10px 14px;color:#0f172a;">{email}</td></tr>
+          <tr><td style="padding:10px 14px;font-weight:700;color:#64748b;">Requested Role</td><td style="padding:10px 14px;color:#0f172a;">{role}</td></tr>
+        </table>
+        <div style="margin:24px 0;text-align:center;">
+          <a href="{approve_url}" style="display:inline-block;background:#10b981;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 26px;border-radius:9999px;margin-right:10px;">✅ Accept &amp; Approve Login</a>
+          <a href="{reject_url}" style="display:inline-block;background:#ef4444;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:9999px;">❌ Reject</a>
+        </div>
+        <p style="font-size:12px;color:#94a3b8;margin-bottom:0;">If buttons don't work, open this link to approve: {approve_url}</p>
+      </div>
+    </div>
+    """
+    plain_content = f"New Admin Request: {name} ({email}) - Role: {role}\nApprove: {approve_url}\nReject: {reject_url}"
+
+    status_str = "PENDING"
+    provider_str = "AUDIT_LOG"
+    err_str = None
+
+    resend_api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    if resend_api_key:
+        provider_str = "RESEND"
+        try:
+            import urllib.request
+            req_data = json.dumps({
+                "from": os.environ.get("EMAIL_FROM", "SweepSage Concierge <onboarding@resend.dev>"),
+                "to": [recipient],
+                "subject": subject,
+                "html": html_content,
+                "text": plain_content
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                "https://api.resend.com/emails",
+                data=req_data,
+                headers={"Authorization": f"Bearer {resend_api_key}", "Content-Type": "application/json"}
+            )
+            urllib.request.urlopen(req, timeout=12)
+            status_str = "SENT"
+        except Exception as e:
+            status_str = "FAILED"
+            err_str = str(e)
+
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip()
+    if status_str != "SENT" and smtp_user and smtp_pass:
+        provider_str = "SMTP"
+        smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+        try:
+            import smtplib
+            from email.mime.text import MIMEText
+            from email.mime.multipart import MIMEMultipart
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = f"SweepSage Security <{smtp_user}>"
+            msg["To"] = recipient
+            msg.attach(MIMEText(plain_content, "plain", "utf-8"))
+            msg.attach(MIMEText(html_content, "html", "utf-8"))
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=12) as server:
+                server.ehlo()
+                server.starttls()
+                server.login(smtp_user, smtp_pass)
+                server.sendmail(smtp_user, [recipient], msg.as_string())
+            status_str = "SENT"
+            err_str = None
+        except Exception as e:
+            status_str = "FAILED"
+            err_str = str(e)
+
+    if status_str not in ("SENT", "FAILED"):
+        status_str = "LOGGED_PENDING_CREDENTIALS"
+        err_str = "No SMTP_PASSWORD or RESEND_API_KEY configured in .env."
+        print(f"[Admin Approval] Request for {email} logged for {recipient}. Approve URL: {approve_url}")
+
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO email_notifications (reference, recipient, subject, status, error, provider, html_body, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """, (f"ADM-{email}", recipient, subject, status_str, err_str, provider_str, html_content, datetime.utcnow().isoformat()))
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+    return {"status": status_str, "provider": provider_str, "approve_url": approve_url}
+
+
 @app.post("/api/admin/login")
 async def admin_login(request: Request):
-    """Verify admin email & password against admin_users and create server session."""
+    """Verify admin email, password & approval status against admin_users."""
     data = await request.json()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
@@ -1874,12 +1990,19 @@ async def admin_login(request: Request):
 
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM admin_users WHERE email = ? AND active = 1;", (email,))
+    cur.execute("SELECT * FROM admin_users WHERE email = ?;", (email,))
     user = cur.fetchone()
 
     if not user or not verify_password(password, user["password_hash"], user["salt"]):
         conn.close()
         raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    if not user["active"]:
+        conn.close()
+        raise HTTPException(
+            status_code=403,
+            detail="Your account is pending approval. Please wait for sweepsage27@gmail.com to accept your request."
+        )
 
     token = "ss_adm_" + secrets.token_urlsafe(32)
     expires_at = (datetime.utcnow() + timedelta(hours=24)).isoformat()
@@ -1910,7 +2033,7 @@ async def admin_login(request: Request):
 
 @app.post("/api/admin/register", status_code=status.HTTP_201_CREATED)
 async def admin_register(request: Request):
-    """Create a new admin login ID in SQLite and start an authenticated session."""
+    """Create a pending admin ID (active=0) and send approval request to sweepsage27@gmail.com."""
     data = await request.json()
     name = (data.get("name") or "").strip()
     email = (data.get("email") or "").strip().lower()
@@ -1926,44 +2049,112 @@ async def admin_register(request: Request):
 
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT id FROM admin_users WHERE email = ?;", (email,))
-    if cur.fetchone():
+    cur.execute("SELECT id, active FROM admin_users WHERE email = ?;", (email,))
+    existing = cur.fetchone()
+    if existing:
         conn.close()
+        if not existing["active"]:
+            raise HTTPException(status_code=409, detail="Request already submitted. Waiting for approval from sweepsage27@gmail.com.")
         raise HTTPException(status_code=409, detail="An admin account with this email already exists.")
 
     pw_hash, salt = hash_password(password)
+    approval_token = secrets.token_urlsafe(32)
     cur.execute(
-        "INSERT INTO admin_users (email, name, role, password_hash, salt, active) VALUES (?, ?, ?, ?, ?, 1);",
-        (email, name, role, pw_hash, salt)
-    )
-    # Also authorize in crm_coordinators
-    cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES (?, ?);", (email, role))
-
-    token = "ss_adm_" + secrets.token_urlsafe(32)
-    expires_at = (datetime.utcnow() + timedelta(hours=24)).isoformat()
-    cur.execute(
-        "INSERT INTO admin_sessions (token, email, name, role, expires_at) VALUES (?, ?, ?, ?, ?);",
-        (token, email, name, role, expires_at)
+        "INSERT INTO admin_users (email, name, role, password_hash, salt, active, approval_token) VALUES (?, ?, ?, ?, ?, 0, ?);",
+        (email, name, role, pw_hash, salt, approval_token)
     )
     conn.commit()
     conn.close()
 
-    resp = JSONResponse({
+    base_url = str(request.base_url).rstrip("/")
+    email_res = send_admin_approval_email(name, email, role, approval_token, base_url)
+
+    return JSONResponse({
         "success": True,
-        "token": token,
+        "pending_approval": True,
         "email": email,
-        "name": name,
-        "role": role,
-        "message": "Admin ID created and logged in successfully"
+        "email_status": email_res.get("status"),
+        "message": "Approval request sent to sweepsage27@gmail.com! Once accepted from there, you can Sign In."
     }, status_code=201)
-    resp.set_cookie(
-        key="ss_admin_session",
-        value=token,
-        httponly=True,
-        samesite="lax",
-        max_age=86400
+
+
+@app.get("/api/admin/approve", response_class=HTMLResponse)
+def approve_admin_by_email(token: str):
+    """Approve a pending admin request when sweepsage27@gmail.com clicks Accept in email."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, email, name, role, active FROM admin_users WHERE approval_token = ?;", (token,))
+    user = cur.fetchone()
+    if not user:
+        conn.close()
+        return HTMLResponse(
+            "<div style='font-family:sans-serif;max-width:520px;margin:60px auto;padding:30px;border:1px solid #e2e8f0;border-radius:16px;text-align:center;'>"
+            "<h2 style='color:#ef4444;'>Link Expired or Already Used</h2>"
+            "<p style='color:#64748b;'>This approval link is invalid or has already been processed.</p>"
+            "</div>",
+            status_code=404
+        )
+
+    cur.execute(
+        "UPDATE admin_users SET active = 1, approved_by = 'sweepsage27@gmail.com', approval_token = NULL WHERE id = ?;",
+        (user["id"],)
     )
-    return resp
+    cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES (?, ?);", (user["email"], user["role"]))
+    conn.commit()
+    conn.close()
+
+    return HTMLResponse(
+        f"<div style='font-family:sans-serif;max-width:520px;margin:60px auto;padding:32px;border:1px solid #d1fae5;background:#ecfdf5;border-radius:16px;text-align:center;'>"
+        f"<h2 style='color:#059669;margin-top:0;'>✅ Admin Access Approved!</h2>"
+        f"<p style='color:#065f46;font-size:15px;'><strong>{user['name']}</strong> ({user['email']}) can now log in to the SweepSage Admin Dashboard.</p>"
+        f"<a href='/admin.html' style='display:inline-block;margin-top:16px;padding:10px 22px;background:#0f172a;color:#fff;text-decoration:none;border-radius:9999px;font-weight:700;'>Open Admin Dashboard</a>"
+        f"</div>"
+    )
+
+
+@app.get("/api/admin/reject", response_class=HTMLResponse)
+def reject_admin_by_email(token: str):
+    """Reject and delete a pending admin request from email."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, email, name FROM admin_users WHERE approval_token = ?;", (token,))
+    user = cur.fetchone()
+    if not user:
+        conn.close()
+        return HTMLResponse("<h3 style='font-family:sans-serif;text-align:center;margin-top:60px;'>Request not found or already processed.</h3>", status_code=404)
+
+    cur.execute("DELETE FROM admin_users WHERE id = ?;", (user["id"],))
+    conn.commit()
+    conn.close()
+
+    return HTMLResponse(
+        f"<div style='font-family:sans-serif;max-width:520px;margin:60px auto;padding:32px;border:1px solid #fee2e2;background:#fef2f2;border-radius:16px;text-align:center;'>"
+        f"<h2 style='color:#dc2626;margin-top:0;'>❌ Request Rejected</h2>"
+        f"<p style='color:#7f1d1d;'>Access request for <strong>{user['name']}</strong> ({user['email']}) has been declined and removed.</p>"
+        f"</div>"
+    )
+
+
+@app.post("/api/admin/users/{user_id}/approve")
+def approve_admin_user_in_dashboard(user_id: int, request: Request):
+    """Allow an already-logged-in admin to approve a pending request inside the dashboard."""
+    admin = require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, email, role FROM admin_users WHERE id = ?;", (user_id,))
+    user = cur.fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Admin user not found")
+
+    cur.execute(
+        "UPDATE admin_users SET active = 1, approved_by = ?, approval_token = NULL WHERE id = ?;",
+        (admin["email"], user_id)
+    )
+    cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES (?, ?);", (user["email"], user["role"]))
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "id": user_id, "email": user["email"]})
 
 
 @app.get("/api/admin/users")

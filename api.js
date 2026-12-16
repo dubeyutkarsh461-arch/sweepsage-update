@@ -454,6 +454,14 @@
           body: JSON.stringify({ name, email, password, role })
         });
         const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.pending_approval) {
+          return {
+            success: true,
+            pending_approval: true,
+            email: data.email,
+            message: data.message || "Approval request sent to sweepsage27@gmail.com."
+          };
+        }
         if (res.ok && data && data.token) {
           localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
           return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
@@ -474,6 +482,18 @@
       });
       if (!res.ok) throw new Error("Failed to fetch admin users");
       return await res.json();
+    },
+
+    async approveAdminUser(id) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}/approve`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Failed to approve admin user");
+      return data;
     },
 
     async deleteAdminUser(id) {

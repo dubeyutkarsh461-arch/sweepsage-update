@@ -2481,9 +2481,10 @@
             class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
         </div>
         <div id="admin-register-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
+        <div id="admin-register-success" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium"></div>
         <button type="submit" id="admin-register-submit"
           class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
-          Create Admin ID &amp; Enter
+          Send Approval Request
         </button>
       </form>
 
@@ -4770,14 +4771,23 @@ www.sweepsage.com`;
       const email = document.getElementById('admin-reg-email').value.trim();
       const password = document.getElementById('admin-reg-password').value;
       const errBox = document.getElementById('admin-register-error');
+      const okBox = document.getElementById('admin-register-success');
       const btn = document.getElementById('admin-register-submit');
       if (errBox) errBox.classList.add('hidden');
-      if (btn) btn.textContent = 'Creating ID...';
+      if (okBox) okBox.classList.add('hidden');
+      if (btn) btn.textContent = 'Sending Request...';
 
       const res = await window.SweepSageAPI.registerAdmin(name, email, password, role);
-      if (btn) btn.textContent = 'Create Admin ID & Enter';
+      if (btn) btn.textContent = 'Send Approval Request';
 
-      if (res && res.success) {
+      if (res && res.success && res.pending_approval) {
+        e.target.reset();
+        if (okBox) {
+          okBox.textContent = res.message || 'Approval request sent to sweepsage27@gmail.com! Once accepted, you can Sign In.';
+          okBox.classList.remove('hidden');
+        }
+        showToast('Approval request sent to sweepsage27@gmail.com!');
+      } else if (res && res.success) {
         e.target.reset();
         showToast(`Admin ID created for ${res.email}!`);
         verifyAdminSession();
@@ -4801,15 +4811,25 @@ www.sweepsage.com`;
         const res = await window.SweepSageAPI.getAdminUsers();
         const users = res.users || [];
         const currentEmail = (document.getElementById('admin-user-email')?.textContent || '').toLowerCase();
-        container.innerHTML = users.map(u => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[12px]">
-            <div>
-              <strong class="text-slate-900 block">${u.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 ml-1">${u.role}</span></strong>
-              <span class="text-slate-500">${u.email}</span>
+        container.innerHTML = users.map(u => {
+          const isPending = !u.active;
+          const isSelf = u.email.toLowerCase() === currentEmail;
+          return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[12px]">
+            <div class="min-w-0">
+              <strong class="text-slate-900 block truncate">${u.name}
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 ml-1">${u.role}</span>
+                ${isPending ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 ml-1">Pending Approval</span>' : ''}
+              </strong>
+              <span class="text-slate-500 block truncate">${u.email}</span>
             </div>
-            ${u.email.toLowerCase() !== currentEmail ? `<button type="button" onclick="removeTeamAdmin(${u.id})" class="px-2 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-bold cursor-pointer">Remove</button>` : '<span class="text-[11px] font-bold text-emerald-600">Active</span>'}
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${isPending ? `<button type="button" onclick="approveTeamAdmin(${u.id})" class="px-2 py-1 rounded bg-emerald-600 text-white hover:bg-emerald-700 text-[11px] font-bold cursor-pointer">Accept</button>` : ''}
+              ${!isSelf ? `<button type="button" onclick="removeTeamAdmin(${u.id})" class="px-2 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-bold cursor-pointer">Remove</button>` : '<span class="text-[11px] font-bold text-emerald-600">Active</span>'}
+            </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       } catch (err) {
         container.innerHTML = `<div class="text-red-500 text-[12px]">Could not load admin users.</div>`;
       }
@@ -4835,6 +4855,16 @@ www.sweepsage.com`;
         renderAdminUsersList();
       } catch (err) {
         showToast(err.message || 'Error creating admin ID');
+      }
+    }
+
+    async function approveTeamAdmin(id) {
+      try {
+        await window.SweepSageAPI.approveAdminUser(id);
+        showToast('Admin ID approved! User can now log in.');
+        renderAdminUsersList();
+      } catch (err) {
+        showToast(err.message || 'Could not approve Admin ID');
       }
     }
 
