@@ -9984,11 +9984,8 @@ body:not(.dark-theme) .settings-modal-footer {
 .hero-stats-container::before {
   content: "";
   position: absolute;
-  top: -50%;
-  left: 20%;
-  width: 60%;
-  height: 200%;
-  background: radial-gradient(circle, rgba(252, 94, 104, 0.15) 0%, transparent 65%);
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 20%, rgba(252, 94, 104, 0.14) 0%, transparent 72%);
   pointer-events: none;
   z-index: 1;
 }
