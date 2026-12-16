@@ -2442,11 +2442,34 @@
             class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
         </div>
         <div>
-          <label class="font-semibold text-slate-700 block mb-1">Password</label>
-          <input type="password" id="admin-login-password" required placeholder="Enter admin password"
-            class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-slate-700">Password</label>
+            <button type="button" onclick="switchAdminAuthMode('forgot')"
+              class="text-[12px] font-bold text-coral hover:underline cursor-pointer">
+              Forgot Password?
+            </button>
+          </div>
+          <div class="relative">
+            <input type="password" id="admin-login-password" required placeholder="Enter admin password"
+              class="w-full px-3.5 py-2.5 pr-10 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
+            <button type="button" onclick="togglePasswordVis('admin-login-password', this)"
+              class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" title="Show/Hide Password">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[12px]">
+          <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
+            <input type="checkbox" id="admin-remember-me" checked class="rounded border-slate-300 text-coral focus:ring-coral">
+            <span>Remember my email</span>
+          </label>
+          <button type="button" onclick="handleResendApprovalFromLogin()"
+            class="text-slate-500 hover:text-slate-800 font-semibold underline cursor-pointer">
+            Resend Approval?
+          </button>
         </div>
         <div id="admin-login-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
+        <div id="admin-login-info" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium"></div>
         <button type="submit" id="admin-login-submit"
           class="w-full py-2.5 rounded-xl bg-coral hover:bg-coral-dark text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
           Sign In to Dashboard
@@ -2477,14 +2500,67 @@
         </div>
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Password (min 6 chars) *</label>
-          <input type="password" id="admin-reg-password" required minlength="6" placeholder="Create strong password"
-            class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+          <div class="relative">
+            <input type="password" id="admin-reg-password" required minlength="6" placeholder="Create strong password"
+              class="w-full px-3.5 py-2 pr-10 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+            <button type="button" onclick="togglePasswordVis('admin-reg-password', this)"
+              class="absolute right-3 top-2 text-slate-400 hover:text-slate-700 cursor-pointer" title="Show/Hide Password">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+          </div>
         </div>
         <div id="admin-register-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
-        <div id="admin-register-success" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium"></div>
+        <div id="admin-register-success" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium space-y-2"></div>
         <button type="submit" id="admin-register-submit"
           class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
           Send Approval Request
+        </button>
+        <button type="button" onclick="switchAdminAuthMode('login')"
+          class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-[12.5px] cursor-pointer">
+          ← Back to Sign In
+        </button>
+      </form>
+
+      <!-- Forgot / Reset Password Form -->
+      <form id="admin-forgot-form" onsubmit="handleAdminResetPassword(event)" class="space-y-3.5 text-[13px] hidden">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Registered Admin Email *</label>
+          <div class="flex gap-2">
+            <input type="email" id="admin-forgot-email" required placeholder="you@sweepsage.com"
+              class="flex-1 px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+            <button type="button" id="admin-send-code-btn" onclick="handleSendResetCode()"
+              class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-[12px] shrink-0 cursor-pointer">
+              Send Code
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">6-Digit Code *</label>
+            <input type="text" id="admin-reset-code" required maxlength="6" placeholder="123456"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">New Password *</label>
+            <div class="relative">
+              <input type="password" id="admin-reset-new-pw" required minlength="6" placeholder="Min 6 chars"
+                class="w-full px-3 py-2 pr-9 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+              <button type="button" onclick="togglePasswordVis('admin-reset-new-pw', this)"
+                class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                <span class="material-symbols-outlined text-[17px]">visibility</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="admin-forgot-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
+        <div id="admin-forgot-success" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium"></div>
+        <button type="submit" id="admin-reset-submit"
+          class="w-full py-2.5 rounded-xl bg-coral hover:bg-coral-dark text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
+          Reset Password
+        </button>
+        <button type="button" onclick="switchAdminAuthMode('login')"
+          class="w-full py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-[12.5px] cursor-pointer">
+          ← Back to Sign In
         </button>
       </form>
 
@@ -4745,22 +4821,107 @@ www.sweepsage.com`;
       }
     }
 
+    function togglePasswordVis(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      const icon = btn?.querySelector('.material-symbols-outlined');
+      if (icon) icon.textContent = isHidden ? 'visibility_off' : 'visibility';
+    }
+
     function switchAdminAuthMode(mode) {
       const loginForm = document.getElementById('admin-login-form');
       const regForm = document.getElementById('admin-register-form');
+      const forgotForm = document.getElementById('admin-forgot-form');
       const tabLogin = document.getElementById('auth-tab-login');
       const tabReg = document.getElementById('auth-tab-register');
-      if (!loginForm || !regForm) return;
+      if (!loginForm || !regForm || !forgotForm) return;
+
+      loginForm.classList.add('hidden');
+      regForm.classList.add('hidden');
+      forgotForm.classList.add('hidden');
+
       if (mode === 'register') {
-        loginForm.classList.add('hidden');
         regForm.classList.remove('hidden');
         tabReg.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer';
         tabLogin.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer';
+      } else if (mode === 'forgot') {
+        forgotForm.classList.remove('hidden');
+        const loginEmail = document.getElementById('admin-login-email')?.value?.trim();
+        const forgotEmail = document.getElementById('admin-forgot-email');
+        if (forgotEmail && loginEmail && !forgotEmail.value) forgotEmail.value = loginEmail;
+        tabLogin.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer';
+        tabReg.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer';
       } else {
-        regForm.classList.add('hidden');
         loginForm.classList.remove('hidden');
         tabLogin.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer';
         tabReg.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer';
+      }
+    }
+
+    async function handleResendApprovalFromLogin() {
+      const email = document.getElementById('admin-login-email')?.value?.trim();
+      const errBox = document.getElementById('admin-login-error');
+      const infoBox = document.getElementById('admin-login-info');
+      if (errBox) errBox.classList.add('hidden');
+      if (infoBox) infoBox.classList.add('hidden');
+      if (!email) {
+        if (errBox) { errBox.textContent = 'Enter your email address first to resend approval.'; errBox.classList.remove('hidden'); }
+        return;
+      }
+      try {
+        const res = await window.SweepSageAPI.resendAdminApproval(email);
+        if (infoBox) { infoBox.textContent = res.message || 'Approval request re-sent!'; infoBox.classList.remove('hidden'); }
+        showToast('Approval request re-sent!');
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message || 'Could not resend request'; errBox.classList.remove('hidden'); }
+      }
+    }
+
+    async function handleSendResetCode() {
+      const email = document.getElementById('admin-forgot-email')?.value?.trim();
+      const errBox = document.getElementById('admin-forgot-error');
+      const okBox = document.getElementById('admin-forgot-success');
+      const btn = document.getElementById('admin-send-code-btn');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+      if (!email) {
+        if (errBox) { errBox.textContent = 'Please enter your registered email.'; errBox.classList.remove('hidden'); }
+        return;
+      }
+      if (btn) btn.textContent = 'Sending...';
+      try {
+        const res = await window.SweepSageAPI.forgotAdminPassword(email);
+        if (okBox) { okBox.textContent = res.message || '6-digit reset code sent!'; okBox.classList.remove('hidden'); }
+        showToast('Reset code sent!');
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message || 'Failed to send reset code'; errBox.classList.remove('hidden'); }
+      } finally {
+        if (btn) btn.textContent = 'Send Code';
+      }
+    }
+
+    async function handleAdminResetPassword(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-forgot-email').value.trim();
+      const code = document.getElementById('admin-reset-code').value.trim();
+      const newPw = document.getElementById('admin-reset-new-pw').value;
+      const errBox = document.getElementById('admin-forgot-error');
+      const okBox = document.getElementById('admin-forgot-success');
+      const btn = document.getElementById('admin-reset-submit');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+      if (btn) btn.textContent = 'Updating...';
+      try {
+        const res = await window.SweepSageAPI.resetAdminPassword(email, code, newPw);
+        if (okBox) { okBox.textContent = res.message || 'Password updated! You can Sign In now.'; okBox.classList.remove('hidden'); }
+        showToast('Password reset successfully!');
+        setTimeout(() => switchAdminAuthMode('login'), 1200);
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message || 'Invalid or expired reset code'; errBox.classList.remove('hidden'); }
+      } finally {
+        if (btn) btn.textContent = 'Reset Password';
       }
     }
 

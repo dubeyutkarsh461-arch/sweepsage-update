@@ -128,7 +128,12 @@ def run_migrations(conn):
     try:
         cur.execute("PRAGMA table_info(admin_users);")
         existing_admin_cols = {row["name"] for row in cur.fetchall()}
-        for col_name, col_type in {"approval_token": "TEXT", "approved_by": "TEXT"}.items():
+        for col_name, col_type in {
+            "approval_token": "TEXT",
+            "approved_by": "TEXT",
+            "reset_token": "TEXT",
+            "reset_expires_at": "TEXT"
+        }.items():
             if col_name not in existing_admin_cols:
                 cur.execute(f"ALTER TABLE admin_users ADD COLUMN {col_name} {col_type};")
     except Exception:
@@ -273,6 +278,8 @@ def init_db():
             active INTEGER DEFAULT 1,
             approval_token TEXT,
             approved_by TEXT,
+            reset_token TEXT,
+            reset_expires_at TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
         """)
@@ -2029,6 +2036,164 @@ async def admin_login(request: Request):
         max_age=86400
     )
     return resp
+
+
+@app.post("/api/admin/resend-approval")
+async def resend_admin_approval(request: Request):
+    """Resend approval request email to sweepsage27@gmail.com for a pending admin ID."""
+    data = await request.json()
+    email = (data.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Email is required.")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, name, role, active, approval_token FROM admin_users WHERE email = ?;", (email,))
+    user = cur.fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="No pending request found for this email.")
+    if user["active"]:
+        conn.close()
+        return JSONResponse({"success": True, "already_approved": True, "message": "This account is already approved! You can Sign In."})
+
+    token = user["approval_token"] or secrets.token_urlsafe(32)
+    cur.execute("UPDATE admin_users SET approval_token = ? WHERE id = ?;", (token, user["id"]))
+    conn.commit()
+    conn.close()
+
+    base_url = str(request.base_url).rstrip("/")
+    email_res = send_admin_approval_email(user["name"], email, user["role"], token, base_url)
+    return JSONResponse({
+        "success": True,
+        "email_status": email_res.get("status"),
+        "message": f"Approval request re-sent to sweepsage27@gmail.com for {email}."
+    })
+
+
+@app.post("/api/admin/forgot-password")
+async def admin_forgot_password(request: Request):
+    """Generate a 6-digit password reset code and email it to sweepsage27@gmail.com & the admin."""
+    data = await request.json()
+    email = (data.get("email") or "").strip().lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="Email is required.")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, name, email, active FROM admin_users WHERE email = ?;", (email,))
+    user = cur.fetchone()
+    if not user:
+        conn.close()
+        raise HTTPException(status_code=404, detail="No admin account found with this email.")
+
+    code = "".join(random.choices(string.digits, k=6))
+    expires_at = (datetime.utcnow() + timedelta(minutes=15)).isoformat()
+    cur.execute("UPDATE admin_users SET reset_token = ?, reset_expires_at = ? WHERE id = ?;", (code, expires_at, user["id"]))
+    conn.commit()
+    conn.close()
+
+    subject = f"SweepSage Admin Password Reset Code: {code}"
+    html_content = f"""
+    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:520px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px;">
+      <div style="font-size:11px;font-weight:700;color:#fc5e68;letter-spacing:1.2px;text-transform:uppercase;">SWEEPSAGE PASSWORD RESET</div>
+      <h2 style="margin:8px 0 12px;color:#0f172a;">Reset Code for {user['name']}</h2>
+      <p style="color:#475569;font-size:14px;">Use this 6-digit code within 15 minutes to reset the password for <strong>{email}</strong>:</p>
+      <div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:16px;text-align:center;font-size:28px;font-weight:800;letter-spacing:6px;color:#0f172a;margin:18px 0;">{code}</div>
+      <p style="color:#94a3b8;font-size:12px;margin:0;">If you did not request this, you can safely ignore this email.</p>
+    </div>
+    """
+    recipients = list({email, "sweepsage27@gmail.com"})
+    status_str = "PENDING"
+    provider_str = "AUDIT_LOG"
+    err_str = None
+
+    smtp_user = os.environ.get("SMTP_USER", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASSWORD", os.environ.get("GMAIL_APP_PASSWORD", "")).strip()
+    if smtp_user and smtp_pass:
+        provider_str = "SMTP"
+        try:
+            import smtplib
+            from email.mime.text import MIMEText
+            from email.mime.multipart import MIMEMultipart
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = subject
+            msg["From"] = f"SweepSage Security <{smtp_user}>"
+            msg["To"] = ", ".join(recipients)
+            msg.attach(MIMEText(f"Your SweepSage reset code is: {code}", "plain", "utf-8"))
+            msg.attach(MIMEText(html_content, "html", "utf-8"))
+            with smtplib.SMTP(os.environ.get("SMTP_HOST", "smtp.gmail.com"), int(os.environ.get("SMTP_PORT", "587")), timeout=12) as s:
+                s.ehlo()
+                s.starttls()
+                s.login(smtp_user, smtp_pass)
+                s.sendmail(smtp_user, recipients, msg.as_string())
+            status_str = "SENT"
+        except Exception as e:
+            status_str = "FAILED"
+            err_str = str(e)
+    else:
+        status_str = "LOGGED_PENDING_CREDENTIALS"
+        err_str = "No SMTP_PASSWORD configured in .env."
+        print(f"[Password Reset] Code for {email}: {code} (valid 15 mins)")
+
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO email_notifications (reference, recipient, subject, status, error, provider, html_body, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        """, (f"RST-{email}", ", ".join(recipients), subject, status_str, err_str, provider_str, html_content, datetime.utcnow().isoformat()))
+        conn.commit()
+        conn.close()
+    except Exception:
+        pass
+
+    return JSONResponse({
+        "success": True,
+        "email_status": status_str,
+        "message": "6-digit reset code sent to sweepsage27@gmail.com and your email."
+    })
+
+
+@app.post("/api/admin/reset-password")
+async def admin_reset_password(request: Request):
+    """Verify 6-digit reset code and update password hash in SQLite."""
+    data = await request.json()
+    email = (data.get("email") or "").strip().lower()
+    code = (data.get("code") or "").strip()
+    new_password = data.get("new_password") or ""
+
+    if not email or not code or not new_password:
+        raise HTTPException(status_code=400, detail="Email, reset code, and new password are required.")
+    if len(new_password) < 6:
+        raise HTTPException(status_code=400, detail="New password must be at least 6 characters.")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, reset_token, reset_expires_at FROM admin_users WHERE email = ?;", (email,))
+    user = cur.fetchone()
+    if not user or not user["reset_token"] or not hmac.compare_digest(code, str(user["reset_token"])):
+        conn.close()
+        raise HTTPException(status_code=400, detail="Invalid reset code.")
+
+    try:
+        if datetime.utcnow() > datetime.fromisoformat(user["reset_expires_at"]):
+            conn.close()
+            raise HTTPException(status_code=400, detail="Reset code has expired. Please request a new one.")
+    except HTTPException:
+        raise
+    except Exception:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Invalid reset expiry.")
+
+    pw_hash, salt = hash_password(new_password)
+    cur.execute(
+        "UPDATE admin_users SET password_hash = ?, salt = ?, reset_token = NULL, reset_expires_at = NULL WHERE id = ?;",
+        (pw_hash, salt, user["id"])
+    )
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "message": "Password updated successfully! You can now Sign In."})
 
 
 @app.post("/api/admin/register", status_code=status.HTTP_201_CREATED)

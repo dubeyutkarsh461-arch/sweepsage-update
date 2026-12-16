@@ -484,6 +484,42 @@
       return await res.json();
     },
 
+    async resendAdminApproval(email) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/resend-approval`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not resend approval request");
+      return data;
+    },
+
+    async forgotAdminPassword(email) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not send reset code");
+      return data;
+    },
+
+    async resetAdminPassword(email, code, newPassword) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code, new_password: newPassword })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not reset password");
+      return data;
+    },
+
     async approveAdminUser(id) {
       const base = this.getBaseUrl();
       const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}/approve`, {
