@@ -172,22 +172,32 @@
 <body
   class="min-h-screen bg-slate-50 text-slate-900 font-body antialiased flex flex-col selection:bg-coral/20 selection:text-coral-dark">
 
-  <div class="min-h-screen flex flex-row">
+  <div class="min-h-screen flex flex-col lg:flex-row">
 
-    <!-- DESKTOP SIDEBAR -->
-    <aside
-      class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 sticky top-0 h-screen overflow-y-auto z-40">
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebar-backdrop" onclick="closeMobileSidebar()"
+      class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- RESPONSIVE SIDEBAR (DRAWER ON MOBILE, STICKY ON DESKTOP) -->
+    <aside id="admin-sidebar"
+      class="fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 h-screen overflow-y-auto transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-200 ease-out">
       <div class="p-5 space-y-5">
-        <!-- Logo -->
-        <a href="index.html" class="flex items-center gap-2.5 group">
-          <img src="image/logo.png" alt="SweepSage Logo" width="34" height="34" style="width: 34px; height: 34px; object-fit: contain;" class="drop-shadow-xs group-hover:scale-105 transition-transform shrink-0">
-          <div>
-            <span
-              class="font-headline font-bold text-title-md text-slate-900 tracking-tight block leading-tight">SweepSage</span>
-            <span class="text-[10px] font-label font-bold uppercase tracking-wider text-slate-400">Operations &amp; CMS
-              Hub</span>
-          </div>
-        </a>
+        <!-- Logo + Mobile Close -->
+        <div class="flex items-center justify-between gap-2">
+          <a href="index.html" class="flex items-center gap-2.5 group">
+            <img src="image/logo.png" alt="SweepSage Logo" width="34" height="34" style="width: 34px; height: 34px; object-fit: contain;" class="drop-shadow-xs group-hover:scale-105 transition-transform shrink-0">
+            <div>
+              <span
+                class="font-headline font-bold text-title-md text-slate-900 tracking-tight block leading-tight">SweepSage</span>
+              <span class="text-[10px] font-label font-bold uppercase tracking-wider text-slate-400">Operations &amp; CMS
+                Hub</span>
+            </div>
+          </a>
+          <button type="button" onclick="closeMobileSidebar()" aria-label="Close menu"
+            class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
 
         <!-- Navigation Sections -->
         <nav class="space-y-4 text-body-sm font-label" aria-label="Admin Navigation">
@@ -321,25 +331,31 @@
     <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
 
       <!-- TOP BAR -->
-      <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between sticky top-0 z-30">
-        <div>
-          <h1 id="page-title" class="font-headline font-bold text-title-lg text-slate-900 leading-tight">Live Dispatch
-            Operations</h1>
-          <span id="page-subtitle" class="text-[12px] text-slate-500">Monitoring real-time instant photographers &amp;
-            doorstep service requests</span>
+      <header class="min-h-16 py-3 lg:py-0 lg:h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="openMobileSidebar()" aria-label="Open menu"
+            class="lg:hidden p-2 -ml-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
+            <span class="material-symbols-outlined text-[20px]">menu</span>
+          </button>
+          <div class="min-w-0">
+            <h1 id="page-title" class="font-headline font-bold text-[17px] sm:text-title-lg text-slate-900 leading-tight truncate">Live Dispatch
+              Operations</h1>
+            <span id="page-subtitle" class="hidden sm:block text-[12px] text-slate-500 truncate">Monitoring real-time instant photographers &amp;
+              doorstep service requests</span>
+          </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="w-full lg:w-auto flex items-center gap-2 sm:gap-3">
           <!-- Search box -->
-          <div class="relative">
-            <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-[18px]">search</span>
+          <div class="relative flex-1 lg:flex-initial">
+            <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-[18px]">search</span>
             <input type="text" id="global-search-input" oninput="handleSearch(this.value)"
-              placeholder="Search orders, customers, prices..."
-              class="pl-9 pr-3 py-1.5 w-64 bg-slate-50 border border-slate-200 rounded-lg text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral transition-all">
+              placeholder="Search orders, customers..."
+              class="pl-9 pr-3 py-1.5 w-full lg:w-64 bg-slate-50 border border-slate-200 rounded-lg text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral transition-all">
           </div>
 
           <!-- Dynamic Action Button -->
-          <div id="top-action-container">
+          <div id="top-action-container" class="shrink-0">
             <button type="button" onclick="openManualDispatchModal()"
               class="px-3.5 py-1.5 rounded-lg bg-coral text-white text-[13px] font-label font-bold shadow-xs hover:bg-coral-dark transition-colors flex items-center gap-1.5 cursor-pointer">
               <span class="material-symbols-outlined text-[16px]">add</span>
@@ -350,7 +366,7 @@
       </header>
 
       <!-- CONTENT BODY -->
-      <div class="p-8 space-y-6 max-w-7xl">
+      <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full">
 
         <!-- ========================================================
              TAB 1: LIVE DISPATCH VIEW
@@ -403,7 +419,7 @@
           <section class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
             <!-- Header & Filter Chips -->
             <div class="p-5 border-b border-slate-100 flex items-center justify-between gap-4 flex-wrap">
-              <div class="flex items-center gap-2" id="service-filter-chips">
+              <div class="flex flex-wrap items-center gap-2" id="service-filter-chips">
                 <button type="button" onclick="setServiceFilter('all', this)"
                   class="px-3 py-1 rounded-full text-[12px] font-label font-bold bg-slate-900 text-white transition-colors cursor-pointer">
                   All Orders (<span id="count-all">0</span>)
@@ -2523,7 +2539,7 @@
 
       <!-- Register Form -->
       <form id="admin-register-form" onsubmit="handleAdminRegister(event)" class="space-y-3.5 text-[13px] hidden">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Full Name *</label>
             <input type="text" id="admin-reg-name" required placeholder="e.g. Utkarsh Dubey"
@@ -2538,7 +2554,7 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Gmail / Email ID *</label>
             <input type="email" id="admin-reg-email" required placeholder="yourname@gmail.com"
@@ -2586,7 +2602,7 @@
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">6-Digit Code *</label>
             <input type="text" id="admin-reset-code" required maxlength="6" placeholder="123456"
@@ -4473,7 +4489,22 @@ www.sweepsage.com`;
     // -------------------------------------------------------------
     // NAVIGATION & TAB SWITCHING
     // -------------------------------------------------------------
+    function openMobileSidebar() {
+      const sb = document.getElementById('admin-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb) sb.classList.remove('-translate-x-full');
+      if (bd) bd.classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      const sb = document.getElementById('admin-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (sb) sb.classList.add('-translate-x-full');
+      if (bd) bd.classList.add('hidden');
+    }
+
     function switchTab(tabId) {
+      closeMobileSidebar();
       const tabs = ['dispatch', 'orders', 'photography', 'salon', 'travel', 'crm', 'creators', 'vip', 'payouts', 'admin-requests'];
       tabs.forEach(t => {
         const view = document.getElementById('view-' + t);
