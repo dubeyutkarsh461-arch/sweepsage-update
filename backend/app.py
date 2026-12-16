@@ -129,6 +129,7 @@ def run_migrations(conn):
         cur.execute("PRAGMA table_info(admin_users);")
         existing_admin_cols = {row["name"] for row in cur.fetchall()}
         for col_name, col_type in {
+            "phone": "TEXT",
             "approval_token": "TEXT",
             "approved_by": "TEXT",
             "reset_token": "TEXT",
@@ -272,6 +273,7 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
             name TEXT NOT NULL,
+            phone TEXT,
             role TEXT DEFAULT 'Admin',
             password_hash TEXT NOT NULL,
             salt TEXT NOT NULL,
@@ -2198,17 +2200,18 @@ async def admin_reset_password(request: Request):
 
 @app.post("/api/admin/register", status_code=status.HTTP_201_CREATED)
 async def admin_register(request: Request):
-    """Create a pending admin ID (active=0) and send approval request to sweepsage27@gmail.com."""
+    """Create a pending admin ID (active=0) with name, email, phone, password for Admin Panel approval."""
     data = await request.json()
     name = (data.get("name") or "").strip()
     email = (data.get("email") or "").strip().lower()
+    phone = (data.get("phone") or "").strip()
     password = data.get("password") or ""
     role = (data.get("role") or "Admin").strip() or "Admin"
 
     if not name or not email or not password:
         raise HTTPException(status_code=400, detail="Name, email, and password are required.")
     if "@" not in email or "." not in email:
-        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+        raise HTTPException(status_code=400, detail="Please enter a valid Gmail / email address.")
     if len(password) < 6:
         raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
 
@@ -2219,14 +2222,14 @@ async def admin_register(request: Request):
     if existing:
         conn.close()
         if not existing["active"]:
-            raise HTTPException(status_code=409, detail="Request already submitted. Waiting for approval from sweepsage27@gmail.com.")
+            raise HTTPException(status_code=409, detail="Request already submitted. Waiting for Admin Panel approval.")
         raise HTTPException(status_code=409, detail="An admin account with this email already exists.")
 
     pw_hash, salt = hash_password(password)
     approval_token = secrets.token_urlsafe(32)
     cur.execute(
-        "INSERT INTO admin_users (email, name, role, password_hash, salt, active, approval_token) VALUES (?, ?, ?, ?, ?, 0, ?);",
-        (email, name, role, pw_hash, salt, approval_token)
+        "INSERT INTO admin_users (email, name, phone, role, password_hash, salt, active, approval_token) VALUES (?, ?, ?, ?, ?, ?, 0, ?);",
+        (email, name, phone, role, pw_hash, salt, approval_token)
     )
     conn.commit()
     conn.close()
@@ -2239,7 +2242,7 @@ async def admin_register(request: Request):
         "pending_approval": True,
         "email": email,
         "email_status": email_res.get("status"),
-        "message": "Approval request sent to sweepsage27@gmail.com! Once accepted from there, you can Sign In."
+        "message": "Request submitted! An admin will review and approve your access in the Admin Panel."
     }, status_code=201)
 
 
@@ -2324,11 +2327,11 @@ def approve_admin_user_in_dashboard(user_id: int, request: Request):
 
 @app.get("/api/admin/users")
 def list_admin_users(request: Request):
-    """List all registered admin accounts (without password hashes)."""
+    """List all registered & pending admin accounts (without password hashes)."""
     require_admin(request)
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT id, email, name, role, active, created_at FROM admin_users ORDER BY id ASC;")
+    cur.execute("SELECT id, email, name, phone, role, active, approved_by, created_at FROM admin_users ORDER BY active ASC, id DESC;")
     rows = [dict(r) for r in cur.fetchall()]
     conn.close()
     return JSONResponse({"success": True, "users": rows})

@@ -266,6 +266,16 @@
               <span class="material-symbols-outlined text-[20px]">payments</span>
               <span>Payouts</span>
             </button>
+
+            <button type="button" onclick="switchTab('admin-requests')" id="nav-btn-admin-requests"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors text-left font-medium cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                <span>Admin Requests</span>
+              </div>
+              <span id="sidebar-admin-req-badge"
+                class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-700">0</span>
+            </button>
           </div>
         </nav>
       </div>
@@ -1014,6 +1024,41 @@
                   </tr>
                 </thead>
                 <tbody id="payouts-table-body" class="divide-y divide-slate-100">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================
+             TAB 9: ADMIN ACCESS REQUESTS & TEAM IDS
+        ========================================================= -->
+        <div id="view-admin-requests" class="space-y-6 hidden">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h3 class="font-headline font-bold text-[15px] text-slate-900">Admin Access Requests &amp; Team IDs</h3>
+                <span class="text-[12px] text-slate-400">Accept pending requests so users can log in with their Gmail &amp; Password</span>
+              </div>
+              <button type="button" onclick="openManageAdminUsersModal()"
+                class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-label font-semibold transition-colors cursor-pointer">
+                + Add Admin Directly
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-[13px]">
+                <thead>
+                  <tr class="border-b border-slate-100 text-[11px] uppercase font-label font-bold text-slate-400 bg-slate-50/50">
+                    <th class="py-3 px-5">Name</th>
+                    <th class="py-3 px-4">Gmail / Email</th>
+                    <th class="py-3 px-4">Phone</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4">Status</th>
+                    <th class="py-3 px-5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-requests-table-body" class="divide-y divide-slate-100">
                   <!-- Injected via JavaScript -->
                 </tbody>
               </table>
@@ -2429,7 +2474,7 @@
         </button>
         <button type="button" id="auth-tab-register" onclick="switchAdminAuthMode('register')"
           class="py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer">
-          Create Admin ID
+          Request Admin Access
         </button>
       </div>
 
@@ -2493,10 +2538,17 @@
             </select>
           </div>
         </div>
-        <div>
-          <label class="font-semibold text-slate-700 block mb-1">Email ID *</label>
-          <input type="email" id="admin-reg-email" required placeholder="you@sweepsage.com"
-            class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Gmail / Email ID *</label>
+            <input type="email" id="admin-reg-email" required placeholder="yourname@gmail.com"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Phone Number *</label>
+            <input type="tel" id="admin-reg-phone" required placeholder="+91 98..."
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+          </div>
         </div>
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Password (min 6 chars) *</label>
@@ -2687,12 +2739,13 @@
       // 3. Fetch live data from SQLite Database via FastAPI
       if (window.SweepSageAPI) {
         try {
-          const [bookingsRes, creatorsRes, vipRes, payoutsRes, statsRes] = await Promise.allSettled([
+          const [bookingsRes, creatorsRes, vipRes, payoutsRes, statsRes, adminUsersRes] = await Promise.allSettled([
             window.SweepSageAPI.getBookings({ limit: 500 }),
             window.SweepSageAPI.getCreators(),
             window.SweepSageAPI.getVipMembers(),
             window.SweepSageAPI.getPayouts(),
-            window.SweepSageAPI.getAdminStats()
+            window.SweepSageAPI.getAdminStats(),
+            window.SweepSageAPI.getAdminUsers()
           ]);
 
           if (bookingsRes.status === 'fulfilled' && bookingsRes.value && bookingsRes.value.bookings) {
@@ -2710,6 +2763,9 @@
           }
           if (statsRes.status === 'fulfilled' && statsRes.value && statsRes.value.stats) {
             liveAdminStats = statsRes.value.stats;
+          }
+          if (adminUsersRes.status === 'fulfilled' && adminUsersRes.value && adminUsersRes.value.users) {
+            renderAdminRequestsTab(adminUsersRes.value.users);
           }
 
           renderDispatchTable();
@@ -4418,7 +4474,7 @@ www.sweepsage.com`;
     // NAVIGATION & TAB SWITCHING
     // -------------------------------------------------------------
     function switchTab(tabId) {
-      const tabs = ['dispatch', 'orders', 'photography', 'salon', 'travel', 'crm', 'creators', 'vip', 'payouts'];
+      const tabs = ['dispatch', 'orders', 'photography', 'salon', 'travel', 'crm', 'creators', 'vip', 'payouts', 'admin-requests'];
       tabs.forEach(t => {
         const view = document.getElementById('view-' + t);
         const btn = document.getElementById('nav-btn-' + t);
@@ -4446,7 +4502,8 @@ www.sweepsage.com`;
         crm: { title: "Travel CRM, Itinerary Maker & Invoices", sub: "Authorized agent portal for custom trip itineraries, live cost calculations, and 1-click invoice delivery" },
         creators: { title: "Field Creators Fleet", sub: "Verified doorstep photographers, salon artists, and trip coordinators" },
         vip: { title: "SweepSage One VIP Members", sub: "Exclusive concierge patrons with guaranteed instant doorstep dispatch" },
-        payouts: { title: "Creator Payouts & Earnings", sub: "Real-time UPI payouts and completed shoot settlements" }
+        payouts: { title: "Creator Payouts & Earnings", sub: "Real-time UPI payouts and completed shoot settlements" },
+        'admin-requests': { title: "Admin Access Requests & Team IDs", sub: "Approve or reject pending admin access requests from Name, Gmail & Phone form" }
       };
 
       if (titles[tabId]) {
@@ -4930,34 +4987,79 @@ www.sweepsage.com`;
       const name = document.getElementById('admin-reg-name').value.trim();
       const role = document.getElementById('admin-reg-role').value;
       const email = document.getElementById('admin-reg-email').value.trim();
+      const phone = document.getElementById('admin-reg-phone')?.value.trim() || '';
       const password = document.getElementById('admin-reg-password').value;
       const errBox = document.getElementById('admin-register-error');
       const okBox = document.getElementById('admin-register-success');
       const btn = document.getElementById('admin-register-submit');
       if (errBox) errBox.classList.add('hidden');
       if (okBox) okBox.classList.add('hidden');
-      if (btn) btn.textContent = 'Sending Request...';
+      if (btn) btn.textContent = 'Submitting Request...';
 
-      const res = await window.SweepSageAPI.registerAdmin(name, email, password, role);
+      const res = await window.SweepSageAPI.registerAdmin(name, email, password, role, phone);
       if (btn) btn.textContent = 'Send Approval Request';
 
       if (res && res.success && res.pending_approval) {
         e.target.reset();
         if (okBox) {
-          okBox.textContent = res.message || 'Approval request sent to sweepsage27@gmail.com! Once accepted, you can Sign In.';
+          okBox.textContent = res.message || 'Request submitted! Once an admin approves you in the Admin Panel, you can Sign In.';
           okBox.classList.remove('hidden');
         }
-        showToast('Approval request sent to sweepsage27@gmail.com!');
+        showToast('Request submitted to Admin Panel!');
       } else if (res && res.success) {
         e.target.reset();
         showToast(`Admin ID created for ${res.email}!`);
         verifyAdminSession();
       } else {
         if (errBox) {
-          errBox.textContent = res.message || 'Could not create admin ID';
+          errBox.textContent = res.message || 'Could not submit request';
           errBox.classList.remove('hidden');
         }
       }
+    }
+
+    function renderAdminRequestsTab(users) {
+      const tbody = document.getElementById('admin-requests-table-body');
+      const badge = document.getElementById('sidebar-admin-req-badge');
+      const pendingCount = users.filter(u => !u.active).length;
+
+      if (badge) {
+        if (pendingCount > 0) {
+          badge.textContent = `${pendingCount} New`;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (!tbody) return;
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">No admin requests or accounts found.</td></tr>`;
+        return;
+      }
+
+      const currentEmail = (document.getElementById('admin-user-email')?.textContent || '').toLowerCase();
+      tbody.innerHTML = users.map(u => {
+        const isPending = !u.active;
+        const isSelf = (u.email || '').toLowerCase() === currentEmail;
+        return `
+        <tr class="hover:bg-slate-50/80 transition-colors ${isPending ? 'bg-amber-50/40' : ''}">
+          <td class="py-3.5 px-5 font-bold text-slate-900">${u.name}</td>
+          <td class="py-3.5 px-4 text-slate-700">${u.email}</td>
+          <td class="py-3.5 px-4 text-slate-600">${u.phone || '—'}</td>
+          <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">${u.role}</span></td>
+          <td class="py-3.5 px-4">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isPending ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">
+              ${isPending ? 'Pending Approval' : 'Approved ✓'}
+            </span>
+          </td>
+          <td class="py-3.5 px-5 text-right flex items-center justify-end gap-2">
+            ${isPending ? `<button type="button" onclick="approveTeamAdmin(${u.id})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-bold cursor-pointer">Accept &amp; Approve</button>` : ''}
+            ${!isSelf ? `<button type="button" onclick="removeTeamAdmin(${u.id})" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-[12px] font-bold cursor-pointer">${isPending ? 'Reject' : 'Remove'}</button>` : '<span class="text-[11px] text-emerald-600 font-bold">You</span>'}
+          </td>
+        </tr>
+      `;
+      }).join('');
     }
 
     async function openManageAdminUsersModal() {
@@ -5022,19 +5124,21 @@ www.sweepsage.com`;
     async function approveTeamAdmin(id) {
       try {
         await window.SweepSageAPI.approveAdminUser(id);
-        showToast('Admin ID approved! User can now log in.');
+        showToast('Admin access granted! User can now log in.');
         renderAdminUsersList();
+        initData();
       } catch (err) {
         showToast(err.message || 'Could not approve Admin ID');
       }
     }
 
     async function removeTeamAdmin(id) {
-      if (!confirm('Delete this Admin ID?')) return;
+      if (!confirm('Remove / Reject this Admin ID?')) return;
       try {
         await window.SweepSageAPI.deleteAdminUser(id);
-        showToast('Admin ID deleted');
+        showToast('Admin ID removed');
         renderAdminUsersList();
+        initData();
       } catch (err) {
         showToast(err.message || 'Could not delete Admin ID');
       }

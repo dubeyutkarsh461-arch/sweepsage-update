@@ -444,14 +444,14 @@
       }
     },
 
-    async registerAdmin(name, email, password, role = "Admin") {
+    async registerAdmin(name, email, password, role = "Admin", phone = "") {
       const base = this.getBaseUrl();
       try {
         const res = await fetch(`${base}/api/admin/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ name, email, password, role })
+          body: JSON.stringify({ name, email, phone, password, role })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data && data.pending_approval) {
