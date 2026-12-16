@@ -140,6 +140,15 @@
       border-radius: 4px;
     }
 
+    @media (max-width: 1023px) {
+      .overflow-x-auto > table {
+        min-width: 640px;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+
     @media print {
       body * {
         visibility: hidden !important;
@@ -331,8 +340,8 @@
     <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
 
       <!-- TOP BAR -->
-      <header class="min-h-16 py-3 lg:py-0 lg:h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
-        <div class="flex items-center gap-3 min-w-0">
+      <header class="min-h-16 py-3 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+        <div class="flex items-center gap-3 min-w-0 max-w-full">
           <button type="button" onclick="openMobileSidebar()" aria-label="Open menu"
             class="lg:hidden p-2 -ml-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer shrink-0">
             <span class="material-symbols-outlined text-[20px]">menu</span>
@@ -345,17 +354,17 @@
           </div>
         </div>
 
-        <div class="w-full lg:w-auto flex items-center gap-2 sm:gap-3">
+        <div class="w-full lg:w-auto flex flex-wrap items-center gap-2 sm:gap-3">
           <!-- Search box -->
-          <div class="relative flex-1 lg:flex-initial">
-            <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-[18px]">search</span>
+          <div class="relative flex-1 min-w-[160px] lg:flex-initial">
+            <span class="material-symbols-outlined absolute left-3 top-2 text-slate-400 text-[18px] pointer-events-none">search</span>
             <input type="text" id="global-search-input" oninput="handleSearch(this.value)"
               placeholder="Search orders, customers..."
               class="pl-9 pr-3 py-1.5 w-full lg:w-64 bg-slate-50 border border-slate-200 rounded-lg text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral transition-all">
           </div>
 
           <!-- Dynamic Action Button -->
-          <div id="top-action-container" class="shrink-0">
+          <div id="top-action-container" class="shrink-0 whitespace-nowrap">
             <button type="button" onclick="openManualDispatchModal()"
               class="px-3.5 py-1.5 rounded-lg bg-coral text-white text-[13px] font-label font-bold shadow-xs hover:bg-coral-dark transition-colors flex items-center gap-1.5 cursor-pointer">
               <span class="material-symbols-outlined text-[16px]">add</span>
@@ -1086,7 +1095,7 @@
     </main>
 
     <!-- MOBILE BOTTOM QUICK-NAV BAR -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 h-16 px-1 shadow-lg" aria-label="Mobile Quick Navigation">
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 h-16 px-1 shadow-lg" aria-label="Mobile Quick Navigation">
       <button type="button" onclick="switchTab('dispatch')" id="mob-nav-dispatch"
         class="flex flex-col items-center justify-center gap-0.5 text-coral font-bold text-[10px] cursor-pointer">
         <span class="material-symbols-outlined text-[20px]">bolt</span>
@@ -1585,7 +1594,7 @@
   <div id="crmBuilderModal" class="fixed inset-0 z-50 bg-slate-100 flex flex-col hidden overflow-hidden">
     <!-- Top Sticky Full-Screen Header -->
     <header
-      class="h-16 bg-white border-b border-slate-200 px-6 md:px-10 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      class="min-h-16 py-2.5 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-10 flex flex-wrap items-center justify-between gap-2 shrink-0 sticky top-0 z-30 shadow-xs">
       <div class="flex items-center gap-3 md:gap-4">
         <button type="button" onclick="closeModal('crmBuilderModal')"
           class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
@@ -2079,7 +2088,7 @@
   <div id="crmInvoiceViewModal" class="fixed inset-0 z-50 bg-slate-100 flex flex-col hidden overflow-hidden">
     <!-- Top Action Bar (Hidden on print) -->
     <header
-      class="h-16 bg-white border-b border-slate-200 px-6 md:px-10 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs no-print">
+      class="min-h-16 py-2.5 bg-white border-b border-slate-200 px-4 sm:px-6 md:px-10 flex flex-wrap items-center justify-between gap-2 shrink-0 sticky top-0 z-30 shadow-xs no-print">
       <div class="flex items-center gap-3 md:gap-4">
         <button type="button" onclick="closeModal('crmInvoiceViewModal')"
           class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
@@ -5126,9 +5135,11 @@ www.sweepsage.com`;
               ${isPending ? 'Pending Approval' : 'Approved ✓'}
             </span>
           </td>
-          <td class="py-3.5 px-5 text-right flex items-center justify-end gap-2">
-            ${isPending ? `<button type="button" onclick="approveTeamAdmin(${u.id})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-bold cursor-pointer">Accept &amp; Approve</button>` : ''}
-            ${!isSelf ? `<button type="button" onclick="removeTeamAdmin(${u.id})" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-[12px] font-bold cursor-pointer">${isPending ? 'Reject' : 'Remove'}</button>` : '<span class="text-[11px] text-emerald-600 font-bold">You</span>'}
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <div class="inline-flex items-center justify-end gap-2">
+              ${isPending ? `<button type="button" onclick="approveTeamAdmin(${u.id})" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-bold cursor-pointer whitespace-nowrap">Accept &amp; Approve</button>` : ''}
+              ${!isSelf ? `<button type="button" onclick="removeTeamAdmin(${u.id})" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-[12px] font-bold cursor-pointer whitespace-nowrap">${isPending ? 'Reject' : 'Remove'}</button>` : '<span class="text-[11px] text-emerald-600 font-bold">You</span>'}
+            </div>
           </td>
         </tr>
       `;
