@@ -333,13 +333,14 @@ def init_db():
         cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES ('dubeyutkarsh461@gmail.com', 'Founder');")
 
         # Seed default admin accounts if admin_users is empty
-        cur.execute("SELECT COUNT(*) FROM admin_users;")
-        if cur.fetchone()[0] == 0:
-            default_pw = os.environ.get("ADMIN_PASSWORD", "SweepSage@2026")
-            for admin_email, admin_name, admin_role in [
-                ("dubeyutkarsh461@gmail.com", "Utkarsh Dubey", "Founder"),
-                ("admin@sweepsage.com", "SweepSage Admin", "Admin"),
-            ]:
+        default_pw = os.environ.get("ADMIN_PASSWORD", "SweepSage@2026")
+        for admin_email, admin_name, admin_role in [
+            ("dubeyutkarsh461@gmail.com", "Utkarsh Dubey", "Founder"),
+            ("sweepsage27@gmail.com", "SweepSage Official", "Admin"),
+            ("admin@sweepsage.com", "SweepSage Admin", "Admin"),
+        ]:
+            cur.execute("SELECT id FROM admin_users WHERE email = ?;", (admin_email,))
+            if not cur.fetchone():
                 salt = secrets.token_hex(16)
                 pw_hash = hashlib.pbkdf2_hmac("sha256", default_pw.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
                 cur.execute(
@@ -1905,6 +1906,96 @@ async def admin_login(request: Request):
         max_age=86400
     )
     return resp
+
+
+@app.post("/api/admin/register", status_code=status.HTTP_201_CREATED)
+async def admin_register(request: Request):
+    """Create a new admin login ID in SQLite and start an authenticated session."""
+    data = await request.json()
+    name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    role = (data.get("role") or "Admin").strip() or "Admin"
+
+    if not name or not email or not password:
+        raise HTTPException(status_code=400, detail="Name, email, and password are required.")
+    if "@" not in email or "." not in email:
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id FROM admin_users WHERE email = ?;", (email,))
+    if cur.fetchone():
+        conn.close()
+        raise HTTPException(status_code=409, detail="An admin account with this email already exists.")
+
+    pw_hash, salt = hash_password(password)
+    cur.execute(
+        "INSERT INTO admin_users (email, name, role, password_hash, salt, active) VALUES (?, ?, ?, ?, ?, 1);",
+        (email, name, role, pw_hash, salt)
+    )
+    # Also authorize in crm_coordinators
+    cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES (?, ?);", (email, role))
+
+    token = "ss_adm_" + secrets.token_urlsafe(32)
+    expires_at = (datetime.utcnow() + timedelta(hours=24)).isoformat()
+    cur.execute(
+        "INSERT INTO admin_sessions (token, email, name, role, expires_at) VALUES (?, ?, ?, ?, ?);",
+        (token, email, name, role, expires_at)
+    )
+    conn.commit()
+    conn.close()
+
+    resp = JSONResponse({
+        "success": True,
+        "token": token,
+        "email": email,
+        "name": name,
+        "role": role,
+        "message": "Admin ID created and logged in successfully"
+    }, status_code=201)
+    resp.set_cookie(
+        key="ss_admin_session",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        max_age=86400
+    )
+    return resp
+
+
+@app.get("/api/admin/users")
+def list_admin_users(request: Request):
+    """List all registered admin accounts (without password hashes)."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id, email, name, role, active, created_at FROM admin_users ORDER BY id ASC;")
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return JSONResponse({"success": True, "users": rows})
+
+
+@app.delete("/api/admin/users/{user_id}")
+def delete_admin_user(user_id: int, request: Request):
+    """Delete an admin account (prevents deleting the currently logged-in admin)."""
+    admin = require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT email FROM admin_users WHERE id = ?;", (user_id,))
+    row = cur.fetchone()
+    if not row:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Admin user not found")
+    if row["email"].lower() == admin["email"].lower():
+        conn.close()
+        raise HTTPException(status_code=400, detail="You cannot delete your own active admin account.")
+    cur.execute("DELETE FROM admin_users WHERE id = ?;", (user_id,))
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "id": user_id})
 
 
 @app.post("/api/admin/logout")

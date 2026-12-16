@@ -288,10 +288,16 @@
               <strong id="admin-user-name" class="text-[12px] font-bold text-slate-800 block truncate">Admin</strong>
               <span id="admin-user-email" class="text-[11px] text-slate-400 block truncate"></span>
             </div>
-            <button type="button" onclick="handleAdminLogout()" title="Logout"
-              class="px-2 py-1 rounded bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-[11px] font-bold transition-colors cursor-pointer">
-              Logout
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openManageAdminUsersModal()" title="Manage Admin IDs"
+                class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer">
+                IDs
+              </button>
+              <button type="button" onclick="handleAdminLogout()" title="Logout"
+                class="px-2 py-1 rounded bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-[11px] font-bold transition-colors cursor-pointer">
+                Logout
+              </button>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-400">
@@ -2367,19 +2373,68 @@
     </div>
   </div>
 
+  <!-- MODAL: MANAGE ADMIN IDS -->
+  <div id="manageAdminUsersModal"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl relative">
+      <button type="button" onclick="closeModal('manageAdminUsersModal')"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 text-2xl font-bold cursor-pointer">&times;</button>
+      <h3 class="font-headline font-bold text-lg text-slate-900 mb-1">Admin Login IDs</h3>
+      <p class="text-[12px] text-slate-500 mb-4">View registered administrator accounts or create a new login ID in SQLite.</p>
+
+      <div id="admin-users-list" class="space-y-2 mb-5"></div>
+
+      <form onsubmit="handleCreateTeamAdmin(event)" class="pt-4 border-t border-slate-100 space-y-3 text-[13px]">
+        <strong class="block text-slate-800 text-[12px] uppercase tracking-wider">Create New Admin ID</strong>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="text" id="team-admin-name" required placeholder="Full Name"
+            class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          <select id="team-admin-role" class="px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-coral">
+            <option value="Admin">Admin</option>
+            <option value="Coordinator">Coordinator</option>
+            <option value="Manager">Manager</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="email" id="team-admin-email" required placeholder="Email ID"
+            class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          <input type="password" id="team-admin-password" required minlength="6" placeholder="Password (min 6 chars)"
+            class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-label font-bold cursor-pointer">
+          + Create Admin ID
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- SECURE ADMIN LOGIN GATE OVERLAY -->
   <div id="adminLoginGate"
     class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-2xl max-w-md w-full p-7 shadow-2xl border border-slate-200">
-      <div class="flex items-center gap-3 mb-5">
+      <div class="flex items-center gap-3 mb-4">
         <img src="image/logo.png" alt="SweepSage" class="w-10 h-10 rounded-xl shadow-xs">
         <div>
           <h2 class="font-headline font-bold text-xl text-slate-900 leading-tight">SweepSage Admin Console</h2>
-          <span class="text-[12px] text-slate-500">Sign in with your administrator credentials</span>
+          <span class="text-[12px] text-slate-500">Sign in or create a new administrator ID</span>
         </div>
       </div>
 
-      <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-[13px]">
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4 text-[12px] font-bold">
+        <button type="button" id="auth-tab-login" onclick="switchAdminAuthMode('login')"
+          class="py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer">
+          Sign In
+        </button>
+        <button type="button" id="auth-tab-register" onclick="switchAdminAuthMode('register')"
+          class="py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer">
+          Create Admin ID
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4 text-[13px]">
         <div>
           <label class="font-semibold text-slate-700 block mb-1">Admin Email</label>
           <input type="email" id="admin-login-email" required value="dubeyutkarsh461@gmail.com"
@@ -2397,6 +2452,41 @@
           Sign In to Dashboard
         </button>
       </form>
+
+      <!-- Register Form -->
+      <form id="admin-register-form" onsubmit="handleAdminRegister(event)" class="space-y-3.5 text-[13px] hidden">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Full Name *</label>
+            <input type="text" id="admin-reg-name" required placeholder="e.g. Utkarsh Dubey"
+              class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Role</label>
+            <select id="admin-reg-role" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-coral">
+              <option value="Admin">Admin</option>
+              <option value="Founder">Founder</option>
+              <option value="Coordinator">Coordinator</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Email ID *</label>
+          <input type="email" id="admin-reg-email" required placeholder="you@sweepsage.com"
+            class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Password (min 6 chars) *</label>
+          <input type="password" id="admin-reg-password" required minlength="6" placeholder="Create strong password"
+            class="w-full px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-coral">
+        </div>
+        <div id="admin-register-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
+        <button type="submit" id="admin-register-submit"
+          class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
+          Create Admin ID &amp; Enter
+        </button>
+      </form>
+
       <p class="text-[11px] text-slate-400 mt-4 text-center">
         Protected by Python FastAPI PBKDF2 Authentication &amp; SQLite Sessions
       </p>
@@ -4651,6 +4741,111 @@ www.sweepsage.com`;
           errBox.textContent = res.message || 'Invalid credentials';
           errBox.classList.remove('hidden');
         }
+      }
+    }
+
+    function switchAdminAuthMode(mode) {
+      const loginForm = document.getElementById('admin-login-form');
+      const regForm = document.getElementById('admin-register-form');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+      if (!loginForm || !regForm) return;
+      if (mode === 'register') {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabReg.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer';
+        tabLogin.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer';
+      } else {
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        tabLogin.className = 'py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer';
+        tabReg.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer';
+      }
+    }
+
+    async function handleAdminRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('admin-reg-name').value.trim();
+      const role = document.getElementById('admin-reg-role').value;
+      const email = document.getElementById('admin-reg-email').value.trim();
+      const password = document.getElementById('admin-reg-password').value;
+      const errBox = document.getElementById('admin-register-error');
+      const btn = document.getElementById('admin-register-submit');
+      if (errBox) errBox.classList.add('hidden');
+      if (btn) btn.textContent = 'Creating ID...';
+
+      const res = await window.SweepSageAPI.registerAdmin(name, email, password, role);
+      if (btn) btn.textContent = 'Create Admin ID & Enter';
+
+      if (res && res.success) {
+        e.target.reset();
+        showToast(`Admin ID created for ${res.email}!`);
+        verifyAdminSession();
+      } else {
+        if (errBox) {
+          errBox.textContent = res.message || 'Could not create admin ID';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function openManageAdminUsersModal() {
+      openModal('manageAdminUsersModal');
+      await renderAdminUsersList();
+    }
+
+    async function renderAdminUsersList() {
+      const container = document.getElementById('admin-users-list');
+      if (!container || !window.SweepSageAPI) return;
+      try {
+        const res = await window.SweepSageAPI.getAdminUsers();
+        const users = res.users || [];
+        const currentEmail = (document.getElementById('admin-user-email')?.textContent || '').toLowerCase();
+        container.innerHTML = users.map(u => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[12px]">
+            <div>
+              <strong class="text-slate-900 block">${u.name} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 ml-1">${u.role}</span></strong>
+              <span class="text-slate-500">${u.email}</span>
+            </div>
+            ${u.email.toLowerCase() !== currentEmail ? `<button type="button" onclick="removeTeamAdmin(${u.id})" class="px-2 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-bold cursor-pointer">Remove</button>` : '<span class="text-[11px] font-bold text-emerald-600">Active</span>'}
+          </div>
+        `).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="text-red-500 text-[12px]">Could not load admin users.</div>`;
+      }
+    }
+
+    async function handleCreateTeamAdmin(e) {
+      e.preventDefault();
+      const name = document.getElementById('team-admin-name').value.trim();
+      const role = document.getElementById('team-admin-role').value;
+      const email = document.getElementById('team-admin-email').value.trim();
+      const password = document.getElementById('team-admin-password').value;
+      const base = window.SweepSageAPI.getBaseUrl();
+      try {
+        const res = await fetch(`${base}/api/admin/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, role })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || 'Failed to create ID');
+        e.target.reset();
+        showToast(`New Admin ID created: ${email}`);
+        renderAdminUsersList();
+      } catch (err) {
+        showToast(err.message || 'Error creating admin ID');
+      }
+    }
+
+    async function removeTeamAdmin(id) {
+      if (!confirm('Delete this Admin ID?')) return;
+      try {
+        await window.SweepSageAPI.deleteAdminUser(id);
+        showToast('Admin ID deleted');
+        renderAdminUsersList();
+      } catch (err) {
+        showToast(err.message || 'Could not delete Admin ID');
       }
     }
 

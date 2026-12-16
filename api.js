@@ -444,6 +444,50 @@
       }
     },
 
+    async registerAdmin(name, email, password, role = "Admin") {
+      const base = this.getBaseUrl();
+      try {
+        const res = await fetch(`${base}/api/admin/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ name, email, password, role })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.token) {
+          localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
+          return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
+        }
+        return { success: false, message: data.detail || "Could not create admin ID" };
+      } catch (err) {
+        console.warn("[SweepSage API] Admin register fetch error:", err);
+        return { success: false, message: "Backend server unreachable. Start uvicorn main:app." };
+      }
+    },
+
+    async getAdminUsers() {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/users`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to fetch admin users");
+      return await res.json();
+    },
+
+    async deleteAdminUser(id) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Failed to delete admin user");
+      return data;
+    },
+
     async logoutAdmin() {
       const base = this.getBaseUrl();
       try {
