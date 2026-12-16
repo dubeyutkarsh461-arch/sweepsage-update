@@ -170,9 +170,9 @@
 </head>
 
 <body
-  class="min-h-screen bg-slate-50 text-slate-900 font-body antialiased flex flex-col selection:bg-coral/20 selection:text-coral-dark">
+  class="min-h-screen bg-slate-50 text-slate-900 font-body antialiased flex flex-col overflow-x-hidden selection:bg-coral/20 selection:text-coral-dark">
 
-  <div class="min-h-screen flex flex-col lg:flex-row">
+  <div class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- MOBILE SIDEBAR BACKDROP -->
     <div id="sidebar-backdrop" onclick="closeMobileSidebar()"
@@ -366,7 +366,7 @@
       </header>
 
       <!-- CONTENT BODY -->
-      <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full">
+      <div class="p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 space-y-6 max-w-7xl w-full">
 
         <!-- ========================================================
              TAB 1: LIVE DISPATCH VIEW
@@ -1084,6 +1084,35 @@
 
       </div>
     </main>
+
+    <!-- MOBILE BOTTOM QUICK-NAV BAR -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 h-16 px-1 shadow-lg" aria-label="Mobile Quick Navigation">
+      <button type="button" onclick="switchTab('dispatch')" id="mob-nav-dispatch"
+        class="flex flex-col items-center justify-center gap-0.5 text-coral font-bold text-[10px] cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">bolt</span>
+        <span>Dispatch</span>
+      </button>
+      <button type="button" onclick="switchTab('orders')" id="mob-nav-orders"
+        class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-[10px] cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+        <span>Bookings</span>
+      </button>
+      <button type="button" onclick="switchTab('creators')" id="mob-nav-creators"
+        class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-[10px] cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">badge</span>
+        <span>Creators</span>
+      </button>
+      <button type="button" onclick="switchTab('payouts')" id="mob-nav-payouts"
+        class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-[10px] cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">payments</span>
+        <span>Payouts</span>
+      </button>
+      <button type="button" onclick="switchTab('admin-requests')" id="mob-nav-admin-requests"
+        class="relative flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-[10px] cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+        <span>Requests</span>
+      </button>
+    </nav>
   </div>
 
   <!-- ========================================================
@@ -1226,7 +1255,7 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-[12px] font-label font-semibold text-slate-700 block mb-1">Customer Full Name</label>
             <input type="text" id="dispatch-cust-name" placeholder="e.g. Rahul Sharma"
@@ -1248,7 +1277,7 @@
             required>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-[12px] font-label font-semibold text-slate-700 block mb-1">Assign Standby Creator</label>
             <select id="dispatch-creator-select"
@@ -1327,7 +1356,7 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-[12px] font-label font-semibold text-slate-700 block mb-1">Package Name</label>
             <input type="text" id="photo-pkg-name" placeholder="e.g. Deluxe Couple Shoot"
@@ -2306,7 +2335,7 @@
           <input type="text" id="creator-name" required placeholder="e.g. Aman Sharma"
             class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Role / Specialty *</label>
             <input type="text" id="creator-role" required placeholder="e.g. Lead Portrait Creator"
@@ -2323,7 +2352,7 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Phone</label>
             <input type="tel" id="creator-phone" placeholder="+91 98..."
@@ -2362,7 +2391,7 @@
           <input type="text" id="vip-name" required placeholder="e.g. Vikram Malhotra"
             class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Phone *</label>
             <input type="tel" id="vip-phone" required placeholder="+91 98..."
@@ -2409,7 +2438,7 @@
           <input type="text" id="payout-creator-name" required placeholder="e.g. Aman Sharma"
             class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="font-semibold text-slate-700 block mb-1">Amount (₹) *</label>
             <input type="number" id="payout-amount" required min="1" placeholder="1499"
@@ -2447,7 +2476,7 @@
 
       <form onsubmit="handleCreateTeamAdmin(event)" class="pt-4 border-t border-slate-100 space-y-3 text-[13px]">
         <strong class="block text-slate-800 text-[12px] uppercase tracking-wider">Create New Admin ID</strong>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="text" id="team-admin-name" required placeholder="Full Name"
             class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
           <select id="team-admin-role" class="px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-coral">
@@ -2456,7 +2485,7 @@
             <option value="Manager">Manager</option>
           </select>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input type="email" id="team-admin-email" required placeholder="Email ID"
             class="px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
           <input type="password" id="team-admin-password" required minlength="6" placeholder="Password (min 6 chars)"
@@ -2472,8 +2501,8 @@
 
   <!-- SECURE ADMIN LOGIN GATE OVERLAY -->
   <div id="adminLoginGate"
-    class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full p-7 shadow-2xl border border-slate-200">
+    class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 my-auto">
       <div class="flex items-center gap-3 mb-4">
         <img src="image/logo.png" alt="SweepSage" class="w-10 h-10 rounded-xl shadow-xs">
         <div>
@@ -2640,7 +2669,7 @@
 
   <!-- TOAST NOTIFICATION -->
   <div id="dashboard-toast"
-    class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-[13px] px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
+    class="fixed bottom-20 lg:bottom-6 right-4 left-4 sm:left-auto sm:right-6 z-50 bg-slate-900 text-white text-[13px] px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
     <span id="toast-text">Update saved</span>
   </div>
@@ -4523,6 +4552,19 @@ www.sweepsage.com`;
         activeBtn.classList.add('bg-coral/10', 'text-coral', 'font-bold');
         activeBtn.classList.remove('text-slate-600', 'font-medium');
       }
+
+      // Sync mobile bottom nav active state
+      ['dispatch', 'orders', 'creators', 'payouts', 'admin-requests'].forEach(mt => {
+        const mb = document.getElementById('mob-nav-' + mt);
+        if (!mb) return;
+        if (mt === tabId) {
+          mb.classList.add('text-coral', 'font-bold');
+          mb.classList.remove('text-slate-500', 'font-medium');
+        } else {
+          mb.classList.remove('text-coral', 'font-bold');
+          mb.classList.add('text-slate-500', 'font-medium');
+        }
+      });
 
       const titles = {
         dispatch: { title: "Live Dispatch Operations", sub: "Monitoring real-time instant photographers & doorstep service requests" },
