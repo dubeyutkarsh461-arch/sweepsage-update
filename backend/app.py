@@ -13,7 +13,10 @@ import os
 import shutil
 import random
 import string
-from datetime import datetime
+import hashlib
+import hmac
+import secrets
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 
@@ -248,11 +251,101 @@ def init_db():
         );
         """)
 
+        # 7. Admin Users & Sessions Tables
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS admin_users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT UNIQUE NOT NULL,
+            name TEXT NOT NULL,
+            role TEXT DEFAULT 'Admin',
+            password_hash TEXT NOT NULL,
+            salt TEXT NOT NULL,
+            active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS admin_sessions (
+            token TEXT PRIMARY KEY,
+            email TEXT NOT NULL,
+            name TEXT,
+            role TEXT DEFAULT 'Admin',
+            expires_at TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
+        # 8. Field Creators Roster Table
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS creators (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            role TEXT NOT NULL,
+            category TEXT DEFAULT 'photographer',
+            hub TEXT DEFAULT 'Delhi NCR',
+            phone TEXT,
+            upi TEXT,
+            gear TEXT,
+            rating REAL DEFAULT 5.0,
+            shoots INTEGER DEFAULT 0,
+            status TEXT DEFAULT 'Standby • Ready',
+            img TEXT,
+            active INTEGER DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
+        # 9. VIP Members / Patrons Table
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS vip_members (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT,
+            email TEXT,
+            tier TEXT DEFAULT 'Gold Concierge',
+            hub TEXT DEFAULT 'Delhi NCR',
+            notes TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
+        # 10. Creator Payouts Ledger Table
+        cur.execute("""
+        CREATE TABLE IF NOT EXISTS payouts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            creator_name TEXT NOT NULL,
+            creator_id INTEGER,
+            amount REAL NOT NULL DEFAULT 0,
+            shoots_label TEXT,
+            upi TEXT,
+            status TEXT DEFAULT 'Pending Release',
+            reference TEXT,
+            released_at TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        """)
+
         # Run schema migrations for any existing tables
         run_migrations(conn)
 
         # Seed founder email if empty
         cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES ('dubeyutkarsh461@gmail.com', 'Founder');")
+
+        # Seed default admin accounts if admin_users is empty
+        cur.execute("SELECT COUNT(*) FROM admin_users;")
+        if cur.fetchone()[0] == 0:
+            default_pw = os.environ.get("ADMIN_PASSWORD", "SweepSage@2026")
+            for admin_email, admin_name, admin_role in [
+                ("dubeyutkarsh461@gmail.com", "Utkarsh Dubey", "Founder"),
+                ("admin@sweepsage.com", "SweepSage Admin", "Admin"),
+            ]:
+                salt = secrets.token_hex(16)
+                pw_hash = hashlib.pbkdf2_hmac("sha256", default_pw.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
+                cur.execute(
+                    "INSERT INTO admin_users (email, name, role, password_hash, salt, active) VALUES (?, ?, ?, ?, ?, 1);",
+                    (admin_email, admin_name, admin_role, pw_hash, salt)
+                )
 
         conn.commit()
         conn.close()
@@ -262,6 +355,66 @@ def init_db():
 
 # Initialize database schema and tables
 init_db()
+
+
+# -------------------------------------------------------------
+# AUTHENTICATION & SESSION HELPERS
+# -------------------------------------------------------------
+
+def hash_password(password: str, salt: Optional[str] = None) -> tuple:
+    """Hash a password using PBKDF2-HMAC-SHA256."""
+    if not salt:
+        salt = secrets.token_hex(16)
+    pw_hash = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
+    return pw_hash, salt
+
+
+def verify_password(password: str, stored_hash: str, salt: str) -> bool:
+    """Constant-time verification of PBKDF2-HMAC-SHA256 password hash."""
+    computed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
+    return hmac.compare_digest(computed, stored_hash)
+
+
+def get_current_admin(request: Request) -> Optional[Dict[str, Any]]:
+    """Extract and validate admin session token from Bearer header or cookie."""
+    token = None
+    auth_header = request.headers.get("Authorization") or ""
+    if auth_header.lower().startswith("bearer "):
+        token = auth_header[7:].strip()
+    if not token:
+        token = request.cookies.get("ss_admin_session")
+    if not token:
+        return None
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT token, email, name, role, expires_at FROM admin_sessions WHERE token = ?;", (token,))
+    row = cur.fetchone()
+    if not row:
+        conn.close()
+        return None
+
+    try:
+        expires_at = datetime.fromisoformat(row["expires_at"])
+        if datetime.utcnow() > expires_at:
+            cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (token,))
+            conn.commit()
+            conn.close()
+            return None
+    except Exception:
+        conn.close()
+        return None
+
+    conn.close()
+    return {"token": row["token"], "email": row["email"], "name": row["name"], "role": row["role"]}
+
+
+def require_admin(request: Request) -> Dict[str, Any]:
+    """Enforce valid admin session for protected endpoints."""
+    admin = get_current_admin(request)
+    if not admin:
+        raise HTTPException(status_code=401, detail="Admin authentication required. Please log in.")
+    return admin
 
 
 # -------------------------------------------------------------
@@ -898,8 +1051,9 @@ async def update_booking_status(reference: str, request: Request):
 
 
 @app.delete("/api/bookings/{reference}")
-def delete_booking(reference: str):
+def delete_booking(reference: str, request: Request):
     """Delete a booking from the database (Admin only)."""
+    require_admin(request)
     clean_ref = reference.strip().replace("#", "")
     conn = get_db_connection()
     cur = conn.cursor()
@@ -922,8 +1076,9 @@ def delete_booking(reference: str):
 
 
 @app.post("/api/bookings/clear-all")
-def clear_all_bookings():
+def clear_all_bookings(request: Request):
     """Wipe all bookings from SQLite database (Operations / Admin Reset)."""
+    require_admin(request)
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute("DELETE FROM bookings;")
@@ -1398,34 +1553,443 @@ def delete_travel_destination(dest_id: str):
 
 
 # -------------------------------------------------------------
-# ADMIN AUTHENTICATION
+# FIELD CREATORS ROSTER CRUD API
+# -------------------------------------------------------------
+
+@app.get("/api/creators")
+def get_creators():
+    """List all field creators from SQLite."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM creators ORDER BY id DESC;")
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return JSONResponse({"success": True, "creators": rows})
+
+
+@app.post("/api/creators", status_code=status.HTTP_201_CREATED)
+async def create_creator(request: Request):
+    """Onboard a new creator into SQLite."""
+    require_admin(request)
+    data = await request.json()
+    name = (data.get("name") or "").strip()
+    role = (data.get("role") or "").strip()
+    if not name or not role:
+        raise HTTPException(status_code=400, detail="Creator name and role are required.")
+
+    category = (data.get("category") or "photographer").strip().lower()
+    hub = (data.get("hub") or "Delhi NCR").strip()
+    phone = (data.get("phone") or "").strip()
+    upi = (data.get("upi") or "").strip()
+    gear = (data.get("gear") or "Pro Studio Kit").strip()
+    creator_status = (data.get("status") or "Standby • Ready").strip()
+    img = (data.get("img") or "image/founder.png").strip()
+    try:
+        rating = float(data.get("rating") or 5.0)
+    except Exception:
+        rating = 5.0
+    try:
+        shoots = int(data.get("shoots") or 0)
+    except Exception:
+        shoots = 0
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO creators (name, role, category, hub, phone, upi, gear, rating, shoots, status, img, active)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1);
+    """, (name, role, category, hub, phone, upi, gear, rating, shoots, creator_status, img))
+    new_id = cur.lastrowid
+    conn.commit()
+    cur.execute("SELECT * FROM creators WHERE id = ?;", (new_id,))
+    creator = dict(cur.fetchone())
+    conn.close()
+    return JSONResponse({"success": True, "creator": creator}, status_code=201)
+
+
+@app.patch("/api/creators/{creator_id}")
+async def update_creator(creator_id: int, request: Request):
+    """Update creator status, hub, or details."""
+    require_admin(request)
+    data = await request.json()
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM creators WHERE id = ?;", (creator_id,))
+    existing = cur.fetchone()
+    if not existing:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Creator not found")
+
+    allowed = ["name", "role", "category", "hub", "phone", "upi", "gear", "status", "rating", "shoots", "active"]
+    updates = []
+    params = []
+    for k in allowed:
+        if k in data:
+            updates.append(f"{k} = ?")
+            params.append(data[k])
+
+    if updates:
+        params.append(creator_id)
+        cur.execute(f"UPDATE creators SET {', '.join(updates)} WHERE id = ?;", params)
+        conn.commit()
+
+    cur.execute("SELECT * FROM creators WHERE id = ?;", (creator_id,))
+    updated = dict(cur.fetchone())
+    conn.close()
+    return JSONResponse({"success": True, "creator": updated})
+
+
+@app.delete("/api/creators/{creator_id}")
+def delete_creator(creator_id: int, request: Request):
+    """Delete a creator from SQLite."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM creators WHERE id = ?;", (creator_id,))
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "id": creator_id})
+
+
+# -------------------------------------------------------------
+# VIP MEMBERS / PATRONS CRUD API (MERGED WITH REAL BOOKINGS)
+# -------------------------------------------------------------
+
+@app.get("/api/vip")
+def get_vip_members(search: Optional[str] = None):
+    """Return VIP patrons from vip_members enriched with real booking spend & count."""
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute("SELECT * FROM vip_members ORDER BY id DESC;")
+    vip_rows = [dict(r) for r in cur.fetchall()]
+
+    cur.execute("SELECT customer_name, customer_phone, customer_email, location, price FROM bookings;")
+    booking_rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+
+    # Aggregate real customer spend/orders by phone or name
+    spend_by_phone = {}
+    for b in booking_rows:
+        ph = (b.get("customer_phone") or "").strip()
+        key = ph[-10:] if len(ph) >= 10 else (b.get("customer_name") or "").strip().lower()
+        if not key:
+            continue
+        digits = "".join(ch for ch in str(b.get("price") or "0") if ch.isdigit())
+        amt = int(digits) if digits else 0
+        if key not in spend_by_phone:
+            spend_by_phone[key] = {"orders": 0, "spend": 0}
+        spend_by_phone[key]["orders"] += 1
+        spend_by_phone[key]["spend"] += amt
+
+    results = []
+    for v in vip_rows:
+        ph = (v.get("phone") or "").strip()
+        key = ph[-10:] if len(ph) >= 10 else (v.get("name") or "").strip().lower()
+        agg = spend_by_phone.get(key, {"orders": 0, "spend": 0})
+        v["orders"] = agg["orders"]
+        v["spend"] = agg["spend"]
+        results.append(v)
+
+    if search:
+        q = search.strip().lower()
+        results = [
+            v for v in results
+            if q in (v.get("name") or "").lower()
+            or q in (v.get("phone") or "").lower()
+            or q in (v.get("hub") or "").lower()
+            or q in (v.get("tier") or "").lower()
+        ]
+
+    return JSONResponse({"success": True, "vip_members": results})
+
+
+@app.post("/api/vip", status_code=status.HTTP_201_CREATED)
+async def create_vip_member(request: Request):
+    """Add a VIP patron to SQLite."""
+    require_admin(request)
+    data = await request.json()
+    name = (data.get("name") or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Member name is required.")
+
+    phone = (data.get("phone") or "").strip()
+    email = (data.get("email") or "").strip()
+    tier = (data.get("tier") or "Gold Concierge").strip()
+    hub = (data.get("hub") or "Delhi NCR").strip()
+    notes = (data.get("notes") or "").strip()
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO vip_members (name, phone, email, tier, hub, notes)
+        VALUES (?, ?, ?, ?, ?, ?);
+    """, (name, phone, email, tier, hub, notes))
+    new_id = cur.lastrowid
+    conn.commit()
+    cur.execute("SELECT * FROM vip_members WHERE id = ?;", (new_id,))
+    member = dict(cur.fetchone())
+    conn.close()
+    return JSONResponse({"success": True, "member": member}, status_code=201)
+
+
+@app.delete("/api/vip/{vip_id}")
+def delete_vip_member(vip_id: int, request: Request):
+    """Delete a VIP patron from SQLite."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM vip_members WHERE id = ?;", (vip_id,))
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "id": vip_id})
+
+
+# -------------------------------------------------------------
+# CREATOR PAYOUTS LEDGER CRUD API
+# -------------------------------------------------------------
+
+@app.get("/api/payouts")
+def get_payouts(request: Request):
+    """List all payouts and real summary metrics."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM payouts ORDER BY id DESC;")
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+
+    pending_rows = [r for r in rows if r.get("status") != "Settled & Paid"]
+    settled_rows = [r for r in rows if r.get("status") == "Settled & Paid"]
+    pending_amount = sum(float(r.get("amount") or 0) for r in pending_rows)
+    settled_amount = sum(float(r.get("amount") or 0) for r in settled_rows)
+    success_rate = round((len(settled_rows) / len(rows)) * 100, 1) if rows else 100.0
+
+    return JSONResponse({
+        "success": True,
+        "payouts": rows,
+        "summary": {
+            "pending_amount": pending_amount,
+            "pending_count": len(pending_rows),
+            "settled_amount": settled_amount,
+            "settled_count": len(settled_rows),
+            "success_rate": success_rate
+        }
+    })
+
+
+@app.post("/api/payouts", status_code=status.HTTP_201_CREATED)
+async def create_payout(request: Request):
+    """Record a new creator payout in SQLite."""
+    require_admin(request)
+    data = await request.json()
+    creator_name = (data.get("creator_name") or "").strip()
+    if not creator_name:
+        raise HTTPException(status_code=400, detail="Creator name is required.")
+
+    try:
+        amount = float(data.get("amount") or 0)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Valid numeric payout amount is required.")
+
+    shoots_label = (data.get("shoots_label") or "1 Booking").strip()
+    upi = (data.get("upi") or "").strip()
+    payout_status = (data.get("status") or "Pending Release").strip()
+    ref = (data.get("reference") or ("PAY-" + secrets.token_hex(3).upper())).strip()
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        INSERT INTO payouts (creator_name, amount, shoots_label, upi, status, reference)
+        VALUES (?, ?, ?, ?, ?, ?);
+    """, (creator_name, amount, shoots_label, upi, payout_status, ref))
+    new_id = cur.lastrowid
+    conn.commit()
+    cur.execute("SELECT * FROM payouts WHERE id = ?;", (new_id,))
+    payout = dict(cur.fetchone())
+    conn.close()
+    return JSONResponse({"success": True, "payout": payout}, status_code=201)
+
+
+@app.post("/api/payouts/{payout_id}/release")
+def release_payout(payout_id: int, request: Request):
+    """Mark a single payout as Settled & Paid in SQLite."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT * FROM payouts WHERE id = ?;", (payout_id,))
+    if not cur.fetchone():
+        conn.close()
+        raise HTTPException(status_code=404, detail="Payout not found")
+
+    now_iso = datetime.utcnow().isoformat()
+    cur.execute("UPDATE payouts SET status = 'Settled & Paid', released_at = ? WHERE id = ?;", (now_iso, payout_id))
+    conn.commit()
+    cur.execute("SELECT * FROM payouts WHERE id = ?;", (payout_id,))
+    updated = dict(cur.fetchone())
+    conn.close()
+    return JSONResponse({"success": True, "payout": updated})
+
+
+@app.post("/api/payouts/release-all")
+def release_all_payouts(request: Request):
+    """Mark all pending payouts as Settled & Paid in SQLite."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    now_iso = datetime.utcnow().isoformat()
+    cur.execute("UPDATE payouts SET status = 'Settled & Paid', released_at = ? WHERE status != 'Settled & Paid';", (now_iso,))
+    affected = cur.rowcount
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "released_count": affected})
+
+
+@app.delete("/api/payouts/{payout_id}")
+def delete_payout(payout_id: int, request: Request):
+    """Delete a payout record from SQLite."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM payouts WHERE id = ?;", (payout_id,))
+    conn.commit()
+    conn.close()
+    return JSONResponse({"success": True, "id": payout_id})
+
+
+# -------------------------------------------------------------
+# ADMIN AUTHENTICATION, SESSIONS & REAL-TIME STATS
 # -------------------------------------------------------------
 
 @app.post("/api/admin/login")
 async def admin_login(request: Request):
-    """Admin login endpoint."""
+    """Verify admin email & password against admin_users and create server session."""
     data = await request.json()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
-    # Founder/lead credentials check
+    if not email or not password:
+        raise HTTPException(status_code=400, detail="Email and password are required.")
+
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT email, role FROM crm_coordinators WHERE email = ?;", (email,))
-    coord = cur.fetchone()
+    cur.execute("SELECT * FROM admin_users WHERE email = ? AND active = 1;", (email,))
+    user = cur.fetchone()
+
+    if not user or not verify_password(password, user["password_hash"], user["salt"]):
+        conn.close()
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    token = "ss_adm_" + secrets.token_urlsafe(32)
+    expires_at = (datetime.utcnow() + timedelta(hours=24)).isoformat()
+    cur.execute(
+        "INSERT INTO admin_sessions (token, email, name, role, expires_at) VALUES (?, ?, ?, ?, ?);",
+        (token, user["email"], user["name"], user["role"], expires_at)
+    )
+    conn.commit()
     conn.close()
 
-    # Allow authorized coordinator or master pass
-    if coord or email in ["dubeyutkarsh461@gmail.com", "admin@sweepsage.com"]:
-        return JSONResponse({
-            "success": True,
-            "token": "ss_auth_admin_" + ''.join(random.choices(string.ascii_letters + string.digits, k=32)),
-            "email": email,
-            "role": coord["role"] if coord else "Admin",
-            "message": "Authenticated successfully"
-        })
+    resp = JSONResponse({
+        "success": True,
+        "token": token,
+        "email": user["email"],
+        "name": user["name"],
+        "role": user["role"],
+        "message": "Authenticated successfully"
+    })
+    resp.set_cookie(
+        key="ss_admin_session",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        max_age=86400
+    )
+    return resp
 
-    raise HTTPException(status_code=401, detail="Unauthorized: invalid email or access not granted")
+
+@app.post("/api/admin/logout")
+def admin_logout(request: Request):
+    """Invalidate current admin session."""
+    admin = get_current_admin(request)
+    if admin:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (admin["token"],))
+        conn.commit()
+        conn.close()
+
+    resp = JSONResponse({"success": True, "message": "Logged out successfully"})
+    resp.delete_cookie("ss_admin_session")
+    return resp
+
+
+@app.get("/api/admin/me")
+def admin_me(request: Request):
+    """Check whether the caller has a valid admin session."""
+    admin = get_current_admin(request)
+    if not admin:
+        return JSONResponse({"authenticated": False}, status_code=401)
+    return JSONResponse({
+        "authenticated": True,
+        "email": admin["email"],
+        "name": admin["name"],
+        "role": admin["role"]
+    })
+
+
+@app.get("/api/admin/stats")
+def get_admin_stats(request: Request):
+    """Return real-time aggregated KPI metrics directly from SQLite."""
+    require_admin(request)
+    conn = get_db_connection()
+    cur = conn.cursor()
+
+    cur.execute("SELECT status, price, service FROM bookings;")
+    bookings = [dict(r) for r in cur.fetchall()]
+
+    cur.execute("SELECT status FROM creators WHERE active = 1;")
+    creators = [dict(r) for r in cur.fetchall()]
+
+    cur.execute("SELECT COUNT(*) FROM vip_members;")
+    vip_count = cur.fetchone()[0]
+
+    cur.execute("SELECT amount, status FROM payouts;")
+    payouts = [dict(r) for r in cur.fetchall()]
+
+    cur.execute("SELECT COUNT(*) FROM crm_invoices;")
+    crm_count = cur.fetchone()[0]
+    conn.close()
+
+    active_statuses = {"CONFIRMED", "ON_WAY", "IN_PROGRESS", "PENDING"}
+    active_bookings = sum(1 for b in bookings if (b.get("status") or "").upper() in active_statuses)
+    completed_bookings = sum(1 for b in bookings if (b.get("status") or "").upper() == "COMPLETED")
+    total_revenue = 0
+    for b in bookings:
+        digits = "".join(ch for ch in str(b.get("price") or "0") if ch.isdigit())
+        total_revenue += int(digits) if digits else 0
+
+    standby_creators = sum(1 for c in creators if "standby" in (c.get("status") or "").lower() or "ready" in (c.get("status") or "").lower())
+    busy_creators = len(creators) - standby_creators
+
+    pending_payouts = sum(float(p.get("amount") or 0) for p in payouts if p.get("status") != "Settled & Paid")
+    disbursed_payouts = sum(float(p.get("amount") or 0) for p in payouts if p.get("status") == "Settled & Paid")
+
+    return JSONResponse({
+        "success": True,
+        "stats": {
+            "total_bookings": len(bookings),
+            "active_bookings": active_bookings,
+            "completed_bookings": completed_bookings,
+            "total_revenue": total_revenue,
+            "total_creators": len(creators),
+            "standby_creators": standby_creators,
+            "busy_creators": busy_creators,
+            "vip_count": vip_count,
+            "pending_payouts": pending_payouts,
+            "disbursed_payouts": disbursed_payouts,
+            "crm_proposals": crm_count
+        }
+    })
 
 
 # -------------------------------------------------------------
@@ -1442,4 +2006,4 @@ if BASE_DIR.exists():
 if __name__ == "__main__":
     import uvicorn
     print("Starting SweepSage FastAPI Server on http://127.0.0.1:8000 ...")
-    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
+    uvicorn.run("backend.app:app", host="127.0.0.1", port=8000, reload=True)

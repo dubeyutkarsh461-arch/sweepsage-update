@@ -35,6 +35,17 @@
     }
   }
 
+  function getAuthHeaders(extra = {}) {
+    const headers = { ...extra };
+    try {
+      const token = localStorage.getItem(STORAGE_KEYS.adminAuthToken);
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+    } catch (_) {}
+    return headers;
+  }
+
   const SweepSageAPI = {
     /**
      * Determine API base URL dynamically based on execution context.
@@ -343,7 +354,11 @@
       const base = this.getBaseUrl();
 
       try {
-        await fetch(`${base}/api/bookings/${encodeURIComponent(cleanRef)}`, { method: "DELETE" });
+        await fetch(`${base}/api/bookings/${encodeURIComponent(cleanRef)}`, {
+          method: "DELETE",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
       } catch (err) {
         console.warn("[SweepSage API] deleteBooking server call notice:", err);
       }
@@ -360,7 +375,11 @@
     async clearAllBookings() {
       const base = this.getBaseUrl();
       try {
-        await fetch(`${base}/api/bookings/clear-all`, { method: "POST" });
+        await fetch(`${base}/api/bookings/clear-all`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
       } catch (err) {
         console.warn("[SweepSage API] clearAllBookings server call notice:", err);
       }
@@ -402,7 +421,7 @@
     },
 
     // ---------------------------------------------
-    // ADMIN AUTHENTICATION
+    // ADMIN AUTHENTICATION & SESSIONS
     // ---------------------------------------------
     async loginAdmin(email, password) {
       const base = this.getBaseUrl();
@@ -410,19 +429,196 @@
         const res = await fetch(`${base}/api/admin/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({ email, password })
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.token) {
-            localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
-            return { success: true, token: data.token, email: data.email, role: data.role };
-          }
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data && data.token) {
+          localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
+          return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
         }
+        return { success: false, message: data.detail || "Invalid email or password" };
       } catch (err) {
         console.warn("[SweepSage API] Admin login fetch error:", err);
+        return { success: false, message: "Backend server unreachable. Start python backend/app.py." };
       }
-      return { success: false, message: "Invalid credentials" };
+    },
+
+    async logoutAdmin() {
+      const base = this.getBaseUrl();
+      try {
+        await fetch(`${base}/api/admin/logout`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+      } catch (_) {}
+      localStorage.removeItem(STORAGE_KEYS.adminAuthToken);
+      return { success: true };
+    },
+
+    async checkAdminSession() {
+      const base = this.getBaseUrl();
+      try {
+        const res = await fetch(`${base}/api/admin/me`, {
+          method: "GET",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) {
+          return await res.json();
+        }
+      } catch (_) {}
+      return { authenticated: false };
+    },
+
+    async getAdminStats() {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/admin/stats`, {
+        method: "GET",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to fetch admin stats");
+      return await res.json();
+    },
+
+    // ---------------------------------------------
+    // CREATORS ROSTER CRUD
+    // ---------------------------------------------
+    async getCreators() {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/creators`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch creators");
+      return await res.json();
+    },
+
+    async createCreator(payload) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/creators`, {
+        method: "POST",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        credentials: "include",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Failed to onboard creator");
+      return data;
+    },
+
+    async updateCreator(id, payload) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/creators/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        credentials: "include",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Failed to update creator");
+      return data;
+    },
+
+    async deleteCreator(id) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/creators/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to delete creator");
+      return await res.json();
+    },
+
+    // ---------------------------------------------
+    // VIP MEMBERS CRUD
+    // ---------------------------------------------
+    async getVipMembers(search = "") {
+      const base = this.getBaseUrl();
+      const qs = search ? `?search=${encodeURIComponent(search)}` : "";
+      const res = await fetch(`${base}/api/vip${qs}`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch VIP members");
+      return await res.json();
+    },
+
+    async createVipMember(payload) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/vip`, {
+        method: "POST",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        credentials: "include",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Failed to add VIP member");
+      return data;
+    },
+
+    async deleteVipMember(id) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/vip/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to delete VIP member");
+      return await res.json();
+    },
+
+    // ---------------------------------------------
+    // PAYOUTS LEDGER CRUD
+    // ---------------------------------------------
+    async getPayouts() {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/payouts`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch payouts");
+      return await res.json();
+    },
+
+    async createPayout(payload) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/payouts`, {
+        method: "POST",
+        headers: getAuthHeaders({ "Content-Type": "application/json" }),
+        credentials: "include",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Failed to create payout");
+      return data;
+    },
+
+    async releasePayout(id) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/payouts/${encodeURIComponent(id)}/release`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to release payout");
+      return await res.json();
+    },
+
+    async releaseAllPayouts() {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/payouts/release-all`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to release all payouts");
+      return await res.json();
+    },
+
+    async deletePayout(id) {
+      const base = this.getBaseUrl();
+      const res = await fetch(`${base}/api/payouts/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+        credentials: "include"
+      });
+      if (!res.ok) throw new Error("Failed to delete payout");
+      return await res.json();
     },
 
     // ---------------------------------------------

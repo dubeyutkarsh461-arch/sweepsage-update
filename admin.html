@@ -282,9 +282,21 @@
           <span>Customer Orders &amp; Tracking</span>
           <span class="material-symbols-outlined text-[16px]">person</span>
         </a>
+        <div id="admin-session-box" class="hidden pt-2 border-t border-slate-100 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <strong id="admin-user-name" class="text-[12px] font-bold text-slate-800 block truncate">Admin</strong>
+              <span id="admin-user-email" class="text-[11px] text-slate-400 block truncate"></span>
+            </div>
+            <button type="button" onclick="handleAdminLogout()" title="Logout"
+              class="px-2 py-1 rounded bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-600 text-[11px] font-bold transition-colors cursor-pointer">
+              Logout
+            </button>
+          </div>
+        </div>
         <div class="flex items-center gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-400">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Bengaluru &amp; Delhi NCR Hubs</span>
+          <span>5 Active Hubs • Python SQLite</span>
         </div>
       </div>
     </aside>
@@ -334,42 +346,40 @@
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span class="text-[12px] font-label text-slate-500 block mb-1">Active Dispatches</span>
               <div class="flex items-baseline justify-between">
-                <strong id="kpi-active-count" class="font-headline font-bold text-2xl text-slate-900">4 Live</strong>
-                <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">All On
-                  Time</span>
+                <strong id="kpi-active-count" class="font-headline font-bold text-2xl text-slate-900">0 Live</strong>
+                <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Live DB</span>
               </div>
               <span class="text-[11px] text-slate-400 block mt-1">Instant response &amp; dispatch</span>
             </div>
 
             <!-- KPI 2 -->
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
-              <span class="text-[12px] font-label text-slate-500 block mb-1">Today's Revenue</span>
+              <span class="text-[12px] font-label text-slate-500 block mb-1">Total Booking Revenue</span>
               <div class="flex items-baseline justify-between">
-                <strong id="kpi-revenue" class="font-headline font-bold text-2xl text-slate-900">₹48,990</strong>
-                <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+18%</span>
+                <strong id="kpi-revenue" class="font-headline font-bold text-2xl text-slate-900">₹0</strong>
+                <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">SQLite</span>
               </div>
-              <span id="kpi-completed-text" class="text-[11px] text-slate-400 block mt-1">32 completed bookings</span>
+              <span id="kpi-completed-text" class="text-[11px] text-slate-400 block mt-1">0 total bookings handled</span>
             </div>
 
             <!-- KPI 3 -->
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
-              <span class="text-[12px] font-label text-slate-500 block mb-1">Avg Arrival Time</span>
+              <span class="text-[12px] font-label text-slate-500 block mb-1">Avg Arrival Window</span>
               <div class="flex items-baseline justify-between">
-                <strong class="font-headline font-bold text-2xl text-slate-900">8.4 mins</strong>
-                <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">Benchmark:
-                  &lt;10m</span>
+                <strong class="font-headline font-bold text-2xl text-slate-900">10–30m</strong>
+                <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">5 Cities</span>
               </div>
-              <span class="text-[11px] text-slate-400 block mt-1">Bengaluru &amp; Delhi NCR Hubs</span>
+              <span class="text-[11px] text-slate-400 block mt-1">Delhi, Noida, Ghaziabad, GKP, LKO</span>
             </div>
 
             <!-- KPI 4 -->
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span class="text-[12px] font-label text-slate-500 block mb-1">Standby Creators</span>
               <div class="flex items-baseline justify-between">
-                <strong class="font-headline font-bold text-2xl text-slate-900">10 Free</strong>
-                <span class="text-[11px] font-bold text-coral bg-coral/10 px-2 py-0.5 rounded-full">18 In Transit</span>
+                <strong id="kpi-standby-count" class="font-headline font-bold text-2xl text-slate-900">0 Free</strong>
+                <span id="kpi-busy-count" class="text-[11px] font-bold text-coral bg-coral/10 px-2 py-0.5 rounded-full">0 Active</span>
               </div>
-              <span class="text-[11px] text-slate-400 block mt-1">Ready for instant allocation</span>
+              <span class="text-[11px] text-slate-400 block mt-1">Synced from creators roster</span>
             </div>
           </div>
 
@@ -882,8 +892,8 @@
               <span class="text-[12px] text-slate-400">Active roster of verified photographers, stylists, and travel
                 leads</span>
             </div>
-            <button type="button" onclick="showToast('Creator onboarding link copied!')"
-              class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-[12px] font-label font-semibold transition-colors cursor-pointer">
+            <button type="button" onclick="openModal('onboardCreatorModal')"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-[12px] font-label font-semibold transition-colors cursor-pointer">
               + Onboard Creator
             </button>
           </div>
@@ -910,16 +920,22 @@
                 executive concierge</p>
             </div>
             <div class="text-right">
-              <span class="font-headline font-bold text-3xl text-white block">12</span>
+              <span id="vip-active-count" class="font-headline font-bold text-3xl text-white block">0</span>
               <span class="text-[11px] text-slate-400 font-label">Active Members</span>
             </div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap">
               <span class="font-headline font-bold text-[14px] text-slate-900">VIP Directory</span>
-              <input type="text" placeholder="Search members..."
-                class="px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[12px] focus:outline-none focus:border-coral">
+              <div class="flex items-center gap-2">
+                <input type="text" id="vip-search-input" oninput="renderVip(this.value)" placeholder="Search members..."
+                  class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[12px] focus:outline-none focus:border-coral">
+                <button type="button" onclick="openModal('addVipModal')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-label font-semibold transition-colors cursor-pointer">
+                  + Add VIP Patron
+                </button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-[13px]">
@@ -949,28 +965,34 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
               <span class="text-[12px] font-label text-slate-500 block mb-1">Pending Settlements</span>
-              <strong class="font-headline font-bold text-2xl text-slate-900 block">₹4,297</strong>
-              <span class="text-[11px] text-amber-600 font-bold mt-1 block">2 creators awaiting UPI release</span>
+              <strong id="payout-pending-amount" class="font-headline font-bold text-2xl text-slate-900 block">₹0</strong>
+              <span id="payout-pending-sub" class="text-[11px] text-amber-600 font-bold mt-1 block">0 creators awaiting UPI release</span>
             </div>
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
-              <span class="text-[12px] font-label text-slate-500 block mb-1">Disbursed This Month</span>
-              <strong class="font-headline font-bold text-2xl text-slate-900 block">₹1,42,800</strong>
-              <span class="text-[11px] text-emerald-600 font-bold mt-1 block">38 instant payouts processed</span>
+              <span class="text-[12px] font-label text-slate-500 block mb-1">Disbursed Total</span>
+              <strong id="payout-disbursed-amount" class="font-headline font-bold text-2xl text-slate-900 block">₹0</strong>
+              <span id="payout-disbursed-sub" class="text-[11px] text-emerald-600 font-bold mt-1 block">0 payouts processed</span>
             </div>
             <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
-              <span class="text-[12px] font-label text-slate-500 block mb-1">Payment Success Rate</span>
-              <strong class="font-headline font-bold text-2xl text-slate-900 block">99.8%</strong>
+              <span class="text-[12px] font-label text-slate-500 block mb-1">Settlement Rate</span>
+              <strong id="payout-success-rate" class="font-headline font-bold text-2xl text-slate-900 block">100%</strong>
               <span class="text-[11px] text-slate-400 block mt-1">Direct IMPS / UPI transfers</span>
             </div>
           </div>
 
           <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
               <span class="font-headline font-bold text-[14px] text-slate-900">Creator Settlement Ledger</span>
-              <button type="button" onclick="showToast('All pending payouts released!')"
-                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-label font-bold transition-colors cursor-pointer">
-                Release All Pending UPI
-              </button>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="openModal('addPayoutModal')"
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-[12px] font-label font-semibold transition-colors cursor-pointer">
+                  + Record Payout
+                </button>
+                <button type="button" onclick="releaseAllPendingPayouts()"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-label font-bold transition-colors cursor-pointer">
+                  Release All Pending UPI
+                </button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-[13px]">
@@ -1087,16 +1109,22 @@
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
           <a id="modal-whatsapp-link" href="#" target="_blank"
             class="text-emerald-600 font-semibold text-[13px] hover:underline flex items-center gap-1.5">
             <span class="material-symbols-outlined text-[18px]">chat</span>
             <span>WhatsApp Customer</span>
           </a>
-          <button type="button" onclick="closeModal('orderDetailsModal')"
-            class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-label font-semibold text-[13px] cursor-pointer">
-            Close
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="deleteModalOrder()"
+              class="px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 font-label font-semibold text-[13px] cursor-pointer">
+              Delete Order
+            </button>
+            <button type="button" onclick="closeModal('orderDetailsModal')"
+              class="px-4 py-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 font-label font-semibold text-[13px] cursor-pointer">
+              Close
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -2197,6 +2225,184 @@
     </div>
   </div>
 
+  <!-- MODAL: ONBOARD CREATOR -->
+  <div id="onboardCreatorModal"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button type="button" onclick="closeModal('onboardCreatorModal')"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 text-2xl font-bold cursor-pointer">&times;</button>
+      <h3 class="font-headline font-bold text-lg text-slate-900 mb-1">Onboard Field Creator</h3>
+      <p class="text-[12px] text-slate-500 mb-4">Add a verified photographer, salon artist, or travel coordinator to SQLite.</p>
+      <form onsubmit="handleOnboardCreator(event)" class="space-y-3 text-[13px]">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Full Name *</label>
+          <input type="text" id="creator-name" required placeholder="e.g. Aman Sharma"
+            class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Role / Specialty *</label>
+            <input type="text" id="creator-role" required placeholder="e.g. Lead Portrait Creator"
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Hub City</label>
+            <select id="creator-hub" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-coral">
+              <option>Delhi NCR</option>
+              <option>Noida</option>
+              <option>Ghaziabad</option>
+              <option>Gorakhpur</option>
+              <option>Lucknow</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Phone</label>
+            <input type="tel" id="creator-phone" placeholder="+91 98..."
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">UPI ID</label>
+            <input type="text" id="creator-upi" placeholder="name@okaxis"
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Gear / Kit</label>
+          <input type="text" id="creator-gear" placeholder="e.g. Canon EOS R5 + 50mm f/1.2"
+            class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-label font-bold cursor-pointer">
+          Save Creator to Database
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD VIP PATRON -->
+  <div id="addVipModal"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button type="button" onclick="closeModal('addVipModal')"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 text-2xl font-bold cursor-pointer">&times;</button>
+      <h3 class="font-headline font-bold text-lg text-slate-900 mb-1">Add SweepSage One VIP Patron</h3>
+      <p class="text-[12px] text-slate-500 mb-4">Spend &amp; order counts are automatically synced from real bookings.</p>
+      <form onsubmit="handleAddVip(event)" class="space-y-3 text-[13px]">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Patron Name *</label>
+          <input type="text" id="vip-name" required placeholder="e.g. Vikram Malhotra"
+            class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Phone *</label>
+            <input type="tel" id="vip-phone" required placeholder="+91 98..."
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Tier</label>
+            <select id="vip-tier" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-coral">
+              <option>Gold Concierge</option>
+              <option>Diamond Patron</option>
+              <option>Platinum One</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Preferred Hub</label>
+          <select id="vip-hub" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-coral">
+            <option>Delhi NCR</option>
+            <option>Noida</option>
+            <option>Ghaziabad</option>
+            <option>Gorakhpur</option>
+            <option>Lucknow</option>
+          </select>
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-label font-bold cursor-pointer">
+          Add VIP Member
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYOUT -->
+  <div id="addPayoutModal"
+    class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button type="button" onclick="closeModal('addPayoutModal')"
+        class="absolute top-5 right-5 text-slate-400 hover:text-slate-800 text-2xl font-bold cursor-pointer">&times;</button>
+      <h3 class="font-headline font-bold text-lg text-slate-900 mb-1">Record Creator Payout</h3>
+      <p class="text-[12px] text-slate-500 mb-4">Add a settlement entry to the SQLite payouts ledger.</p>
+      <form onsubmit="handleAddPayout(event)" class="space-y-3 text-[13px]">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Creator Name *</label>
+          <input type="text" id="payout-creator-name" required placeholder="e.g. Aman Sharma"
+            class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Amount (₹) *</label>
+            <input type="number" id="payout-amount" required min="1" placeholder="1499"
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          </div>
+          <div>
+            <label class="font-semibold text-slate-700 block mb-1">Shoots / Period</label>
+            <input type="text" id="payout-shoots" placeholder="e.g. 2 Instant Shoots"
+              class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">UPI VPA</label>
+          <input type="text" id="payout-upi" placeholder="creator@okaxis"
+            class="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-coral">
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-label font-bold cursor-pointer">
+          Save Payout Entry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SECURE ADMIN LOGIN GATE OVERLAY -->
+  <div id="adminLoginGate"
+    class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-7 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 mb-5">
+        <img src="image/logo.png" alt="SweepSage" class="w-10 h-10 rounded-xl shadow-xs">
+        <div>
+          <h2 class="font-headline font-bold text-xl text-slate-900 leading-tight">SweepSage Admin Console</h2>
+          <span class="text-[12px] text-slate-500">Sign in with your administrator credentials</span>
+        </div>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4 text-[13px]">
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Admin Email</label>
+          <input type="email" id="admin-login-email" required value="dubeyutkarsh461@gmail.com"
+            placeholder="dubeyutkarsh461@gmail.com"
+            class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Password</label>
+          <input type="password" id="admin-login-password" required placeholder="Enter admin password"
+            class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
+        </div>
+        <div id="admin-login-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
+        <button type="submit" id="admin-login-submit"
+          class="w-full py-2.5 rounded-xl bg-coral hover:bg-coral-dark text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
+          Sign In to Dashboard
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-400 mt-4 text-center">
+        Protected by Python FastAPI PBKDF2 Authentication &amp; SQLite Sessions
+      </p>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="dashboard-toast"
     class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-[13px] px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none">
@@ -2214,124 +2420,10 @@
   <script>
     const DEFAULT_DISPATCH_ORDERS = [];
 
-    const FIELD_CREATORS = [
-      {
-        name: "Arjun Mehta",
-        role: "Lead Portrait Creator",
-        rating: "4.95",
-        shoots: 182,
-        gear: "Canon EOS R5 + RF 50mm f/1.2",
-        status: "In Transit • 6m",
-        statusColor: "emerald",
-        location: "Indiranagar, Bengaluru",
-        phone: "+91 98450 11234",
-        img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
-      },
-      {
-        name: "Aisha Khan",
-        role: "Certified Senior Stylist",
-        rating: "4.92",
-        shoots: 140,
-        gear: "UV Sterilized Kit + Organic Care",
-        status: "In Service",
-        statusColor: "amber",
-        location: "Koramangala, Bengaluru",
-        phone: "+91 97110 54321",
-        img: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80"
-      },
-      {
-        name: "Rahul Verma",
-        role: "Cinematographer & Lead Stills",
-        rating: "4.98",
-        shoots: 210,
-        gear: "Sony FX3 + DJI Mini 4 Pro",
-        status: "Standby • Ready",
-        statusColor: "blue",
-        location: "Whitefield, Bengaluru",
-        phone: "+91 99000 12345",
-        img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80"
-      },
-      {
-        name: "Tariq Bhatt",
-        role: "Himalayas Trip Coordinator",
-        rating: "4.96",
-        shoots: 95,
-        gear: "GPS Beacon + 4x4 Heated SUV",
-        status: "On Schedule",
-        statusColor: "emerald",
-        location: "Srinagar & Dal Lake Hub",
-        phone: "+91 98100 88990",
-        img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80"
-      }
-    ];
-
-    const VIP_MEMBERS = [
-      {
-        name: "Vikram Malhotra",
-        phone: "+91 98200 44321",
-        tier: "Diamond Patron",
-        tierColor: "amber",
-        orders: 14,
-        spend: "₹1,24,500",
-        hub: "Indiranagar, BLR",
-        img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=80&q=80"
-      },
-      {
-        name: "Natasha Roy",
-        phone: "+91 98110 99887",
-        tier: "Gold Concierge",
-        tierColor: "coral",
-        orders: 9,
-        spend: "₹78,000",
-        hub: "Greater Noida, NCR",
-        img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80"
-      },
-      {
-        name: "Dr. Arvind Swaminathan",
-        phone: "+91 99400 11223",
-        tier: "Gold Concierge",
-        tierColor: "coral",
-        orders: 7,
-        spend: "₹62,400",
-        hub: "Whitefield, BLR",
-        img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80"
-      }
-    ];
-
-    const PAYOUTS_DATA = [
-      {
-        creator: "Arjun Mehta",
-        amount: "₹2,848",
-        shoots: "2 Instant Shoots",
-        upi: "arjunm@okaxis",
-        status: "Pending Release",
-        statusColor: "amber"
-      },
-      {
-        creator: "Aisha Khan",
-        amount: "₹1,449",
-        shoots: "1 Hydra Facial",
-        upi: "aisha@okhdfcbank",
-        status: "Pending Release",
-        statusColor: "amber"
-      },
-      {
-        creator: "Rahul Verma",
-        amount: "₹5,400",
-        shoots: "4 Finished Shoots",
-        upi: "rahulv@icici",
-        status: "Settled & Paid",
-        statusColor: "emerald"
-      },
-      {
-        creator: "Tariq Bhatt",
-        amount: "₹12,500",
-        shoots: "Retreat Package",
-        upi: "tariq@axisbank",
-        status: "Settled & Paid",
-        statusColor: "emerald"
-      }
-    ];
+    let liveCreators = [];
+    let liveVipMembers = [];
+    let livePayouts = [];
+    let liveAdminStats = null;
 
     let currentServiceFilter = 'all';
     let currentSearchTerm = '';
@@ -2428,20 +2520,39 @@
       // 3. Fetch live data from SQLite Database via FastAPI
       if (window.SweepSageAPI) {
         try {
-          const res = await window.SweepSageAPI.getBookings({ limit: 500 });
-          if (res && res.bookings) {
-            allOrdersList = res.bookings.map(b => mapBookingToOrder(b));
-            window.allOrdersList = allOrdersList;
+          const [bookingsRes, creatorsRes, vipRes, payoutsRes, statsRes] = await Promise.allSettled([
+            window.SweepSageAPI.getBookings({ limit: 500 }),
+            window.SweepSageAPI.getCreators(),
+            window.SweepSageAPI.getVipMembers(),
+            window.SweepSageAPI.getPayouts(),
+            window.SweepSageAPI.getAdminStats()
+          ]);
 
-            renderDispatchTable();
-            renderAllOrdersTable();
-            renderCreators();
-            renderVip();
-            renderPayouts();
-            updateKPICards();
+          if (bookingsRes.status === 'fulfilled' && bookingsRes.value && bookingsRes.value.bookings) {
+            allOrdersList = bookingsRes.value.bookings.map(b => mapBookingToOrder(b));
+            window.allOrdersList = allOrdersList;
           }
+          if (creatorsRes.status === 'fulfilled' && creatorsRes.value && creatorsRes.value.creators) {
+            liveCreators = creatorsRes.value.creators;
+          }
+          if (vipRes.status === 'fulfilled' && vipRes.value && vipRes.value.vip_members) {
+            liveVipMembers = vipRes.value.vip_members;
+          }
+          if (payoutsRes.status === 'fulfilled' && payoutsRes.value && payoutsRes.value.payouts) {
+            livePayouts = payoutsRes.value.payouts;
+          }
+          if (statsRes.status === 'fulfilled' && statsRes.value && statsRes.value.stats) {
+            liveAdminStats = statsRes.value.stats;
+          }
+
+          renderDispatchTable();
+          renderAllOrdersTable();
+          renderCreators();
+          renderVip(document.getElementById('vip-search-input')?.value || '');
+          renderPayouts();
+          updateKPICards();
         } catch (err) {
-          console.warn("[Dashboard] SQLite live bookings fetch notice:", err);
+          console.warn("[Dashboard] SQLite live fetch notice:", err);
         }
       }
     }
@@ -2587,96 +2698,184 @@
     function renderCreators() {
       const grid = document.getElementById('creators-grid');
       if (!grid) return;
-      grid.innerHTML = FIELD_CREATORS.map(c => `
+      if (!liveCreators.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-8 text-center bg-white rounded-xl border border-slate-200 text-slate-500 text-[13px]">
+            No field creators onboarded in SQLite yet. Click <strong>+ Onboard Creator</strong> to add your first specialist.
+          </div>`;
+        return;
+      }
+      grid.innerHTML = liveCreators.map(c => {
+        const st = c.status || 'Standby • Ready';
+        const isBusy = st.toLowerCase().includes('transit') || st.toLowerCase().includes('service');
+        const statusColor = isBusy ? 'amber' : 'emerald';
+        return `
         <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-3 mb-3">
-              <img src="${c.img}" alt="${c.name}" class="w-12 h-12 rounded-full object-cover">
-              <div>
-                <strong class="font-headline font-bold text-slate-900 block leading-tight">${c.name}</strong>
-                <span class="text-[11px] text-slate-400 font-label">${c.role}</span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${c.img || 'image/founder.png'}" alt="${c.name}" class="w-11 h-11 rounded-full object-cover bg-slate-100">
+                <div class="min-w-0">
+                  <strong class="font-headline font-bold text-slate-900 block leading-tight truncate">${c.name}</strong>
+                  <span class="text-[11px] text-slate-400 font-label block truncate">${c.role}</span>
+                </div>
               </div>
+              <button type="button" onclick="deleteCreatorRecord(${c.id})" title="Remove creator"
+                class="text-slate-300 hover:text-red-500 text-[16px] font-bold cursor-pointer">&times;</button>
             </div>
             <div class="space-y-1 text-[12px] text-slate-600 mb-3">
-              <div class="flex justify-between"><span>Rating:</span> <span class="font-bold text-amber-500">★ ${c.rating} (${c.shoots})</span></div>
-              <div class="flex justify-between"><span>Gear:</span> <span class="text-slate-800 text-right truncate max-w-[140px]">${c.gear}</span></div>
-              <div class="flex justify-between"><span>Hub:</span> <span class="text-slate-800">${c.location}</span></div>
+              <div class="flex justify-between"><span>Rating:</span> <span class="font-bold text-amber-500">★ ${Number(c.rating || 5).toFixed(1)} (${c.shoots || 0})</span></div>
+              <div class="flex justify-between"><span>Gear:</span> <span class="text-slate-800 text-right truncate max-w-[140px]">${c.gear || 'Studio Kit'}</span></div>
+              <div class="flex justify-between"><span>Hub:</span> <span class="text-slate-800">${c.hub || 'Delhi NCR'}</span></div>
             </div>
           </div>
-          <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-[11px] font-bold text-${c.statusColor}-600">${c.status}</span>
-            <a href="tel:${c.phone}" class="text-[11px] font-bold text-coral hover:underline">Call Pro</a>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <select onchange="updateCreatorStatus(${c.id}, this.value)"
+              class="text-[11px] font-bold text-${statusColor}-700 bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 focus:outline-none">
+              <option value="Standby • Ready" ${st === 'Standby • Ready' ? 'selected' : ''}>Standby • Ready</option>
+              <option value="In Transit" ${st === 'In Transit' ? 'selected' : ''}>In Transit</option>
+              <option value="In Service" ${st === 'In Service' ? 'selected' : ''}>In Service</option>
+            </select>
+            ${c.phone ? `<a href="tel:${c.phone}" class="text-[11px] font-bold text-coral hover:underline">Call Pro</a>` : ''}
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
-    function renderVip() {
+    function renderVip(searchTerm = '') {
       const tbody = document.getElementById('vip-table-body');
+      const countEl = document.getElementById('vip-active-count');
+      if (countEl) countEl.textContent = liveVipMembers.length;
       if (!tbody) return;
-      tbody.innerHTML = VIP_MEMBERS.map(v => `
+
+      const q = (searchTerm || '').trim().toLowerCase();
+      const filtered = q
+        ? liveVipMembers.filter(v =>
+            (v.name || '').toLowerCase().includes(q) ||
+            (v.phone || '').toLowerCase().includes(q) ||
+            (v.hub || '').toLowerCase().includes(q) ||
+            (v.tier || '').toLowerCase().includes(q)
+          )
+        : liveVipMembers;
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-[13px]">
+              ${q ? 'No VIP members match your search.' : 'No VIP patrons recorded yet. Click + Add VIP Patron to add one.'}
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(v => {
+        const tierColor = (v.tier || '').toLowerCase().includes('diamond') ? 'amber' : 'rose';
+        const cleanPhone = String(v.phone || '').replace(/[^0-9]/g, '');
+        return `
         <tr class="hover:bg-slate-50/80 transition-colors">
           <td class="py-3 px-5">
-            <div class="flex items-center gap-2.5">
-              <img src="${v.img}" alt="${v.name}" class="w-7 h-7 rounded-full object-cover">
-              <div>
-                <strong class="text-slate-900 block">${v.name}</strong>
-                <span class="text-[11px] text-slate-400">${v.phone}</span>
-              </div>
+            <div>
+              <strong class="text-slate-900 block">${v.name}</strong>
+              <span class="text-[11px] text-slate-400">${v.phone || '—'}</span>
             </div>
           </td>
           <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${v.tierColor}-50 text-${v.tierColor}-700">
-              ${v.tier}
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-${tierColor}-50 text-${tierColor}-700">
+              ${v.tier || 'Gold Concierge'}
             </span>
           </td>
-          <td class="py-3 px-4 text-slate-800 font-semibold">${v.orders} bookings</td>
-          <td class="py-3 px-4 font-headline font-bold text-slate-900">${v.spend}</td>
-          <td class="py-3 px-4 text-slate-600 text-[12px]">${v.hub}</td>
-          <td class="py-3 px-5 text-right">
-            <a href="https://wa.me/${v.phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(v.name)},%20this%20is%20your%20SweepSage%20One%20VIP%20concierge..." target="_blank" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-semibold">
-              WhatsApp
-            </a>
+          <td class="py-3 px-4 text-slate-800 font-semibold">${v.orders || 0} bookings</td>
+          <td class="py-3 px-4 font-headline font-bold text-slate-900">₹${Number(v.spend || 0).toLocaleString('en-IN')}</td>
+          <td class="py-3 px-4 text-slate-600 text-[12px]">${v.hub || 'Delhi NCR'}</td>
+          <td class="py-3 px-5 text-right flex items-center justify-end gap-2">
+            ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=Hi%20${encodeURIComponent(v.name)},%20this%20is%20your%20SweepSage%20One%20VIP%20concierge..." target="_blank" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white text-[12px] font-semibold">WhatsApp</a>` : ''}
+            <button type="button" onclick="deleteVipRecord(${v.id})" class="px-2 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-bold cursor-pointer">Remove</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderPayouts() {
       const tbody = document.getElementById('payouts-table-body');
+      const pendingRows = livePayouts.filter(p => p.status !== 'Settled & Paid');
+      const settledRows = livePayouts.filter(p => p.status === 'Settled & Paid');
+      const pendingAmt = pendingRows.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const settledAmt = settledRows.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const rate = livePayouts.length ? ((settledRows.length / livePayouts.length) * 100).toFixed(1) : '100';
+
+      const pa = document.getElementById('payout-pending-amount');
+      const ps = document.getElementById('payout-pending-sub');
+      const da = document.getElementById('payout-disbursed-amount');
+      const ds = document.getElementById('payout-disbursed-sub');
+      const sr = document.getElementById('payout-success-rate');
+      if (pa) pa.textContent = '₹' + pendingAmt.toLocaleString('en-IN');
+      if (ps) ps.textContent = `${pendingRows.length} creators awaiting UPI release`;
+      if (da) da.textContent = '₹' + settledAmt.toLocaleString('en-IN');
+      if (ds) ds.textContent = `${settledRows.length} payouts processed`;
+      if (sr) sr.textContent = `${rate}%`;
+
       if (!tbody) return;
-      tbody.innerHTML = PAYOUTS_DATA.map(p => `
+      if (!livePayouts.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-[13px]">
+              No payout entries recorded in SQLite yet. Click <strong>+ Record Payout</strong> to add one.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = livePayouts.map(p => {
+        const isSettled = p.status === 'Settled & Paid';
+        return `
         <tr class="hover:bg-slate-50/80 transition-colors">
-          <td class="py-3.5 px-5 font-bold text-slate-900">${p.creator}</td>
-          <td class="py-3.5 px-4 font-headline font-bold text-slate-900">${p.amount}</td>
-          <td class="py-3.5 px-4 text-slate-600">${p.shoots}</td>
-          <td class="py-3.5 px-4 font-mono text-[12px] text-slate-500">${p.upi}</td>
+          <td class="py-3.5 px-5 font-bold text-slate-900">${p.creator_name}</td>
+          <td class="py-3.5 px-4 font-headline font-bold text-slate-900">₹${Number(p.amount || 0).toLocaleString('en-IN')}</td>
+          <td class="py-3.5 px-4 text-slate-600">${p.shoots_label || '—'}</td>
+          <td class="py-3.5 px-4 font-mono text-[12px] text-slate-500">${p.upi || '—'}</td>
           <td class="py-3.5 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${p.statusColor === 'emerald' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${isSettled ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
               ${p.status}
             </span>
           </td>
-          <td class="py-3.5 px-5 text-right">
-            <button type="button" onclick="showToast('Payment dispatched for ${p.creator}')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-label text-[12px] font-semibold transition-colors cursor-pointer">
-              Release UPI
-            </button>
+          <td class="py-3.5 px-5 text-right flex items-center justify-end gap-2">
+            ${!isSettled ? `<button type="button" onclick="releaseSinglePayout(${p.id})" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-label text-[12px] font-semibold transition-colors cursor-pointer">Release UPI</button>` : `<span class="text-[11px] text-emerald-600 font-bold">Paid ✓</span>`}
+            <button type="button" onclick="deletePayoutRecord(${p.id})" class="px-2 py-1 rounded border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-bold cursor-pointer">Delete</button>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function updateKPICards() {
-      const activeCount = allOrdersList.filter(o => o.status === 'ON_WAY' || o.status === 'IN_PROGRESS' || o.status === 'CONFIRMED').length;
+      const activeCount = liveAdminStats
+        ? liveAdminStats.active_bookings
+        : allOrdersList.filter(o => o.status === 'ON_WAY' || o.status === 'IN_PROGRESS' || o.status === 'CONFIRMED' || o.status === 'PENDING').length;
       const activeEl = document.getElementById('kpi-active-count');
       if (activeEl) activeEl.textContent = `${activeCount} Live`;
       const badgeEl = document.getElementById('sidebar-dispatch-badge');
       if (badgeEl) badgeEl.textContent = activeCount;
 
-      const totalRevenue = allOrdersList.reduce((acc, o) => acc + (o.numericPrice || 0), 0);
+      const totalRevenue = liveAdminStats
+        ? liveAdminStats.total_revenue
+        : allOrdersList.reduce((acc, o) => acc + (o.numericPrice || 0), 0);
       const revEl = document.getElementById('kpi-revenue');
       if (revEl) revEl.textContent = '₹' + totalRevenue.toLocaleString('en-IN');
+
+      const totalCount = liveAdminStats ? liveAdminStats.total_bookings : allOrdersList.length;
       const compEl = document.getElementById('kpi-completed-text');
-      if (compEl) compEl.textContent = `${allOrdersList.length} total bookings handled`;
+      if (compEl) compEl.textContent = `${totalCount} total bookings in SQLite`;
+
+      const standbyCount = liveAdminStats
+        ? liveAdminStats.standby_creators
+        : liveCreators.filter(c => !(c.status || '').toLowerCase().includes('transit') && !(c.status || '').toLowerCase().includes('service')).length;
+      const busyCount = liveAdminStats ? liveAdminStats.busy_creators : (liveCreators.length - standbyCount);
+      const standbyEl = document.getElementById('kpi-standby-count');
+      const busyEl = document.getElementById('kpi-busy-count');
+      if (standbyEl) standbyEl.textContent = `${standbyCount} Free`;
+      if (busyEl) busyEl.textContent = `${busyCount} Active`;
     }
 
     // -------------------------------------------------------------
@@ -4277,14 +4476,203 @@ www.sweepsage.com`;
       }, 3000);
     }
 
-    // Auto-refresh periodically
-    setInterval(() => {
+    async function deleteModalOrder() {
+      if (!selectedOrder) return;
+      if (!confirm(`Delete booking ${selectedOrder.ref} permanently from SQLite?`)) return;
+      if (window.SweepSageAPI) {
+        await window.SweepSageAPI.deleteBooking(selectedOrder.id);
+      }
+      allOrdersList = allOrdersList.filter(o => o.id !== selectedOrder.id);
+      closeModal('orderDetailsModal');
+      showToast(`Booking ${selectedOrder.ref} deleted.`);
       initData();
+    }
+
+    async function handleOnboardCreator(e) {
+      e.preventDefault();
+      try {
+        await window.SweepSageAPI.createCreator({
+          name: document.getElementById('creator-name').value.trim(),
+          role: document.getElementById('creator-role').value.trim(),
+          hub: document.getElementById('creator-hub').value,
+          phone: document.getElementById('creator-phone').value.trim(),
+          upi: document.getElementById('creator-upi').value.trim(),
+          gear: document.getElementById('creator-gear').value.trim()
+        });
+        closeModal('onboardCreatorModal');
+        e.target.reset();
+        showToast('Creator onboarded to SQLite!');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Error onboarding creator');
+      }
+    }
+
+    async function updateCreatorStatus(id, newStatus) {
+      try {
+        await window.SweepSageAPI.updateCreator(id, { status: newStatus });
+        showToast('Creator status updated');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Failed to update status');
+      }
+    }
+
+    async function deleteCreatorRecord(id) {
+      if (!confirm('Remove this creator from the fleet roster?')) return;
+      try {
+        await window.SweepSageAPI.deleteCreator(id);
+        showToast('Creator removed');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Failed to remove creator');
+      }
+    }
+
+    async function handleAddVip(e) {
+      e.preventDefault();
+      try {
+        await window.SweepSageAPI.createVipMember({
+          name: document.getElementById('vip-name').value.trim(),
+          phone: document.getElementById('vip-phone').value.trim(),
+          tier: document.getElementById('vip-tier').value,
+          hub: document.getElementById('vip-hub').value
+        });
+        closeModal('addVipModal');
+        e.target.reset();
+        showToast('VIP Patron added to SQLite!');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Error adding VIP');
+      }
+    }
+
+    async function deleteVipRecord(id) {
+      if (!confirm('Remove this VIP patron?')) return;
+      try {
+        await window.SweepSageAPI.deleteVipMember(id);
+        showToast('VIP patron removed');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Error removing VIP');
+      }
+    }
+
+    async function handleAddPayout(e) {
+      e.preventDefault();
+      try {
+        await window.SweepSageAPI.createPayout({
+          creator_name: document.getElementById('payout-creator-name').value.trim(),
+          amount: Number(document.getElementById('payout-amount').value),
+          shoots_label: document.getElementById('payout-shoots').value.trim() || '1 Booking',
+          upi: document.getElementById('payout-upi').value.trim()
+        });
+        closeModal('addPayoutModal');
+        e.target.reset();
+        showToast('Payout recorded in SQLite!');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Error recording payout');
+      }
+    }
+
+    async function releaseSinglePayout(id) {
+      try {
+        await window.SweepSageAPI.releasePayout(id);
+        showToast('UPI Payout marked as Settled & Paid!');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Failed to release payout');
+      }
+    }
+
+    async function releaseAllPendingPayouts() {
+      if (!confirm('Mark all pending payouts as Settled & Paid?')) return;
+      try {
+        const res = await window.SweepSageAPI.releaseAllPayouts();
+        showToast(`Released ${res.released_count || 0} pending payouts!`);
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Failed to release payouts');
+      }
+    }
+
+    async function deletePayoutRecord(id) {
+      if (!confirm('Delete this payout record?')) return;
+      try {
+        await window.SweepSageAPI.deletePayout(id);
+        showToast('Payout record deleted');
+        initData();
+      } catch (err) {
+        showToast(err.message || 'Failed to delete payout');
+      }
+    }
+
+    async function verifyAdminSession() {
+      const gate = document.getElementById('adminLoginGate');
+      const sessionBox = document.getElementById('admin-session-box');
+      if (!window.SweepSageAPI) {
+        if (gate) gate.classList.remove('hidden');
+        return;
+      }
+      const res = await window.SweepSageAPI.checkAdminSession();
+      if (res && res.authenticated) {
+        if (gate) gate.classList.add('hidden');
+        if (sessionBox) sessionBox.classList.remove('hidden');
+        const nameEl = document.getElementById('admin-user-name');
+        const emailEl = document.getElementById('admin-user-email');
+        if (nameEl) nameEl.textContent = res.name || 'Admin';
+        if (emailEl) emailEl.textContent = res.email || '';
+        initData();
+      } else {
+        if (gate) gate.classList.remove('hidden');
+        if (sessionBox) sessionBox.classList.add('hidden');
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('admin-login-email').value.trim();
+      const password = document.getElementById('admin-login-password').value;
+      const errBox = document.getElementById('admin-login-error');
+      const btn = document.getElementById('admin-login-submit');
+      if (errBox) errBox.classList.add('hidden');
+      if (btn) btn.textContent = 'Signing in...';
+
+      const res = await window.SweepSageAPI.loginAdmin(email, password);
+      if (btn) btn.textContent = 'Sign In to Dashboard';
+
+      if (res && res.success) {
+        document.getElementById('admin-login-password').value = '';
+        showToast(`Welcome back, ${res.name || res.email}!`);
+        verifyAdminSession();
+      } else {
+        if (errBox) {
+          errBox.textContent = res.message || 'Invalid credentials';
+          errBox.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function handleAdminLogout() {
+      if (window.SweepSageAPI) {
+        await window.SweepSageAPI.logoutAdmin();
+      }
+      showToast('Logged out securely.');
+      verifyAdminSession();
+    }
+
+    // Auto-refresh periodically when authenticated
+    setInterval(() => {
+      const gate = document.getElementById('adminLoginGate');
+      if (gate && gate.classList.contains('hidden')) {
+        initData();
+      }
     }, 30000);
 
     // Initial load
     document.addEventListener('DOMContentLoaded', () => {
-      initData();
+      verifyAdminSession();
     });
   </script>
 </body>
