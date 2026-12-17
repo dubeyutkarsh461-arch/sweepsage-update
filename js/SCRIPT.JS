@@ -1309,27 +1309,103 @@ window.selectCity = function(cityName, skipValidation) {
   }
 };
 
-window.useGpsLocation = function() {
+const CITY_COORDS = [
+  { name: 'Delhi NCR', lat: 28.6139, lon: 77.2090 },
+  { name: 'Noida', lat: 28.5355, lon: 77.3910 },
+  { name: 'Noida', lat: 28.4744, lon: 77.5040 }, // Greater Noida
+  { name: 'Ghaziabad', lat: 28.6692, lon: 77.4538 },
+  { name: 'Lucknow', lat: 26.8467, lon: 80.9462 },
+  { name: 'Gorakhpur', lat: 26.7606, lon: 83.3732 }
+];
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+window.useGpsLocation = async function() {
   const btn = document.querySelector('.location-gps-btn');
   const originalText = btn ? btn.innerHTML : '';
-  if (btn) btn.innerHTML = '<span>⏳ Detecting GPS location…</span>';
+  if (btn) btn.innerHTML = '<span>⏳ Detecting your current location…</span>';
 
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        window.selectCity('Noida, UP (GPS Detected)', true);
-        if (btn) btn.innerHTML = originalText;
-      },
-      (err) => {
-        window.selectCity('Delhi NCR (GPS Default)', true);
-        if (btn) btn.innerHTML = originalText;
-      },
-      { timeout: 4000 }
-    );
-  } else {
-    window.selectCity('Delhi NCR (GPS Default)', true);
+  const resetBtn = () => {
     if (btn) btn.innerHTML = originalText;
+  };
+
+  if (!navigator.geolocation) {
+    resetBtn();
+    window.showLocationUnavailableNotice('your device (GPS unsupported)');
+    return;
   }
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      let detectedName = '';
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const addr = data.address || {};
+          const candidates = [
+            addr.city,
+            addr.town,
+            addr.village,
+            addr.county,
+            addr.state_district,
+            addr.suburb,
+            addr.state
+          ].filter(Boolean);
+          detectedName = candidates[0] || '';
+          for (const c of candidates) {
+            const matched = findOperationalCity(c);
+            if (matched) {
+              resetBtn();
+              window.selectCity(matched.name, true);
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+
+      // Fallback to nearest operational city within 60 km radius
+      let nearest = null;
+      let minDist = Infinity;
+      for (const c of CITY_COORDS) {
+        const d = haversineKm(latitude, longitude, c.lat, c.lon);
+        if (d < minDist) {
+          minDist = d;
+          nearest = c;
+        }
+      }
+      resetBtn();
+      if (nearest && minDist <= 60) {
+        window.selectCity(nearest.name, true);
+      } else {
+        window.showLocationUnavailableNotice(detectedName || 'your current location');
+      }
+    },
+    (err) => {
+      resetBtn();
+      const notice = document.getElementById('locationUnavailNotice');
+      const textEl = document.getElementById('locationUnavailText');
+      if (notice && textEl) {
+        textEl.innerHTML = 'Location access was denied or timed out. Please select your city from the <strong>5 available cities</strong> below.';
+        notice.style.display = 'block';
+      }
+      const input = document.getElementById('citySearchInput');
+      if (input) input.focus();
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
 };
 
 window.filterCities = function(query) {
