@@ -17,7 +17,7 @@ const BLOG_ARTICLES = [
     landmark: "Humayun's Tomb & Sunder Nursery Heritage Precinct, New Delhi",
     date: "November 2026",
     readTime: "5 min read",
-    image: "https://images.unsplash.com/photo-1587474260584-136574528ed5?auto=format&fit=crop&w=1200&q=80",
+    image: "image/city_delhi_cinematic.jpg",
     excerpt: "From historical sunset portraits at Humayun's Tomb to doorstep HD bridal makeup in South Delhi, explore how SweepSage brings verified creators to your doorstep across the capital.",
     highlights: [
       "10–30 Mins instant dispatch across South, Central, North & West Delhi",
@@ -76,7 +76,7 @@ const BLOG_ARTICLES = [
     landmark: "Noida Expressway Architectural Towers & Modern Corporate Skyline",
     date: "November 2026",
     readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1590486803833-1c5dc8ddd4c8?auto=format&fit=crop&w=1200&q=80",
+    image: "image/city_noida_cinematic.jpg",
     excerpt: "Serving modern high-rise gated societies across Sector 18, 50, 62, Expressway, and Greater Noida with doorstep convenience and instant booking.",
     highlights: [
       "Rapid dispatch across Sector 18, 50, 62, 76, 137, and Greater Noida Expressway",
@@ -121,7 +121,7 @@ const BLOG_ARTICLES = [
     landmark: "Grand Celebration Banquets & Illuminated Heritage Lawns, Ghaziabad",
     date: "November 2026",
     readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
+    image: "image/city_ghaziabad_cinematic.jpg",
     excerpt: "Bringing luxury salon services and verified event photographers to Indirapuram, Vaishali, Vasundhara, and Raj Nagar Extension with zero travel fees.",
     highlights: [
       "Extensive coverage in Indirapuram, Vaishali, Vasundhara, Crossing Republik, and Raj Nagar Extension",
@@ -159,7 +159,7 @@ const BLOG_ARTICLES = [
     landmark: "Ramgarh Tal Lakefront & Gorakhnath Temple Architecture, Gorakhpur",
     date: "November 2026",
     readTime: "5 min read",
-    image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1200&q=80",
+    image: "image/city_gorakhpur_cinematic.jpg",
     excerpt: "Transforming wedding cinema, Ramgarh Tal pre-wedding shoots, and doorstep bridal artistry across Gorakhpur and Purvanchal with royal grandeur.",
     highlights: [
       "Flagship wedding cinematography with cinema-grade drones, gimbal stabilizers & prime optics",
@@ -204,7 +204,7 @@ const BLOG_ARTICLES = [
     landmark: "Iconic Rumi Darwaza & Asfi Mosque at Bara Imambara, Lucknow",
     date: "November 2026",
     readTime: "5 min read",
-    image: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80",
+    image: "image/city_lucknow_cinematic.jpg",
     excerpt: "Celebrating Lucknow's timeless tehzeeb and royal architecture with cinematic wedding films, Gomti riverfront couple shoots, and luxury doorstep salon.",
     highlights: [
       "Heritage couple shoots at Residency, Rumi Darwaza, Ambedkar Memorial Park & Gomti Riverfront",
@@ -249,7 +249,7 @@ const BLOG_ARTICLES = [
     landmark: "The Urban Bridge: Connecting Metros Across Northern India",
     date: "November 2026",
     readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1570168007204-dfb528c6958f?auto=format&fit=crop&w=1200&q=80",
+    image: "image/city_5cities_cinematic.jpg",
     excerpt: "How our synchronized 5-city network connects Delhi, Noida, Ghaziabad, Gorakhpur, and Lucknow with verified talent, 10-30 min dispatch, and uniform pricing.",
     highlights: [
       "Strictly active and operational in Delhi, Noida, Ghaziabad, Gorakhpur, and Lucknow",
