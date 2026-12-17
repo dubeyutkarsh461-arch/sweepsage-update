@@ -36,7 +36,7 @@
   }
 
   const LOCAL_FALLBACK_KEYS = {
-    admins: "sweepsage_local_admins_v2",
+    admins: "sweepsage_local_admins_v3",
     session: "sweepsage_local_session",
     creators: "sweepsage_local_creators",
     vip: "sweepsage_local_vip",
@@ -60,9 +60,36 @@
     } catch (_) {}
   }
 
+  async function hashLocalPassword(password, salt) {
+    const data = new TextEncoder().encode(`${salt}:${password}`);
+    if (window.crypto && window.crypto.subtle) {
+      const digest = await window.crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    throw new Error("Secure WebCrypto context required");
+  }
+
+  function constantTimeEqual(a, b) {
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+      diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
   function getLocalAdmins() {
     const defaults = [
-      { id: 1, email: "dubeyutkarsh461@gmail.com", name: "Utkarsh Dubey", role: "Founder", phone: "+91 9555826615", password: "Udubey@123", active: 1 }
+      {
+        id: 1,
+        email: "dubeyutkarsh461@gmail.com",
+        name: "Utkarsh Dubey",
+        role: "Founder",
+        phone: "+91 9555826615",
+        salt: "ss_adm_2026",
+        password_hash: "a00712a9817fbaf99257fa47b171748cbab26b79f667a72514579652c53dcdce",
+        active: 1
+      }
     ];
     const stored = getLocalList(LOCAL_FALLBACK_KEYS.admins, null);
     if (!stored || !stored.length) {
@@ -484,8 +511,17 @@
 
       // Static-host / offline fallback (when /api/admin/login is 404 on static hosting)
       const admins = getLocalAdmins();
-      const user = admins.find(a => a.email.toLowerCase() === cleanEmail && a.password === password);
-      if (!user) {
+      const user = admins.find(a => a.email.toLowerCase() === cleanEmail);
+      let isValid = false;
+      if (user && user.password_hash && user.salt) {
+        try {
+          const computed = await hashLocalPassword(password, user.salt);
+          isValid = constantTimeEqual(computed, user.password_hash);
+        } catch (_) {
+          isValid = false;
+        }
+      }
+      if (!user || !isValid) {
         return { success: false, message: "Invalid email or password" };
       }
       if (!user.active) {
@@ -531,7 +567,14 @@
       if (admins.some(a => a.email.toLowerCase() === cleanEmail)) {
         return { success: false, message: "An admin request or account with this email already exists." };
       }
-      admins.unshift({ id: Date.now(), email: cleanEmail, name, phone, role, password, active: 0 });
+      const salt = "ss_reg_" + Date.now();
+      let password_hash = "";
+      try {
+        password_hash = await hashLocalPassword(password, salt);
+      } catch (_) {
+        return { success: false, message: "Secure HTTPS context required to register." };
+      }
+      admins.unshift({ id: Date.now(), email: cleanEmail, name, phone, role, salt, password_hash, active: 0 });
       saveLocalList(LOCAL_FALLBACK_KEYS.admins, admins);
       return {
         success: true,
@@ -551,7 +594,10 @@
         });
         if (res.ok) return await res.json();
       } catch (_) {}
-      return { success: true, users: getLocalAdmins() };
+      return {
+        success: true,
+        users: getLocalAdmins().map(({ password_hash, salt, password, ...safeUser }) => safeUser)
+      };
     },
 
     async resendAdminApproval(email) {

@@ -2548,7 +2548,7 @@
           <label class="font-semibold text-slate-700 block mb-1.5">Administrator Email</label>
           <div class="relative">
             <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">mail</span>
-            <input type="email" id="admin-login-email" required value="dubeyutkarsh461@gmail.com"
+            <input type="email" id="admin-login-email" required autocomplete="username" value="dubeyutkarsh461@gmail.com"
               placeholder="dubeyutkarsh461@gmail.com"
               class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors">
           </div>
@@ -2563,9 +2563,10 @@
           </div>
           <div class="relative">
             <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">lock</span>
-            <input type="password" id="admin-login-password" required placeholder="Enter your password"
+            <input type="password" id="admin-login-password" required minlength="6" autocomplete="current-password" placeholder="Enter your password"
               class="w-full pl-10 pr-10 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors">
             <button type="button" onclick="togglePasswordVis('admin-login-password', this)"
+              aria-label="Show or hide password"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer" title="Show/Hide Password">
               <span class="material-symbols-outlined text-[18px]">visibility</span>
             </button>
@@ -2700,9 +2701,9 @@
 
   <!-- LOAD CATALOG & SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.config.js?v=5.1"></script>
-  <script src="js/api.js?v=5.1"></script>
-  <script src="js/catalog.js?v=5.1"></script>
+  <script src="js/supabase.config.js?v=5.2"></script>
+  <script src="js/api.js?v=5.2"></script>
+  <script src="js/catalog.js?v=5.2"></script>
 
   <!-- JAVASCRIPT LOGIC -->
   <script>

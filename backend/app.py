@@ -15,7 +15,10 @@ import random
 import string
 import hashlib
 import hmac
+import re
 import secrets
+import threading
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional, Dict, Any, List
@@ -34,6 +37,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Attach baseline defensive HTTP security headers to all responses."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 # Database path resolution
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -392,8 +405,69 @@ def verify_password(password: str, stored_hash: str, salt: str) -> bool:
     return hmac.compare_digest(computed, stored_hash)
 
 
+_DUMMY_PW_HASH, _DUMMY_PW_SALT = hash_password("dummy-timing-guard-placeholder")
+_AUTH_ATTEMPTS: Dict[str, List[float]] = {}
+_AUTH_LOCK = threading.Lock()
+AUTH_MAX_ATTEMPTS = 5
+AUTH_WINDOW_SECONDS = 900  # 15 minutes
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+
+
+def hash_session_token(token: str) -> str:
+    """Hash raw bearer/cookie session token with SHA-256 before storing or querying DB."""
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def get_client_ip(request: Request) -> str:
+    """Extract best-effort client IP for rate limiting."""
+    forwarded = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    return forwarded or (request.client.host if request.client else "unknown")
+
+
+def check_auth_rate_limit(key: str) -> None:
+    """Raise 429 if failed auth attempts exceed AUTH_MAX_ATTEMPTS within AUTH_WINDOW_SECONDS."""
+    now = time.time()
+    with _AUTH_LOCK:
+        recent = [ts for ts in _AUTH_ATTEMPTS.get(key, []) if now - ts < AUTH_WINDOW_SECONDS]
+        _AUTH_ATTEMPTS[key] = recent
+        if len(recent) >= AUTH_MAX_ATTEMPTS:
+            retry_after = max(1, int(AUTH_WINDOW_SECONDS - (now - recent[0])))
+            mins = max(1, (retry_after + 59) // 60)
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many failed attempts. Please wait {mins} minute(s) before trying again.",
+                headers={"Retry-After": str(retry_after)}
+            )
+
+
+def record_auth_failure(key: str) -> None:
+    now = time.time()
+    with _AUTH_LOCK:
+        recent = [ts for ts in _AUTH_ATTEMPTS.get(key, []) if now - ts < AUTH_WINDOW_SECONDS]
+        recent.append(now)
+        _AUTH_ATTEMPTS[key] = recent
+
+
+def clear_auth_failures(key: str) -> None:
+    with _AUTH_LOCK:
+        _AUTH_ATTEMPTS.pop(key, None)
+
+
+def validate_email_format(email: str) -> bool:
+    return bool(_EMAIL_RE.match(email or ""))
+
+
+def validate_password_strength(password: str) -> Optional[str]:
+    """Return an error string if password does not meet security policy, else None."""
+    if len(password) < 8:
+        return "Password must be at least 8 characters long."
+    if not any(c.isupper() for c in password) or not any(c.islower() for c in password) or not any(c.isdigit() for c in password):
+        return "Password must include uppercase, lowercase, and at least one number."
+    return None
+
+
 def get_current_admin(request: Request) -> Optional[Dict[str, Any]]:
-    """Extract and validate admin session token from Bearer header or cookie."""
+    """Extract and validate admin session token (SHA-256 hashed in DB) and active user status."""
     token = None
     auth_header = request.headers.get("Authorization") or ""
     if auth_header.lower().startswith("bearer "):
@@ -403,18 +477,30 @@ def get_current_admin(request: Request) -> Optional[Dict[str, Any]]:
     if not token:
         return None
 
+    token_hash = hash_session_token(token)
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT token, email, name, role, expires_at FROM admin_sessions WHERE token = ?;", (token,))
+    cur.execute(
+        """
+        SELECT s.token, s.email, s.name, s.role, s.expires_at, u.active
+        FROM admin_sessions s
+        JOIN admin_users u ON LOWER(s.email) = LOWER(u.email)
+        WHERE s.token = ?;
+        """,
+        (token_hash,)
+    )
     row = cur.fetchone()
-    if not row:
+    if not row or not row["active"]:
+        if row:
+            cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (token_hash,))
+            conn.commit()
         conn.close()
         return None
 
     try:
         expires_at = datetime.fromisoformat(row["expires_at"])
         if datetime.utcnow() > expires_at:
-            cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (token,))
+            cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (token_hash,))
             conn.commit()
             conn.close()
             return None
@@ -423,7 +509,7 @@ def get_current_admin(request: Request) -> Optional[Dict[str, Any]]:
         return None
 
     conn.close()
-    return {"token": row["token"], "email": row["email"], "name": row["name"], "role": row["role"]}
+    return {"token_hash": row["token"], "email": row["email"], "name": row["name"], "role": row["role"]}
 
 
 def require_admin(request: Request) -> Dict[str, Any]:
@@ -1984,21 +2070,34 @@ def send_admin_approval_email(name: str, email: str, role: str, approval_token: 
 
 @app.post("/api/admin/login")
 async def admin_login(request: Request):
-    """Verify admin email, password & approval status against admin_users."""
+    """Verify admin email, password & approval status with rate limiting and hashed sessions."""
     data = await request.json()
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
 
     if not email or not password:
         raise HTTPException(status_code=400, detail="Email and password are required.")
+    if not validate_email_format(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    rate_key = f"login:{get_client_ip(request)}:{email}"
+    check_auth_rate_limit(rate_key)
 
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute("SELECT * FROM admin_users WHERE email = ?;", (email,))
     user = cur.fetchone()
 
-    if not user or not verify_password(password, user["password_hash"], user["salt"]):
+    if not user:
+        # Constant-time dummy check to prevent email enumeration via timing
+        verify_password(password, _DUMMY_PW_HASH, _DUMMY_PW_SALT)
         conn.close()
+        record_auth_failure(rate_key)
+        raise HTTPException(status_code=401, detail="Invalid email or password.")
+
+    if not verify_password(password, user["password_hash"], user["salt"]):
+        conn.close()
+        record_auth_failure(rate_key)
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
     if not user["active"]:
@@ -2008,11 +2107,13 @@ async def admin_login(request: Request):
             detail="Your account is pending approval. Please wait for sweepsage27@gmail.com to accept your request."
         )
 
+    clear_auth_failures(rate_key)
     token = "ss_adm_" + secrets.token_urlsafe(32)
+    token_hash = hash_session_token(token)
     expires_at = (datetime.utcnow() + timedelta(hours=24)).isoformat()
     cur.execute(
         "INSERT INTO admin_sessions (token, email, name, role, expires_at) VALUES (?, ?, ?, ?, ?);",
-        (token, user["email"], user["name"], user["role"], expires_at)
+        (token_hash, user["email"], user["name"], user["role"], expires_at)
     )
     conn.commit()
     conn.close()
@@ -2030,6 +2131,8 @@ async def admin_login(request: Request):
         value=token,
         httponly=True,
         samesite="lax",
+        secure=(request.url.scheme == "https"),
+        path="/",
         max_age=86400
     )
     return resp
@@ -2154,7 +2257,7 @@ async def admin_forgot_password(request: Request):
 
 @app.post("/api/admin/reset-password")
 async def admin_reset_password(request: Request):
-    """Verify 6-digit reset code and update password hash in SQLite."""
+    """Verify 6-digit reset code with rate limiting, enforce password policy, and revoke old sessions."""
     data = await request.json()
     email = (data.get("email") or "").strip().lower()
     code = (data.get("code") or "").strip()
@@ -2162,8 +2265,12 @@ async def admin_reset_password(request: Request):
 
     if not email or not code or not new_password:
         raise HTTPException(status_code=400, detail="Email, reset code, and new password are required.")
-    if len(new_password) < 6:
-        raise HTTPException(status_code=400, detail="New password must be at least 6 characters.")
+    pw_err = validate_password_strength(new_password)
+    if pw_err:
+        raise HTTPException(status_code=400, detail=pw_err)
+
+    rate_key = f"reset:{get_client_ip(request)}:{email}"
+    check_auth_rate_limit(rate_key)
 
     conn = get_db_connection()
     cur = conn.cursor()
@@ -2171,6 +2278,7 @@ async def admin_reset_password(request: Request):
     user = cur.fetchone()
     if not user or not user["reset_token"] or not hmac.compare_digest(code, str(user["reset_token"])):
         conn.close()
+        record_auth_failure(rate_key)
         raise HTTPException(status_code=400, detail="Invalid reset code.")
 
     try:
@@ -2183,11 +2291,14 @@ async def admin_reset_password(request: Request):
         conn.close()
         raise HTTPException(status_code=400, detail="Invalid reset expiry.")
 
+    clear_auth_failures(rate_key)
     pw_hash, salt = hash_password(new_password)
     cur.execute(
         "UPDATE admin_users SET password_hash = ?, salt = ?, reset_token = NULL, reset_expires_at = NULL WHERE id = ?;",
         (pw_hash, salt, user["id"])
     )
+    # Invalidate all existing sessions for this user after password reset
+    cur.execute("DELETE FROM admin_sessions WHERE LOWER(email) = ?;", (email,))
     conn.commit()
     conn.close()
     return JSONResponse({"success": True, "message": "Password updated successfully! You can now Sign In."})
@@ -2205,10 +2316,11 @@ async def admin_register(request: Request):
 
     if not name or not email or not password:
         raise HTTPException(status_code=400, detail="Name, email, and password are required.")
-    if "@" not in email or "." not in email:
+    if not validate_email_format(email):
         raise HTTPException(status_code=400, detail="Please enter a valid Gmail / email address.")
-    if len(password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters.")
+    pw_err = validate_password_strength(password)
+    if pw_err:
+        raise HTTPException(status_code=400, detail=pw_err)
 
     conn = get_db_connection()
     cur = conn.cursor()
@@ -2359,12 +2471,12 @@ def admin_logout(request: Request):
     if admin:
         conn = get_db_connection()
         cur = conn.cursor()
-        cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (admin["token"],))
+        cur.execute("DELETE FROM admin_sessions WHERE token = ?;", (admin["token_hash"],))
         conn.commit()
         conn.close()
 
     resp = JSONResponse({"success": True, "message": "Logged out successfully"})
-    resp.delete_cookie("ss_admin_session")
+    resp.delete_cookie("ss_admin_session", path="/")
     return resp
 
 
