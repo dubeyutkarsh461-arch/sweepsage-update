@@ -1213,7 +1213,10 @@ function initDeliveryLocation() {
   const saved = localStorage.getItem('sweepsage_delivery_location');
   if (saved) {
     const targets = document.querySelectorAll('#navDeliveryLocation, .nav-delivery-location-text');
-    targets.forEach(el => el.textContent = saved);
+    targets.forEach(el => {
+      el.textContent = saved;
+      el.title = saved;
+    });
   }
 }
 
@@ -1280,7 +1283,7 @@ window.handleCitySearchSubmit = function(query) {
   }
 };
 
-window.selectCity = function(cityName, skipValidation) {
+window.selectCity = function(cityName, skipValidation, customDisplayAddress) {
   if (!cityName) return;
   const matched = findOperationalCity(cityName);
   if (!matched && !skipValidation) {
@@ -1288,10 +1291,18 @@ window.selectCity = function(cityName, skipValidation) {
     return;
   }
 
-  const finalCityName = matched ? matched.name : cityName;
+  const finalCityName = (customDisplayAddress && customDisplayAddress.trim())
+    ? customDisplayAddress.trim()
+    : (matched ? matched.name : cityName);
   localStorage.setItem('sweepsage_delivery_location', finalCityName);
+  if (matched) {
+    localStorage.setItem('sweepsage_delivery_city', matched.name);
+  }
   const targets = document.querySelectorAll('#navDeliveryLocation, .nav-delivery-location-text');
-  targets.forEach(el => el.textContent = finalCityName);
+  targets.forEach(el => {
+    el.textContent = finalCityName;
+    el.title = finalCityName;
+  });
   
   const notice = document.getElementById('locationUnavailNotice');
   if (notice) notice.style.display = 'none';
@@ -1328,10 +1339,38 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function formatNominatimFullAddress(data) {
+  if (!data) return '';
+  const addr = data.address || {};
+  const street = [addr.house_number, addr.building, addr.road].filter(Boolean).join(' ');
+  const parts = [
+    street,
+    addr.neighbourhood || addr.residential || addr.suburb || addr.quarter,
+    addr.city_district || addr.village || addr.town || addr.city,
+    addr.state_district,
+    addr.state,
+    addr.postcode
+  ].filter(Boolean);
+
+  // Deduplicate adjacent/repeated parts while preserving order
+  const unique = [];
+  for (const part of parts) {
+    const clean = String(part).trim();
+    if (clean && !unique.some(u => u.toLowerCase() === clean.toLowerCase())) {
+      unique.push(clean);
+    }
+  }
+  if (unique.length >= 2) return unique.join(', ');
+  if (data.display_name) {
+    return String(data.display_name).replace(/,\s*India$/i, '').trim();
+  }
+  return unique[0] || '';
+}
+
 window.useGpsLocation = async function() {
   const btn = document.querySelector('.location-gps-btn');
   const originalText = btn ? btn.innerHTML : '';
-  if (btn) btn.innerHTML = '<span>⏳ Detecting your current location…</span>';
+  if (btn) btn.innerHTML = '<span>⏳ Detecting your full address…</span>';
 
   const resetBtn = () => {
     if (btn) btn.innerHTML = originalText;
@@ -1347,14 +1386,16 @@ window.useGpsLocation = async function() {
     async (pos) => {
       const { latitude, longitude } = pos.coords;
       let detectedName = '';
+      let fullAddress = '';
       try {
         const res = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}`,
           { headers: { Accept: 'application/json' } }
         );
         if (res.ok) {
           const data = await res.json();
           const addr = data.address || {};
+          fullAddress = formatNominatimFullAddress(data);
           const candidates = [
             addr.city,
             addr.town,
@@ -1369,7 +1410,7 @@ window.useGpsLocation = async function() {
             const matched = findOperationalCity(c);
             if (matched) {
               resetBtn();
-              window.selectCity(matched.name, true);
+              window.selectCity(matched.name, true, fullAddress || matched.name);
               return;
             }
           }
@@ -1388,9 +1429,9 @@ window.useGpsLocation = async function() {
       }
       resetBtn();
       if (nearest && minDist <= 60) {
-        window.selectCity(nearest.name, true);
+        window.selectCity(nearest.name, true, fullAddress || nearest.name);
       } else {
-        window.showLocationUnavailableNotice(detectedName || 'your current location');
+        window.showLocationUnavailableNotice(fullAddress || detectedName || 'your current location');
       }
     },
     (err) => {
