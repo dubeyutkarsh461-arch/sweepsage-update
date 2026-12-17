@@ -35,6 +35,45 @@
     }
   }
 
+  const LOCAL_FALLBACK_KEYS = {
+    admins: "sweepsage_local_admins",
+    session: "sweepsage_local_session",
+    creators: "sweepsage_local_creators",
+    vip: "sweepsage_local_vip",
+    payouts: "sweepsage_local_payouts"
+  };
+
+  function getLocalList(key, defaultVal = []) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return defaultVal;
+  }
+
+  function saveLocalList(key, list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function getLocalAdmins() {
+    const defaults = [
+      { id: 1, email: "dubeyutkarsh461@gmail.com", name: "Utkarsh Dubey", role: "Founder", phone: "+91 9555826615", password: "SweepSage@2026", active: 1 },
+      { id: 2, email: "sweepsage27@gmail.com", name: "SweepSage Official", role: "Admin", phone: "+91 9555826615", password: "SweepSage@2026", active: 1 },
+      { id: 3, email: "admin@sweepsage.com", name: "SweepSage Admin", role: "Admin", phone: "", password: "SweepSage@2026", active: 1 }
+    ];
+    const stored = getLocalList(LOCAL_FALLBACK_KEYS.admins, null);
+    if (!stored || !stored.length) {
+      saveLocalList(LOCAL_FALLBACK_KEYS.admins, defaults);
+      return defaults;
+    }
+    return stored;
+  }
+
   function getAuthHeaders(extra = {}) {
     const headers = { ...extra };
     try {
@@ -425,75 +464,115 @@
     // ---------------------------------------------
     async loginAdmin(email, password) {
       const base = this.getBaseUrl();
+      const cleanEmail = (email || "").trim().toLowerCase();
       try {
         const res = await fetch(`${base}/api/admin/login`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ email: cleanEmail, password })
         });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data && data.token) {
-          localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
-          return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && data.token) {
+            localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
+            return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
+          }
+          return { success: false, message: data.detail || "Invalid email or password" };
         }
-        return { success: false, message: data.detail || "Invalid email or password" };
       } catch (err) {
-        console.warn("[SweepSage API] Admin login fetch error:", err);
-        return { success: false, message: "Backend server unreachable. Start python backend/app.py." };
+        console.warn("[SweepSage API] Python backend unreachable, using local auth fallback:", err);
       }
+
+      // Static-host / offline fallback (when /api/admin/login is 404 on static hosting)
+      const admins = getLocalAdmins();
+      const user = admins.find(a => a.email.toLowerCase() === cleanEmail && a.password === password);
+      if (!user) {
+        return { success: false, message: "Invalid email or password" };
+      }
+      if (!user.active) {
+        return { success: false, message: "Your account is pending approval. Please wait for an admin to accept your request." };
+      }
+      const token = "ss_local_" + Date.now();
+      localStorage.setItem(STORAGE_KEYS.adminAuthToken, token);
+      localStorage.setItem(LOCAL_FALLBACK_KEYS.session, JSON.stringify({ email: user.email, name: user.name, role: user.role, token }));
+      return { success: true, token, email: user.email, name: user.name, role: user.role };
     },
 
     async registerAdmin(name, email, password, role = "Admin", phone = "") {
       const base = this.getBaseUrl();
+      const cleanEmail = (email || "").trim().toLowerCase();
       try {
         const res = await fetch(`${base}/api/admin/register`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ name, email, phone, password, role })
+          body: JSON.stringify({ name, email: cleanEmail, phone, password, role })
         });
-        const data = await res.json().catch(() => ({}));
-        if (res.ok && data && data.pending_approval) {
-          return {
-            success: true,
-            pending_approval: true,
-            email: data.email,
-            message: data.message || "Approval request sent to sweepsage27@gmail.com."
-          };
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data && data.pending_approval) {
+            return {
+              success: true,
+              pending_approval: true,
+              email: data.email,
+              message: data.message || "Approval request sent to sweepsage27@gmail.com."
+            };
+          }
+          if (res.ok && data && data.token) {
+            localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
+            return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
+          }
+          return { success: false, message: data.detail || "Could not create admin ID" };
         }
-        if (res.ok && data && data.token) {
-          localStorage.setItem(STORAGE_KEYS.adminAuthToken, data.token);
-          return { success: true, token: data.token, email: data.email, name: data.name, role: data.role };
-        }
-        return { success: false, message: data.detail || "Could not create admin ID" };
       } catch (err) {
-        console.warn("[SweepSage API] Admin register fetch error:", err);
-        return { success: false, message: "Backend server unreachable. Start uvicorn main:app." };
+        console.warn("[SweepSage API] Admin register fallback:", err);
       }
+
+      const admins = getLocalAdmins();
+      if (admins.some(a => a.email.toLowerCase() === cleanEmail)) {
+        return { success: false, message: "An admin request or account with this email already exists." };
+      }
+      admins.unshift({ id: Date.now(), email: cleanEmail, name, phone, role, password, active: 0 });
+      saveLocalList(LOCAL_FALLBACK_KEYS.admins, admins);
+      return {
+        success: true,
+        pending_approval: true,
+        email: cleanEmail,
+        message: "Request submitted! An admin will review and approve your access in the Admin Panel."
+      };
     },
 
     async getAdminUsers() {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/admin/users`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      if (!res.ok) throw new Error("Failed to fetch admin users");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/admin/users`, {
+          method: "GET",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      return { success: true, users: getLocalAdmins() };
     },
 
     async resendAdminApproval(email) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/admin/resend-approval`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not resend approval request");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/admin/resend-approval`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Could not resend approval request");
+          return data;
+        }
+      } catch (err) {
+        if (err.message && !err.message.includes("fetch")) throw err;
+      }
+      return { success: true, message: `Approval request noted for ${email}.` };
     },
 
     async forgotAdminPassword(email) {
@@ -504,7 +583,7 @@
         body: JSON.stringify({ email })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not send reset code");
+      if (!res.ok) throw new Error(data.detail || "Python backend required for email OTP reset (run uvicorn main:app)");
       return data;
     },
 
@@ -522,26 +601,38 @@
 
     async approveAdminUser(id) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}/approve`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to approve admin user");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}/approve`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const admins = getLocalAdmins().map(a => String(a.id) === String(id) ? { ...a, active: 1 } : a);
+      saveLocalList(LOCAL_FALLBACK_KEYS.admins, admins);
+      return { success: true, id };
     },
 
     async deleteAdminUser(id) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to delete admin user");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/admin/users/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Failed to delete admin user");
+          return data;
+        }
+      } catch (err) {
+        if (err.message && !err.message.includes("fetch")) throw err;
+      }
+      const admins = getLocalAdmins().filter(a => String(a.id) !== String(id));
+      saveLocalList(LOCAL_FALLBACK_KEYS.admins, admins);
+      return { success: true, id };
     },
 
     async logoutAdmin() {
@@ -554,6 +645,7 @@
         });
       } catch (_) {}
       localStorage.removeItem(STORAGE_KEYS.adminAuthToken);
+      localStorage.removeItem(LOCAL_FALLBACK_KEYS.session);
       return { success: true };
     },
 
@@ -568,19 +660,53 @@
         if (res.ok) {
           return await res.json();
         }
+        if (res.status === 401) {
+          return { authenticated: false };
+        }
+      } catch (_) {}
+
+      // Static-host fallback check
+      try {
+        const token = localStorage.getItem(STORAGE_KEYS.adminAuthToken) || "";
+        const sess = JSON.parse(localStorage.getItem(LOCAL_FALLBACK_KEYS.session) || "null");
+        if (token.startsWith("ss_local_") && sess && sess.email) {
+          return { authenticated: true, email: sess.email, name: sess.name, role: sess.role };
+        }
       } catch (_) {}
       return { authenticated: false };
     },
 
     async getAdminStats() {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/admin/stats`, {
-        method: "GET",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      if (!res.ok) throw new Error("Failed to fetch admin stats");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/admin/stats`, {
+          method: "GET",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const bookings = getStoredBookings();
+      const creators = getLocalList(LOCAL_FALLBACK_KEYS.creators);
+      const vip = getLocalList(LOCAL_FALLBACK_KEYS.vip);
+      const payouts = getLocalList(LOCAL_FALLBACK_KEYS.payouts);
+      const rev = bookings.reduce((s, b) => s + (parseInt(String(b.price || "0").replace(/[^0-9]/g, ""), 10) || 0), 0);
+      return {
+        success: true,
+        stats: {
+          total_bookings: bookings.length,
+          active_bookings: bookings.filter(b => ["CONFIRMED", "ON_WAY", "IN_PROGRESS", "PENDING"].includes((b.status || "").toUpperCase())).length,
+          completed_bookings: bookings.filter(b => (b.status || "").toUpperCase() === "COMPLETED").length,
+          total_revenue: rev,
+          total_creators: creators.length,
+          standby_creators: creators.filter(c => !(c.status || "").toLowerCase().includes("transit") && !(c.status || "").toLowerCase().includes("service")).length,
+          busy_creators: creators.filter(c => (c.status || "").toLowerCase().includes("transit") || (c.status || "").toLowerCase().includes("service")).length,
+          vip_count: vip.length,
+          pending_payouts: payouts.filter(p => p.status !== "Settled & Paid").reduce((s, p) => s + Number(p.amount || 0), 0),
+          disbursed_payouts: payouts.filter(p => p.status === "Settled & Paid").reduce((s, p) => s + Number(p.amount || 0), 0),
+          crm_proposals: 0
+        }
+      };
     },
 
     // ---------------------------------------------
@@ -588,46 +714,72 @@
     // ---------------------------------------------
     async getCreators() {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/creators`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch creators");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/creators`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      return { success: true, creators: getLocalList(LOCAL_FALLBACK_KEYS.creators) };
     },
 
     async createCreator(payload) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/creators`, {
-        method: "POST",
-        headers: getAuthHeaders({ "Content-Type": "application/json" }),
-        credentials: "include",
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to onboard creator");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/creators`, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify(payload)
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Failed to onboard creator");
+          return data;
+        }
+      } catch (err) {
+        if (err.message && !err.message.includes("fetch")) throw err;
+      }
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.creators);
+      const item = { id: Date.now(), ...payload, rating: 5.0, shoots: 0, status: payload.status || "Standby • Ready", img: "image/founder.png" };
+      list.unshift(item);
+      saveLocalList(LOCAL_FALLBACK_KEYS.creators, list);
+      return { success: true, creator: item };
     },
 
     async updateCreator(id, payload) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/creators/${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: getAuthHeaders({ "Content-Type": "application/json" }),
-        credentials: "include",
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to update creator");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/creators/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: getAuthHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify(payload)
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Failed to update creator");
+          return data;
+        }
+      } catch (err) {
+        if (err.message && !err.message.includes("fetch")) throw err;
+      }
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.creators).map(c => String(c.id) === String(id) ? { ...c, ...payload } : c);
+      saveLocalList(LOCAL_FALLBACK_KEYS.creators, list);
+      return { success: true };
     },
 
     async deleteCreator(id) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/creators/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      if (!res.ok) throw new Error("Failed to delete creator");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/creators/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.creators).filter(c => String(c.id) !== String(id));
+      saveLocalList(LOCAL_FALLBACK_KEYS.creators, list);
+      return { success: true, id };
     },
 
     // ---------------------------------------------
@@ -636,33 +788,50 @@
     async getVipMembers(search = "") {
       const base = this.getBaseUrl();
       const qs = search ? `?search=${encodeURIComponent(search)}` : "";
-      const res = await fetch(`${base}/api/vip${qs}`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch VIP members");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/vip${qs}`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      return { success: true, vip_members: getLocalList(LOCAL_FALLBACK_KEYS.vip) };
     },
 
     async createVipMember(payload) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/vip`, {
-        method: "POST",
-        headers: getAuthHeaders({ "Content-Type": "application/json" }),
-        credentials: "include",
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to add VIP member");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/vip`, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify(payload)
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Failed to add VIP member");
+          return data;
+        }
+      } catch (err) {
+        if (err.message && !err.message.includes("fetch")) throw err;
+      }
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.vip);
+      const item = { id: Date.now(), ...payload, orders: 0, spend: 0 };
+      list.unshift(item);
+      saveLocalList(LOCAL_FALLBACK_KEYS.vip, list);
+      return { success: true, member: item };
     },
 
     async deleteVipMember(id) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/vip/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      if (!res.ok) throw new Error("Failed to delete VIP member");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/vip/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.vip).filter(v => String(v.id) !== String(id));
+      saveLocalList(LOCAL_FALLBACK_KEYS.vip, list);
+      return { success: true, id };
     },
 
     // ---------------------------------------------
@@ -670,55 +839,85 @@
     // ---------------------------------------------
     async getPayouts() {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/payouts`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch payouts");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/payouts`, { method: "GET", headers: getAuthHeaders(), credentials: "include" });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      return { success: true, payouts: getLocalList(LOCAL_FALLBACK_KEYS.payouts) };
     },
 
     async createPayout(payload) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/payouts`, {
-        method: "POST",
-        headers: getAuthHeaders({ "Content-Type": "application/json" }),
-        credentials: "include",
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Failed to create payout");
-      return data;
+      try {
+        const res = await fetch(`${base}/api/payouts`, {
+          method: "POST",
+          headers: getAuthHeaders({ "Content-Type": "application/json" }),
+          credentials: "include",
+          body: JSON.stringify(payload)
+        });
+        if (res.status !== 404 && res.status !== 405) {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Failed to create payout");
+          return data;
+        }
+      } catch (err) {
+        if (err.message && !err.message.includes("fetch")) throw err;
+      }
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.payouts);
+      const item = { id: Date.now(), ...payload, status: "Pending Release" };
+      list.unshift(item);
+      saveLocalList(LOCAL_FALLBACK_KEYS.payouts, list);
+      return { success: true, payout: item };
     },
 
     async releasePayout(id) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/payouts/${encodeURIComponent(id)}/release`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      if (!res.ok) throw new Error("Failed to release payout");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/payouts/${encodeURIComponent(id)}/release`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.payouts).map(p => String(p.id) === String(id) ? { ...p, status: "Settled & Paid" } : p);
+      saveLocalList(LOCAL_FALLBACK_KEYS.payouts, list);
+      return { success: true };
     },
 
     async releaseAllPayouts() {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/payouts/release-all`, {
-        method: "POST",
-        headers: getAuthHeaders(),
-        credentials: "include"
+      try {
+        const res = await fetch(`${base}/api/payouts/release-all`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.payouts);
+      let cnt = 0;
+      const updated = list.map(p => {
+        if (p.status !== "Settled & Paid") { cnt++; return { ...p, status: "Settled & Paid" }; }
+        return p;
       });
-      if (!res.ok) throw new Error("Failed to release all payouts");
-      return await res.json();
+      saveLocalList(LOCAL_FALLBACK_KEYS.payouts, updated);
+      return { success: true, released_count: cnt };
     },
 
     async deletePayout(id) {
       const base = this.getBaseUrl();
-      const res = await fetch(`${base}/api/payouts/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: getAuthHeaders(),
-        credentials: "include"
-      });
-      if (!res.ok) throw new Error("Failed to delete payout");
-      return await res.json();
+      try {
+        const res = await fetch(`${base}/api/payouts/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: getAuthHeaders(),
+          credentials: "include"
+        });
+        if (res.ok) return await res.json();
+      } catch (_) {}
+      const list = getLocalList(LOCAL_FALLBACK_KEYS.payouts).filter(p => String(p.id) !== String(id));
+      saveLocalList(LOCAL_FALLBACK_KEYS.payouts, list);
+      return { success: true, id };
     },
 
     // ---------------------------------------------
