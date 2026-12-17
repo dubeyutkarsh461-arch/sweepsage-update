@@ -353,21 +353,16 @@ def init_db():
         # Seed founder email if empty
         cur.execute("INSERT OR IGNORE INTO crm_coordinators (email, role) VALUES ('dubeyutkarsh461@gmail.com', 'Founder');")
 
-        # Seed default admin accounts if admin_users is empty
-        default_pw = os.environ.get("ADMIN_PASSWORD", "SweepSage@2026")
-        for admin_email, admin_name, admin_role in [
-            ("dubeyutkarsh461@gmail.com", "Utkarsh Dubey", "Founder"),
-            ("sweepsage27@gmail.com", "SweepSage Official", "Admin"),
-            ("admin@sweepsage.com", "SweepSage Admin", "Admin"),
-        ]:
-            cur.execute("SELECT id FROM admin_users WHERE email = ?;", (admin_email,))
-            if not cur.fetchone():
-                salt = secrets.token_hex(16)
-                pw_hash = hashlib.pbkdf2_hmac("sha256", default_pw.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
-                cur.execute(
-                    "INSERT INTO admin_users (email, name, role, password_hash, salt, active) VALUES (?, ?, ?, ?, ?, 1);",
-                    (admin_email, admin_name, admin_role, pw_hash, salt)
-                )
+        # Seed single authorized Founder admin account (dubeyutkarsh461@gmail.com)
+        default_pw = os.environ.get("ADMIN_PASSWORD", "Udubey@123")
+        cur.execute("SELECT id FROM admin_users WHERE email = ?;", ("dubeyutkarsh461@gmail.com",))
+        if not cur.fetchone():
+            salt = secrets.token_hex(16)
+            pw_hash = hashlib.pbkdf2_hmac("sha256", default_pw.encode("utf-8"), salt.encode("utf-8"), 100000).hex()
+            cur.execute(
+                "INSERT INTO admin_users (email, name, phone, role, password_hash, salt, active) VALUES (?, ?, ?, ?, ?, ?, 1);",
+                ("dubeyutkarsh461@gmail.com", "Utkarsh Dubey", "+91 9555826615", "Founder", pw_hash, salt)
+            )
 
         conn.commit()
         conn.close()

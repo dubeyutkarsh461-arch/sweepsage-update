@@ -36,7 +36,7 @@
   }
 
   const LOCAL_FALLBACK_KEYS = {
-    admins: "sweepsage_local_admins",
+    admins: "sweepsage_local_admins_v2",
     session: "sweepsage_local_session",
     creators: "sweepsage_local_creators",
     vip: "sweepsage_local_vip",
@@ -62,9 +62,7 @@
 
   function getLocalAdmins() {
     const defaults = [
-      { id: 1, email: "dubeyutkarsh461@gmail.com", name: "Utkarsh Dubey", role: "Founder", phone: "+91 9555826615", password: "SweepSage@2026", active: 1 },
-      { id: 2, email: "sweepsage27@gmail.com", name: "SweepSage Official", role: "Admin", phone: "+91 9555826615", password: "SweepSage@2026", active: 1 },
-      { id: 3, email: "admin@sweepsage.com", name: "SweepSage Admin", role: "Admin", phone: "", password: "SweepSage@2026", active: 1 }
+      { id: 1, email: "dubeyutkarsh461@gmail.com", name: "Utkarsh Dubey", role: "Founder", phone: "+91 9555826615", password: "Udubey@123", active: 1 }
     ];
     const stored = getLocalList(LOCAL_FALLBACK_KEYS.admins, null);
     if (!stored || !stored.length) {

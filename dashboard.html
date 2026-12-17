@@ -2510,68 +2510,83 @@
 
   <!-- SECURE ADMIN LOGIN GATE OVERLAY -->
   <div id="adminLoginGate"
-    class="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 my-auto">
-      <div class="flex items-center gap-3 mb-4">
-        <img src="image/logo.png" alt="SweepSage" class="w-10 h-10 rounded-xl shadow-xs">
-        <div>
-          <h2 class="font-headline font-bold text-xl text-slate-900 leading-tight">SweepSage Admin Console</h2>
-          <span class="text-[12px] text-slate-500">Sign in or create a new administrator ID</span>
+    class="fixed inset-0 z-[100] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto overflow-x-hidden p-5 sm:p-7 shadow-2xl border border-slate-200/80 my-auto">
+      <!-- Executive Obsidian Header -->
+      <div class="-mx-5 -mt-5 sm:-mx-7 sm:-mt-7 px-6 py-6 sm:px-7 mb-5 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 text-white relative overflow-hidden border-b border-slate-800">
+        <div class="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-coral/20 blur-2xl pointer-events-none"></div>
+        <div class="relative flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs flex items-center justify-center shrink-0 shadow-sm">
+            <img src="image/logo.png" alt="SweepSage" class="w-7 h-7 rounded-lg object-contain">
+          </div>
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-coral-light mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Executive Console
+            </span>
+            <h2 class="font-headline font-bold text-xl text-white leading-tight tracking-tight">SweepSage Admin</h2>
+            <p class="text-[12px] text-slate-300 mt-0.5">Authorized access for verified administrators</p>
+          </div>
         </div>
       </div>
 
       <!-- Mode Switcher -->
-      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4 text-[12px] font-bold">
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-5 text-[12px] font-bold">
         <button type="button" id="auth-tab-login" onclick="switchAdminAuthMode('login')"
           class="py-2 rounded-lg bg-white text-slate-900 shadow-xs transition-all cursor-pointer">
           Sign In
         </button>
         <button type="button" id="auth-tab-register" onclick="switchAdminAuthMode('register')"
           class="py-2 rounded-lg text-slate-500 hover:text-slate-900 transition-all cursor-pointer">
-          Request Admin Access
+          Request Access
         </button>
       </div>
 
       <!-- Login Form -->
       <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4 text-[13px]">
         <div>
-          <label class="font-semibold text-slate-700 block mb-1">Admin Email</label>
-          <input type="email" id="admin-login-email" required value="dubeyutkarsh461@gmail.com"
-            placeholder="dubeyutkarsh461@gmail.com"
-            class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
+          <label class="font-semibold text-slate-700 block mb-1.5">Administrator Email</label>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">mail</span>
+            <input type="email" id="admin-login-email" required value="dubeyutkarsh461@gmail.com"
+              placeholder="dubeyutkarsh461@gmail.com"
+              class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors">
+          </div>
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-between mb-1.5">
             <label class="font-semibold text-slate-700">Password</label>
             <button type="button" onclick="switchAdminAuthMode('forgot')"
-              class="text-[12px] font-bold text-coral hover:underline cursor-pointer">
+              class="text-[12px] font-semibold text-coral hover:text-coral-dark hover:underline cursor-pointer">
               Forgot Password?
             </button>
           </div>
           <div class="relative">
-            <input type="password" id="admin-login-password" required placeholder="Enter admin password"
-              class="w-full px-3.5 py-2.5 pr-10 border border-slate-200 rounded-xl focus:outline-none focus:border-coral focus:ring-1 focus:ring-coral">
+            <span class="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">lock</span>
+            <input type="password" id="admin-login-password" required placeholder="Enter your password"
+              class="w-full pl-10 pr-10 py-2.5 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 transition-colors">
             <button type="button" onclick="togglePasswordVis('admin-login-password', this)"
-              class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 cursor-pointer" title="Show/Hide Password">
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer" title="Show/Hide Password">
               <span class="material-symbols-outlined text-[18px]">visibility</span>
             </button>
           </div>
         </div>
         <div class="flex items-center justify-between text-[12px]">
-          <label class="flex items-center gap-2 text-slate-600 cursor-pointer">
-            <input type="checkbox" id="admin-remember-me" checked class="rounded border-slate-300 text-coral focus:ring-coral">
+          <label class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="admin-remember-me" checked class="rounded border-slate-300 text-slate-900 focus:ring-slate-900">
             <span>Remember my email</span>
           </label>
           <button type="button" onclick="handleResendApprovalFromLogin()"
-            class="text-slate-500 hover:text-slate-800 font-semibold underline cursor-pointer">
-            Resend Approval?
+            class="text-slate-500 hover:text-slate-900 font-medium hover:underline cursor-pointer">
+            Resend Approval
           </button>
         </div>
-        <div id="admin-login-error" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
-        <div id="admin-login-info" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium"></div>
+        <div id="admin-login-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-[12px] font-medium"></div>
+        <div id="admin-login-info" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[12px] font-medium"></div>
         <button type="submit" id="admin-login-submit"
-          class="w-full py-2.5 rounded-xl bg-coral hover:bg-coral-dark text-white font-label font-bold text-[14px] shadow-sm transition-colors cursor-pointer">
-          Sign In to Dashboard
+          class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-label font-bold text-[14px] shadow-md shadow-slate-900/15 transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <span>Sign In to Console</span>
+          <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
         </button>
       </form>
 
@@ -2685,9 +2700,9 @@
 
   <!-- LOAD CATALOG & SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.config.js?v=5.0"></script>
-  <script src="js/api.js?v=5.0"></script>
-  <script src="js/catalog.js?v=5.0"></script>
+  <script src="js/supabase.config.js?v=5.1"></script>
+  <script src="js/api.js?v=5.1"></script>
+  <script src="js/catalog.js?v=5.1"></script>
 
   <!-- JAVASCRIPT LOGIC -->
   <script>
